@@ -1,10 +1,28 @@
 import mongoose from "mongoose";
 
 const attendee_schema = new mongoose.Schema({
-    vendor_id: { type: String, required: true, unique: true },
-    name: { type: String, required: true },
-    email: { type: String, required: true },
-    booth_size: { type: String, enum: ["Small", "Medium", "Large"], required: true }
+    vendor_id: { type: String, required: true },
+    booth_size: { type: String, enum: ["Small", "Medium", "Large"], required: true },
+    names: { 
+        type: [String], 
+        required: true,
+        validate: {
+            validator: function(v) {
+                return Array.isArray(v) && v.length >= 1 && v.length <= 5;
+            },
+            message: "Names must be between 1 and 5."
+        }
+    },
+    emails: { 
+        type: [String], 
+        required: true,
+        validate: {
+            validator: function(v) {
+                return Array.isArray(v) && v.length === this.names.length;
+            },
+            message: "Emails array length must match names array length."
+        }
+    }
 });
 
 const bazaar_schema = new mongoose.Schema({
@@ -16,10 +34,11 @@ const bazaar_schema = new mongoose.Schema({
     registration_deadline: { type: Date },
     attendee_count: { type: Number, default: 0 },
     attendees: { 
-        type: [attendee_schema], 
-        default: [],
+        type: [attendee_schema],
+        default: undefined,
         validate: {
             validator: function(v) {
+                if (v === undefined) return true;
                 return Array.isArray(v) && v.length >= 1 && v.length <= 5;
             },
             message: "Attendees must be between 1 and 5."

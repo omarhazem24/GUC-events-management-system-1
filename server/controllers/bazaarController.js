@@ -1,12 +1,12 @@
-import { Bazaar, Attendee } from "../models/bazaar";
+import { Bazaar, Attendee } from "../models/bazaar.js";
 
 // Event Office
 export async function createBazaar(req, res, next) {
-    const{ val, error} = Bazaar.validate(req.body);
+    //const{ value, error} = Bazaar.validate(req.body);
     try{
-        if (error){ return res.status(400).json({message: error.details[0].message});}
+        //if (error) return res.status(400).json({message: error.details[0].message});
         const obj = await Bazaar.create(req.body);
-        req.status(201).json({bazaar: obj});
+        res.status(201).json({bazaar: obj});
     }
     catch(err){
         next(err);
@@ -15,11 +15,26 @@ export async function createBazaar(req, res, next) {
 
 export async function updateBazaar(req, res, next) {
     try{
-        const {value, error} = Bazaar.validate(req.body);
-        if (error){ return res.status(400).json({message: error.details[0].message});}
-        const obj = await Bazaar.findByIdAndUpdate(req.params.name, value, {new: true});
-        if (!obj){ return res.status(404).json({message: "Bazaar not found"});}
+        //Validation should be added with JOI later
+        //const {value, error} = await Bazaar.validate(req.body);
+        //console.log(req.body);
+        //console.log(value);
+        const value = req.body;
+        //if (error) return res.status(400).json({message: error.details[0].message});
+        const obj = await Bazaar.findByIdAndUpdate(req.params.id, value, {new: true});
+        if (!obj) return res.status(404).json({message: "Bazaar not found"});
         return res.status(200).json({bazaar: obj});
+    }
+    catch(err){
+        next(err);
+    }
+}
+
+export async function deleteBazaar(req, res, next) {
+    try{
+        const obj = await Bazaar.findByIdAndDelete(req.params.id);
+        if (!obj) return res.status(404).json({message: "Bazaar not found"});
+        return res.status(200).json({message: "Bazaar deleted"});
     }
     catch(err){
         next(err);
@@ -30,8 +45,8 @@ export async function updateBazaar(req, res, next) {
 
 export async function viewBazaar(req, res, next) {
     try{
-        const bazaar = await Bazaar.findById(req.params.name).lean();
-        if (!bazaar){ return res.status(404).json({message: "Bazaar not found"});}
+        const bazaar = await Bazaar.findById(req.params.id).lean();
+        if (!bazaar) return res.status(404).json({message: "Bazaar not found"});
         return res.status(200).json({bazaar});
     }
     catch(err){
@@ -47,36 +62,6 @@ export async function viewBazaars(req, res, next) {
         .lean();
 
         res.status(200).json({bazaars});
-    }
-    catch(err){
-        next(err);
-    }
-}
-
-
-export async function applyBazaar(req, res, next) {
-    try{
-        const {value, error} = Attendee.validate(req.body);
-        if (error){ return res.status(400).json({message: error.details[0].message});}
-        const bazaar = await Bazaar.findById(req.params.name);
-        if (!bazaar){ return res.status(404).json({message: "Bazaar not found"});}
-        if (bazaar.registration_deadline && new Date() > bazaar.registration_deadline) {
-            return res.status(400).json({ message: "Registration is closed" });
-        }
-        const { attendees, boothSize } = req.body;
-
-        if (!Array.isArray(attendees) || attendees.length === 0 || attendees.length > 5) {
-        return res.status(400).json({ message: "Provide 1–5 attendees" });
-        }
-
-        const appDoc = await Application.create({
-        bazaar: bazaar._id,
-        attendees,
-        boothSize 
-        });
-
-        return res.status(201).json({ applicationId: appDoc._id });
-
     }
     catch(err){
         next(err);
