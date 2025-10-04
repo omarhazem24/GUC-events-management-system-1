@@ -8,7 +8,7 @@ import bazaarRouter from "../routes/bazaarRouter.js";
 const app = express();
 app.use(express.json());
 app.use(morgan("dev"));
-app.use(cors({ origin: "http://localhost:5000", credentials: false }));
+app.use(cors({ origin: "http://localhost:5173", credentials: false }));
 
 app.use("/bazaars", bazaarRouter);
 
