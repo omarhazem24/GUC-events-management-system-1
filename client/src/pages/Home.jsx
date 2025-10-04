@@ -1,18 +1,38 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../css/Home.css";
 
 export default function Home() {
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
+
+  // Check if user is logged in
+  const token = localStorage.getItem("token");
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/"); // redirect to login after logout
+  };
 
   return (
     <div className="container">
       <header className="navbar">
         <h1>Events</h1>
         <nav>
-          <Link to="/register" className="register-button">
-            Register
-          </Link>
+          {token ? (
+            <button onClick={handleLogout} className="register-button">
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link to="/register" className="register-button">
+                Register
+              </Link>
+              <Link to="/login" className="register-button">
+                Login
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 

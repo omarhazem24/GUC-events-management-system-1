@@ -6,6 +6,6 @@ const gymSessionSchema = new mongoose.Schema({
     Duration:{type:Number,required:true},
     type:{type:String,enum:["Yoga","Pilates","Aerobics","Zumba","Cross-circuit","Kick-Boxing"]},
     maxParticipants:{type:Number,required:true}
-});
+},{timestamps: true });
 
-export const gymSession = mongoose.model('GymSession',gymSessionSchemaSchema);
+export const GymSession = mongoose.model('GymSession',gymSessionSchema);
