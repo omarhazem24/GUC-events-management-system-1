@@ -1,9 +1,12 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import Admin from "./pages/Admin";
+import Bazaars from "./pages/Bazaars";
 import FetchUser from "./pages/FetchUser";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Bazaars from "./pages/Bazaars";
+import Users from "./pages/Users";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -20,13 +23,25 @@ const router = createBrowserRouter([
     element: <Register />,
   },
   {
+    path: "/login",
+    element: <Login />,
+  },
+  {
     path: "/fetch",
     element: <FetchUser />,
   },
   {
-    path: "/b",
+    path: "/bazaar",
     element: <Bazaars />,
-  }
+  },
+  {
+    path: "/admin",
+    element: <Admin />,
+  },
+  {
+    path: "/getAllUsers",
+    element: <Users />,
+  },
 ]);
 
 export default function App() {
