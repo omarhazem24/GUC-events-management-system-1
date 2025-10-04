@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext";
 import FetchUser from "./pages/FetchUser";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
+import Bazaars from "./pages/Bazaars";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -22,6 +23,10 @@ const router = createBrowserRouter([
     path: "/fetch",
     element: <FetchUser />,
   },
+  {
+    path: "/b",
+    element: <Bazaars />,
+  }
 ]);
 
 export default function App() {

@@ -8,4 +8,11 @@ const API = axios.create({
 export const registerUser = (data) => API.post("/register", data);
 export const fetchUser = (id) => API.post(`/fetch/${id}`);
 
+export const getBazaars = () => API.get("/bazaars");
+export const getBazaar = (id) => API.get(`/bazaars/${id}`);
+export const createBazaar = (data) => API.post("/bazaars", data);
+export const updateBazaar = (id, data) => API.put(`/bazaars/${id}`, data);
+export const deleteBazaar = (id) => API.delete(`/bazaars/${id}`);
+
+
 export default API;
