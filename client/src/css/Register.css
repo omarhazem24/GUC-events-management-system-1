@@ -1,0 +1,144 @@
+/* Full-page background matching landing page theme */
+.register-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 702px;
+  padding-top: 0px; /* adjust if header height is larger */
+}
+
+/* Card container for the form */
+.register-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  padding: 2.5rem 3rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  color: white;
+}
+
+/* Form title */
+.register-card h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Inputs */
+.register-card input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  transition: background 0.3s;
+}
+
+.register-card input::placeholder {
+  color: #e0e0e0;
+}
+
+.register-card input:focus {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Submit button */
+.register-card button {
+  width: 100%;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  background-color: #ffd700;
+  color: black;
+  transition: background 0.3s;
+}
+
+.register-card button:hover {
+  background-color: #ffea00;
+}
+
+/* Message text */
+.register-card .message {
+  margin-top: 1rem;
+  color: #fffa;
+  font-weight: 500;
+}
+
+.register-header {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: flex-start;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.home-button {
+  padding: 0.6rem 1.5rem;
+  background-color: #ffd700;
+  color: black;
+  font-weight: bold;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.home-button:hover {
+  background-color: #ffea00;
+}
+
+.register-header {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: flex-start;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  opacity: 1;
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Reset default margins and paddings */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden; /* prevent horizontal scroll */
+}
+
+.register-card select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: rgb(0, 0, 0);
+  transition: background 0.3s;
+}
+
+.register-card select:focus {
+  background: rgba(255, 255, 255, 0.25);
+}
