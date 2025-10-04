@@ -9,6 +9,6 @@ const tripSchema = new mongoose.Schema({
     shortDesc: { type: String, required: true },
     capacity: { type: Number, required: true }, 
     registrationDeadline: { type: Date, required: true }
-});
+},{timestamps: true });
 
 export const Trip = mongoose.model("Trip", tripSchema);
