@@ -8,4 +8,4 @@ const gymSessionSchema = new mongoose.Schema({
     maxParticipants:{type:Number,required:true}
 },{timestamps: true });
 
-export const gymSession = mongoose.model('GymSession',gymSessionSchemaSchema);
+export const GymSession = mongoose.model('GymSession',gymSessionSchema);
