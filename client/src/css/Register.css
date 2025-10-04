@@ -1,0 +1,75 @@
+/* Full-page background matching landing page theme */
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Card container for the form */
+.register-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  padding: 2.5rem 3rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  color: white;
+}
+
+/* Form title */
+.register-card h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Inputs */
+.register-card input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  transition: background 0.3s;
+}
+
+.register-card input::placeholder {
+  color: #e0e0e0;
+}
+
+.register-card input:focus {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Submit button */
+.register-card button {
+  width: 100%;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  background-color: #ffd700;
+  color: black;
+  transition: background 0.3s;
+}
+
+.register-card button:hover {
+  background-color: #ffea00;
+}
+
+/* Message text */
+.register-card .message {
+  margin-top: 1rem;
+  color: #fffa;
+  font-weight: 500;
+}

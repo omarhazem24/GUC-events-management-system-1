@@ -1,0 +1,52 @@
+import { useState } from "react";
+import { registerUser } from "../api";
+import "../css/Register.css";
+
+export default function Register() {
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+    first_name: "",
+    last_name: "",
+    reg_id: "",
+  });
+  const [message, setMessage] = useState("");
+
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await registerUser(form);
+      setMessage(res.data.message);
+    } catch (err) {
+      setMessage("Error creating user");
+    }
+  };
+
+  return (
+    <div className="register-container">
+      <div className="register-card">
+        <h1>Register</h1>
+        <form onSubmit={handleSubmit}>
+          {["email", "password", "first_name", "last_name", "reg_id"].map(
+            (field) => (
+              <input
+                key={field}
+                type={field === "password" ? "password" : "text"}
+                name={field}
+                placeholder={field.replace("_", " ").toUpperCase()}
+                value={form[field]}
+                onChange={handleChange}
+                required
+              />
+            )
+          )}
+          <button type="submit">Register</button>
+        </form>
+        {message && <p className="message">{message}</p>}
+      </div>
+    </div>
+  );
+}
