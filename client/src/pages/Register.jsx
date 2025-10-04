@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { registerUser } from "../api";
+import "../css/Register.css";
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -25,24 +26,27 @@ export default function Register() {
   };
 
   return (
-    <div>
-      <h1>Register</h1>
-      <form onSubmit={handleSubmit}>
-        {["email", "password", "first_name", "last_name", "reg_id"].map(
-          (field) => (
-            <input
-              key={field}
-              type={field === "password" ? "password" : "text"}
-              name={field}
-              placeholder={field}
-              value={form[field]}
-              onChange={handleChange}
-            />
-          )
-        )}
-        <button type="submit">Register</button>
-      </form>
-      <p>{message}</p>
+    <div className="register-container">
+      <div className="register-card">
+        <h1>Register</h1>
+        <form onSubmit={handleSubmit}>
+          {["email", "password", "first_name", "last_name", "reg_id"].map(
+            (field) => (
+              <input
+                key={field}
+                type={field === "password" ? "password" : "text"}
+                name={field}
+                placeholder={field.replace("_", " ").toUpperCase()}
+                value={form[field]}
+                onChange={handleChange}
+                required
+              />
+            )
+          )}
+          <button type="submit">Register</button>
+        </form>
+        {message && <p className="message">{message}</p>}
+      </div>
     </div>
   );
 }

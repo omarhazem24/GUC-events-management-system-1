@@ -7,6 +7,5 @@ const API = axios.create({
 // Example endpoints
 export const registerUser = (data) => API.post("/register", data);
 export const fetchUser = (id) => API.post(`/fetch/${id}`);
-export const testBoom = () => API.get("/boom");
 
 export default API;
