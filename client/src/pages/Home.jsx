@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { fetchByToken, logoutUser } from "../api";
 import "../css/Home.css";
 
 export default function Home() {
@@ -9,8 +10,26 @@ export default function Home() {
   // Check if user is logged in
   const token = localStorage.getItem("token");
 
-  const handleLogout = () => {
+  const handleDashboard = async () => {
+    const token = localStorage.getItem("token");
+    const record = await fetchByToken(token);
+    const role = record.data.user.role;
+    if (role === "Admin") {
+      navigate("/admin");
+    }
+    if (role === "Professor") {
+      navigate("/professor");
+    } else {
+      navigate("/");
+    }
+  };
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
+    const record = await fetchByToken(token);
+    const email = record.data.user.email;
+    await logoutUser({ email });
     navigate("/"); // redirect to login after logout
   };
 
@@ -20,9 +39,18 @@ export default function Home() {
         <h1>Events</h1>
         <nav>
           {token ? (
-            <button onClick={handleLogout} className="register-button">
-              Logout
-            </button>
+            <>
+              <button
+                onClick={handleDashboard}
+                className="register-button"
+                style={{ marginRight: "8px" }}
+              >
+                Dashboard
+              </button>
+              <button onClick={handleLogout} className="register-button">
+                Logout
+              </button>
+            </>
           ) : (
             <>
               <Link to="/register" className="register-button">

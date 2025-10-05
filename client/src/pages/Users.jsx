@@ -25,12 +25,11 @@ export default function Users() {
   return (
     <div className="users-page">
       <header className="nav-bar">
-        <nav>
-          <Link to="/" className="register-button">
-            Home
-          </Link>
-        </nav>
+        <Link to="/" className="home-button">
+          Home
+        </Link>
       </header>
+
       <header className="users-header">
         <h1>All Users</h1>
       </header>
