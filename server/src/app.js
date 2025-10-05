@@ -24,6 +24,8 @@ import bazaarRouter from "../routes/bazaarRouter.js";
 import gymSessionRouter from "../routes/gymSessionRouter.js";
 import tripRouter from "../routes/tripRouter.js";
 
+import conferenceRoutes from "./routes/conferenceRoutes.js";
+app.use("/conferences", conferenceRoutes);
 const app = express();
 app.use(express.json());
 app.use(morgan("dev"));
