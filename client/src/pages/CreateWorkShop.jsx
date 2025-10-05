@@ -1,0 +1,244 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { createWorkShop, getAllProfessors } from "../api";
+import "../css/CreateWorkShop.css";
+
+const CreateWorkShop = () => {
+  const [professors, setProfessors] = useState([]);
+  const [selectedProfessors, setSelectedProfessors] = useState([]);
+  const [formData, setFormData] = useState({
+    name: "",
+    location: "GUC Cairo",
+    startDate: "",
+    endDate: "",
+    Description: "",
+    agenda: "",
+    faculty: "MET",
+    budget: "",
+    funding_source: "GUC",
+    extraResources: "",
+    capacity: "",
+    regestirationDeadline: "",
+  });
+
+  const navigate = useNavigate();
+
+  // Fetch professors
+  useEffect(() => {
+    const fetchProfessors = async () => {
+      try {
+        const res = await getAllProfessors();
+        setProfessors(res.data.professors || []);
+      } catch (err) {
+        console.error("Failed to fetch professors:", err);
+      }
+    };
+    fetchProfessors();
+  }, []);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCancel = () => {
+    navigate("/professor");
+  };
+
+  const handleProfessorSelect = (email) => {
+    setSelectedProfessors((prev) =>
+      prev.includes(email) ? prev.filter((p) => p !== email) : [...prev, email]
+    );
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const data = {
+        ...formData,
+        professors: professors.filter((p) =>
+          selectedProfessors.includes(p.email)
+        ),
+      };
+      await createWorkShop(data);
+      navigate("/professor");
+    } catch (err) {
+      console.error("Error creating workshop:", err);
+      alert("Failed to create workshop.");
+    }
+  };
+
+  return (
+    <div className="create-workshop-page">
+      <h1>Create New Workshop</h1>
+
+      <form className="workshop-form" onSubmit={handleSubmit}>
+        <div className="form-row">
+          <label>Name:</label>
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Location:</label>
+          <select
+            name="location"
+            value={formData.location}
+            onChange={handleInputChange}
+            required
+          >
+            <option>GUC Cairo</option>
+            <option>GUC Berlin</option>
+          </select>
+        </div>
+
+        <div className="form-row">
+          <label>Start Date:</label>
+          <input
+            type="date"
+            name="startDate"
+            value={formData.startDate}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>End Date:</label>
+          <input
+            type="date"
+            name="endDate"
+            value={formData.endDate}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Description:</label>
+          <textarea
+            name="Description"
+            value={formData.Description}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Agenda:</label>
+          <textarea
+            name="agenda"
+            value={formData.agenda}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Faculty:</label>
+          <select
+            name="faculty"
+            value={formData.faculty}
+            onChange={handleInputChange}
+            required
+          >
+            <option>MET</option>
+            <option>DMET</option>
+            <option>IET</option>
+            <option>Mechatronics</option>
+          </select>
+        </div>
+
+        <div className="form-row">
+          <label>Professors:</label>
+          <div className="professor-list">
+            {professors.length > 0 ? (
+              professors.map((prof) => (
+                <label key={prof._id} className="professor-item">
+                  <input
+                    type="checkbox"
+                    checked={selectedProfessors.includes(prof.email)}
+                    onChange={() => handleProfessorSelect(prof.email)}
+                  />
+                  {prof.first_name} {prof.last_name} ({prof.email})
+                </label>
+              ))
+            ) : (
+              <p>No professors found</p>
+            )}
+          </div>
+        </div>
+
+        <div className="form-row">
+          <label>Budget ($):</label>
+          <input
+            type="number"
+            name="budget"
+            value={formData.budget}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Funding Source:</label>
+          <select
+            name="funding_source"
+            value={formData.funding_source}
+            onChange={handleInputChange}
+            required
+          >
+            <option>External</option>
+            <option>GUC</option>
+          </select>
+        </div>
+
+        <div className="form-row">
+          <label>Extra Resources:</label>
+          <input
+            type="text"
+            name="extraResources"
+            value={formData.extraResources}
+            onChange={handleInputChange}
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Capacity:</label>
+          <input
+            type="number"
+            name="capacity"
+            value={formData.capacity}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Registration Deadline:</label>
+          <input
+            type="date"
+            name="regestirationDeadline"
+            value={formData.regestirationDeadline}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <button type="submit" className="submit-button">
+          Create Workshop
+        </button>
+        <button onClick={handleCancel} className="cancel-button">
+          Cancel
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default CreateWorkShop;

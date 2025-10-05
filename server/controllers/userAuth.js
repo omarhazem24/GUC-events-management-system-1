@@ -40,6 +40,20 @@ export async function fetch(req, res, next) {
   }
 }
 
+export async function fetchByToken(req, res, next) {
+  try {
+    const record = await user.findOne({ token: req.params.token });
+    console.log(req.params);
+    if (!record) {
+      res.status(404).json({ message: "No Record Found With That Token." });
+    } else {
+      res.status(200).json({ user: record });
+    }
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function register(req, res, next) {
   try {
     const {
@@ -92,6 +106,8 @@ export async function login(req, res, next) {
       { expiresIn: "1d" } // token valid for 1 day
     );
 
+    await user.findOneAndUpdate({ email: email }, { token: token });
+
     // Send token in response
     res.status(200).json({
       message: "Login successful",
@@ -110,10 +126,10 @@ export async function login(req, res, next) {
   }
 }
 
-// logout.js
 export async function logout(req, res, next) {
   try {
     // Just send a success response (client will remove token)
+    await user.findOneAndUpdate({ email: req.body.email }, { token: "" });
     res.status(200).json({ message: "Logout successful" });
   } catch (err) {
     next(err);

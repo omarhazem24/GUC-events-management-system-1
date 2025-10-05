@@ -1,10 +1,15 @@
 import { Link, useNavigate } from "react-router-dom";
+import { fetchByToken, logoutUser } from "../api";
 import "../css/Admin.css";
 
 export default function AdminLanding() {
   const navigate = useNavigate();
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
+    const record = await fetchByToken(token);
+    const email = record.data.user.email;
+    await logoutUser({ email });
     navigate("/"); // redirect to login after logout
   };
   const goHome = () => {
