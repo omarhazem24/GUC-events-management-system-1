@@ -29,8 +29,7 @@ export default function Login() {
 
       if (role == "Admin") {
         navigate("/admin");
-      }
-      if (role == "Professor") {
+      } else if (role == "Professor") {
         navigate("/professor");
       } else {
         navigate("/");

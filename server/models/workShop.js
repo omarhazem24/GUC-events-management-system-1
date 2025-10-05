@@ -27,6 +27,7 @@ const workShopSchema = new mongoose.Schema({
   extraResources: { type: String },
   capacity: { type: Number, required: true },
   regestirationDeadline: { type: Date, required: true },
+  createdBy: { type: String, required: true },
 });
 
 export const workShop = mongoose.model("workShop", workShopSchema);

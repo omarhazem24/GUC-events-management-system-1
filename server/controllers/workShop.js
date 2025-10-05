@@ -40,7 +40,7 @@ export async function getAllProfessors(req, res, next) {
 
 export async function getProfessorWorkShops(req, res, next) {
   try {
-    const records = await workShop.find({ "professors.email": req.body.email });
+    const records = await workShop.find({ createdBy: req.body.email });
     console.log(records);
     res.status(201).json({ workShop: records });
   } catch (err) {
