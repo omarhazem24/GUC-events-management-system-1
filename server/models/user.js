@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema({
+export const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   reg_id: { type: String },
@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema({
   verified: { type: String, default: false },
   company_name: { type: String },
   state: { type: String, enum: ["Active", "Blocked"], default: "Active" },
+  token: { type: String },
 });
 
 export const user = mongoose.model("User", userSchema);

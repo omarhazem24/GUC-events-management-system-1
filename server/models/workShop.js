@@ -1,0 +1,32 @@
+import mongoose from "mongoose";
+import { userSchema } from "./user.js";
+
+const workShopSchema = new mongoose.Schema({
+  name: { type: String, required: true, unique: true },
+  location: {
+    type: String,
+    enum: ["GUC Cairo", "GUC Berlin"],
+    required: true,
+  },
+  startDate: { type: Date, required: true },
+  endDate: { type: Date, required: true },
+  Description: { type: String, required: true },
+  agenda: { type: String, required: true },
+  faculty: {
+    type: String,
+    enum: ["MET", "DMET", "IET", "Mechatronics"],
+    required: true,
+  },
+  professors: {
+    type: [userSchema],
+    required: true,
+    default: undefined,
+  },
+  budget: { type: Number, required: true },
+  funding_source: { type: String, enum: ["External", "GUC"], required: true },
+  extraResources: { type: String },
+  capacity: { type: Number, required: true },
+  regestirationDeadline: { type: Date, required: true },
+});
+
+export const workShop = mongoose.model("workShop", workShopSchema);
