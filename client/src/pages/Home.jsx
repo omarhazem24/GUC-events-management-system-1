@@ -16,8 +16,7 @@ export default function Home() {
     const role = record.data.user.role;
     if (role === "Admin") {
       navigate("/admin");
-    }
-    if (role === "Professor") {
+    } else if (role === "Professor") {
       navigate("/professor");
     } else {
       navigate("/");
