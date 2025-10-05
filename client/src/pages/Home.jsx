@@ -14,10 +14,11 @@ export default function Home() {
     const token = localStorage.getItem("token");
     const record = await fetchByToken(token);
     const role = record.data.user.role;
+    console.log(role);
     if (role === "Admin") {
+      console.log("IN");
       navigate("/admin");
-    }
-    if (role === "Professor") {
+    } else if (role === "Professor") {
       navigate("/professor");
     } else {
       navigate("/");

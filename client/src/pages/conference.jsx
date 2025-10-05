@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import "./conference.css";
+import { useEffect, useState } from "react";
+import "../css/conference.css";
 
 export default function Conference() {
   const [conferences, setConferences] = useState([]);
@@ -76,9 +76,7 @@ export default function Conference() {
     if (res.ok) {
       alert("✅ Conference updated successfully!");
       setConferences(
-        conferences.map((c) =>
-          c._id === selected._id ? data.conference : c
-        )
+        conferences.map((c) => (c._id === selected._id ? data.conference : c))
       );
       setSelected(null);
       setFormData({
@@ -227,8 +225,7 @@ export default function Conference() {
             <h3>{conf.name}</h3>
             <p>{conf.shortDescription}</p>
             <p>
-              <b>Date:</b>{" "}
-              {new Date(conf.startDate).toLocaleDateString()} -{" "}
+              <b>Date:</b> {new Date(conf.startDate).toLocaleDateString()} -{" "}
               {new Date(conf.endDate).toLocaleDateString()}
             </p>
             <p>
