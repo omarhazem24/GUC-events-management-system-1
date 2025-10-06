@@ -1,0 +1,226 @@
+import { useEffect, useState } from "react"
+import { useTripsContext } from "../hooks/useTripsContext"
+import "../css/Trips.css"
+
+import TripDetails from "../components/TripDetails"
+import TripForm from "../components/TripForm"
+
+const initialForm = {
+  name: "",
+  location: "",
+  price: "",
+  startTime: "",
+  endTime: "",
+  shortDesc: "",
+  capacity: "",
+  registrationDeadline: "",
+}
+
+const Trips = () => {
+  const { trips, dispatch } = useTripsContext()
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editId, setEditId] = useState(null)
+  const [form, setForm] = useState(initialForm)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const fetchTrips = async () => {
+      const response = await fetch('http://localhost:5000/trips')
+      const json = await response.json()
+
+      if (response.ok) {
+        dispatch({type: 'SET_TRIPS', payload: json})
+      }
+    }
+
+    fetchTrips()
+  }, [dispatch])
+
+  const openEdit = (trip) => {
+    setEditId(trip._id)
+    setForm({
+      name: trip.name || "",
+      location: trip.location || "",
+      price: trip.price || "",
+      startTime: trip.startTime ? trip.startTime.slice(0, 16) : "",
+      endTime: trip.endTime ? trip.endTime.slice(0, 16) : "",
+      shortDesc: trip.shortDesc || "",
+      capacity: trip.capacity || "",
+      registrationDeadline: trip.registrationDeadline ? trip.registrationDeadline.slice(0, 16) : "",
+    })
+    setIsModalOpen(true)
+  }
+
+  const handleUpdate = async () => {
+    if (!editId) return
+    setSaving(true)
+    setError(null)
+    try {
+      const payload = {
+        ...form,
+        price: Number(form.price),
+        capacity: Number(form.capacity),
+        startTime: form.startTime || undefined,
+        endTime: form.endTime || undefined,
+        registrationDeadline: form.registrationDeadline || undefined,
+      }
+      const response = await fetch(`http://localhost:5000/trips/${editId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      const json = await response.json()
+      if (response.ok) {
+        dispatch({type: 'UPDATE_TRIP', payload: json})
+        setIsModalOpen(false)
+      } else {
+        setError(json.error)
+      }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="trips">
+      <div className="trips-header">
+        <div className="trips-title">
+          <h1>Trips</h1>
+        </div>
+      </div>
+      
+      <TripForm />
+      
+      <div className="trips-list">
+        {trips && trips.length > 0 ? (
+          trips.map(trip => (
+            <TripDetails trip={trip} key={trip._id} onEdit={openEdit} />
+          ))
+        ) : (
+          <div className="trips-empty">
+            <h3>No trips available</h3>
+            <p>Create your first trip to get started!</p>
+          </div>
+        )}
+      </div>
+
+      {isModalOpen && (
+        <div className="bzr-modal-overlay" role="dialog" aria-modal="true">
+          <div className="bzr-modal">
+            <div className="bzr-modal-header">
+              <h3>Edit Trip</h3>
+              <button
+                className="bzr-btn icon"
+                onClick={() => setIsModalOpen(false)}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="bzr-modal-body">
+              <div className="bzr-field">
+                <label>Trip Name</label>
+                <input
+                  value={form.name}
+                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  placeholder="e.g., Mountain Adventure"
+                />
+              </div>
+
+              <div className="bzr-field">
+                <label>Location</label>
+                <input
+                  value={form.location}
+                  onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                  placeholder="e.g., Mount Sinai"
+                />
+              </div>
+
+              <div className="bzr-row">
+                <div className="bzr-field">
+                  <label>Price</label>
+                  <input
+                    type="number"
+                    value={form.price}
+                    onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+                    placeholder="e.g., 150"
+                  />
+                </div>
+                <div className="bzr-field">
+                  <label>Capacity</label>
+                  <input
+                    type="number"
+                    value={form.capacity}
+                    onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))}
+                    placeholder="e.g., 20"
+                  />
+                </div>
+              </div>
+
+              <div className="bzr-field">
+                <label>Short Description</label>
+                <textarea
+                  rows={3}
+                  value={form.shortDesc}
+                  onChange={(e) => setForm((f) => ({ ...f, shortDesc: e.target.value }))}
+                  placeholder="What's this trip about?"
+                />
+              </div>
+
+              <div className="bzr-row">
+                <div className="bzr-field">
+                  <label>Start Date & Time</label>
+                  <input
+                    type="datetime-local"
+                    value={form.startTime}
+                    onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))}
+                  />
+                </div>
+                <div className="bzr-field">
+                  <label>End Date & Time</label>
+                  <input
+                    type="datetime-local"
+                    value={form.endTime}
+                    onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="bzr-field">
+                <label>Registration Deadline</label>
+                <input
+                  type="datetime-local"
+                  value={form.registrationDeadline}
+                  onChange={(e) => setForm((f) => ({ ...f, registrationDeadline: e.target.value }))}
+                />
+              </div>
+
+              {error && <div className="bzr-alert">{error}</div>}
+            </div>
+
+            <div className="bzr-modal-footer">
+              <button className="bzr-btn ghost" onClick={() => setIsModalOpen(false)}>
+                Cancel
+              </button>
+              <button
+                className="bzr-btn primary"
+                onClick={handleUpdate}
+                disabled={saving}
+              >
+                {saving ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default Trips

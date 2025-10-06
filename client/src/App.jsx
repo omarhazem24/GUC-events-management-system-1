@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { TripsContextProvider } from "./context/TripsContext";
 import Admin from "./pages/Admin";
 import Bazaars from "./pages/Bazaars";
 import CreateWorkShop from "./pages/CreateWorkShop";
@@ -10,6 +11,7 @@ import Professor from "./pages/Professor";
 import Register from "./pages/Register";
 import Users from "./pages/Users";
 import WorkshopDetails from "./pages/WorkShopDetails";
+import Trips from "./pages/Trips";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -57,13 +59,19 @@ const router = createBrowserRouter([
     path: "/workshop/:id",
     element: <WorkshopDetails />,
   },
+  {
+    path:"/trips",
+    element:<Trips />,
+  },
 ]);
 
 export default function App() {
   return (
     <>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <TripsContextProvider>
+          <RouterProvider router={router} />
+        </TripsContextProvider>
       </AuthProvider>
     </>
   );
