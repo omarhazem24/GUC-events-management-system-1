@@ -45,7 +45,7 @@ export default function Register() {
               onChange={handleChange}
               required
             >
-              <option value="" disabled>
+              <option value="">
                 Select Role
               </option>
               {["Student", "TA", "Professor", "Staff", "Vendor"].map(

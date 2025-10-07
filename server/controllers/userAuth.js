@@ -15,11 +15,17 @@ export async function boom(req, res, next) {
 
 export async function verifyEmail(req, res, next) {
   try {
+    console.log("pre token " + req.params.token)
     const found = await verifying_token.findOne({ token: req.params.token });
+    console.log("found token")
+    console.log(found)
     const result = await user.findOneAndUpdate(
       { email: found.email },
       { verified: true }
     );
+    console.log("verified")
+    await verifying_token.findOneAndDelete({email: found.email})
+    console.log("deleted token")
     return res.status(200).json({ message: "Account verified successfully" });
   } catch (err) {
     return res.status(400).json({ error: err });

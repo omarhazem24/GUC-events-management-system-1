@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getAllUsers } from "../api"
 import "../css/Users.css";
 
 export default function Users() {
@@ -11,7 +12,7 @@ export default function Users() {
     const fetchUsers = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get("http://localhost:5000/getAllUsers");
+        const res = await getAllUsers();
         console.log(res.data);
         setUsers(res.data.users);
       } catch (err) {
