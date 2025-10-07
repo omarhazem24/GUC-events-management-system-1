@@ -2,6 +2,11 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
+import { Bazaar } from "../models/bazaar.js";
+import { GymSession } from "../models/gymSessions.js";
+import { PlatformApplication } from "../models/platformBooth.js";
+import { Trip } from "../models/trips.js";
+import { workShop } from "../models/workShop.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -139,5 +144,127 @@ export async function logout(req, res, next) {
     res.status(200).json({ message: "Logout successful" });
   } catch (err) {
     next(err);
+  }
+}
+
+export async function getEvents(req, res, next){
+  try{
+      const upcoming = req.body.upcoming === "true";
+      const events = upcoming ? await getUpcomingEvents() : await getAllEvents();
+      res.status(200).json(events);
+  }catch(err){
+    next(err)
+  }
+}
+
+async function getAllEvents(){
+  try{
+    const events = {
+                    "bazaars": await Bazaar.find({}),
+                    "gym_sessions": await GymSession.find({}),
+                    "platform_booths": await PlatformApplication.find({}),
+                    "trips": await Trip.find({}),
+                    "workshops": await workShop.find({} ,"-professors.password")
+                    }
+    return events;
+  }catch(err){
+    return err;
+  }
+}
+
+async function getUpcomingEvents(){
+  try{
+    const now = new Date()
+    const events = {
+                    "bazaars": await Bazaar.find({end_date: {$gte: now}}),
+                    "gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
+                    "platform_booths": await PlatformApplication.find({end_date: {$gte: now}}),
+                    "trips": await Trip.find({endTime: {$gte: now}}),
+                    "workshops": await workShop.find({endDate: {$gte: now}} ,"-professors.password")
+                    }
+    return events;
+  }catch(err){
+    return err;
+  }
+}
+
+export async function searchEvents(req, res, next){
+  try{
+    const upcoming = req.body.upcoming === "true";
+    const matches = upcoming ? await searchUpcomingEvents(req.body.name, req.body.types) : await searchAllEvents(req.body.name, req.body.types);
+    res.status(200).json(matches);
+  }catch(err){
+    next(err);
+  }
+}
+
+async function searchAllEvents(name, types){
+  try{
+      const [first_name, last_name] = name.split(' ');
+      let event_name, reg_first_name, reg_last_name;
+      if (name === '') {
+        event_name = /.*/;
+        reg_first_name = /.*/;
+        reg_last_name = /.*/;
+      } else {
+        event_name = new RegExp(name, 'i');        // match full name
+        reg_first_name = new RegExp(first_name, 'i');
+        reg_last_name = new RegExp(last_name, 'i');
+      }
+    const matches = {
+                      "bazaars": types.includes('bazaars') ? await Bazaar.find({ name: event_name }) : [],
+                      "gym_sessions": types.includes('gym_sessions') ? await GymSession.find({}) : [],
+                      "platform_booths": types.includes('platform_booths') ? await PlatformApplication.find({ name: event_name }) : [],
+                      "trips": types.includes('trips') ? await Trip.find({ name: event_name }) : [],
+                      "workshops": types.includes('workshops') ? await workShop.find({
+                        $or: [
+                              { name: name },
+                              {
+                                $and: [
+                                        { 'professors.first_name': reg_first_name },
+                                        { 'professors.last_name': reg_last_name }
+                                      ]     
+                              }
+                            ]}, "-professors.password") : []
+                    }
+    return(matches);
+  }catch(err){
+    return(err);
+  }
+}
+
+async function searchUpcomingEvents(name, types){
+  try{
+      const now = new Date()
+      const [first_name, last_name] = name.split(' ');
+      let event_name, reg_first_name, reg_last_name;
+      if (name === '') {
+        event_name = /.*/;
+        reg_first_name = /.*/;
+        reg_last_name = /.*/;
+      } else {
+        event_name = new RegExp(name, 'i');        // match full name
+        reg_first_name = new RegExp(first_name, 'i');
+        reg_last_name = new RegExp(last_name, 'i');
+      }
+    const matches = {
+                      "bazaars": types.includes('bazaars') ? await Bazaar.find({ name: event_name, end_date: {$gte: now }}) : [],
+                      "gym_sessions": types.includes('gym_sessions') ? await GymSession.find({dateTime: {$gte: now}}) : [],
+                      "platform_booths": types.includes('platform_booths') ? await PlatformApplication.find({ name: event_name, end_date: {$gte: now} }) : [],
+                      "trips": types.includes('trips') ? await Trip.find({ name: event_name, endTime: {$gte: now} }) : [],
+                      "workshops": types.includes('workshops') ? await workShop.find({ endDate: {$gte: now},
+                        $or: [
+                              { name: name },
+                              {
+                                $and: [
+                                        { 'professors.first_name': reg_first_name },
+                                        { 'professors.last_name': reg_last_name }
+                                      ]     
+                              }
+                            ]}, "-professors.password") : []
+                    }
+    return(matches);
+  }catch(err){
+    return(err);
   }
 }
