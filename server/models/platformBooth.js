@@ -1,0 +1,30 @@
+const platform_application = new mongoose.Schema({
+  vendor_id: { type: String, required: true },
+  booth_size: { type: String, enum: ["Small", "Medium", "Large"], required: true },
+
+  names: {
+    type: [String],
+    required: true,
+    validate: {
+      validator(v) { return Array.isArray(v) && v.length >= 1 && v.length <= 5; },
+      message: "Names must be between 1 and 5."
+    }
+  },
+  emails: {
+    type: [String],
+    required: true,
+    validate: {
+      validator(v) { return Array.isArray(v) && v.length === this.names.length; },
+      message: "Emails array length must match names array length."
+    }
+  },
+
+  setup_duration: { type: String },
+  setup_location: { type: String },
+
+  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+
+  submitted_at: { type: Date, default: Date.now },
+});
+
+export const PlatformApplication = mongoose.model("PlatformApplication", platform_application);
