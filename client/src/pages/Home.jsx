@@ -18,6 +18,8 @@ export default function Home() {
       navigate("/admin");
     } else if (role === "Professor") {
       navigate("/professor");
+    } else if (role === "Vendor") {
+      navigate("/vendor");
     } else {
       navigate("/");
     }
