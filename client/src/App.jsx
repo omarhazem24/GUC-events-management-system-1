@@ -12,6 +12,8 @@ import Register from "./pages/Register";
 import Users from "./pages/Users";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Trips from "./pages/Trips";
+import GymSessions from "./pages/GymSessions";
+import { GymSessionsContextProvider } from "./context/GymSessionsContext";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -63,6 +65,10 @@ const router = createBrowserRouter([
     path:"/trips",
     element:<Trips />,
   },
+  {
+    path:"/gymSessions",
+    element:<GymSessions />,
+  },
 ]);
 
 export default function App() {
@@ -70,7 +76,9 @@ export default function App() {
     <>
       <AuthProvider>
         <TripsContextProvider>
-          <RouterProvider router={router} />
+          <GymSessionsContextProvider>
+            <RouterProvider router={router} />
+          </GymSessionsContextProvider>
         </TripsContextProvider>
       </AuthProvider>
     </>

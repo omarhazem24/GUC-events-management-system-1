@@ -273,7 +273,9 @@ body {
   color: var(--text);
 }
 
-.create input {
+.create input,
+.create select,
+.create textarea {
   width: 100%;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -285,13 +287,30 @@ body {
   transition: box-shadow .2s ease, border-color .2s ease;
   font-size: 14px;
 }
-.create input:focus {
+.create input:focus,
+.create select:focus,
+.create textarea:focus {
   border-color: transparent;
   box-shadow: 0 0 0 3px var(--ring);
 }
-.create input.error {
+.create input.error,
+.create select.error,
+.create textarea.error {
   border-color: var(--danger);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 25%, transparent);
+}
+
+/* Make selects visually consistent with inputs */
+.create select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - -3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px; /* space for arrow */
 }
 
 .create button {
