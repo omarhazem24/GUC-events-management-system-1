@@ -1,4 +1,7 @@
+import mongoose from "mongoose";
+
 const platform_application = new mongoose.Schema({
+  name: { type: String, required: true},
   vendor_id: { type: String, required: true },
   booth_size: { type: String, enum: ["Small", "Medium", "Large"], required: true },
 
@@ -18,7 +21,8 @@ const platform_application = new mongoose.Schema({
       message: "Emails array length must match names array length."
     }
   },
-
+  start_date: { type: Date, required: true },
+  end_date: { type: Date, required: true },
   setup_duration: { type: String },
   setup_location: { type: String },
 
