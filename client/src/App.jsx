@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { TripsContextProvider } from "./context/TripsContext";
 import Admin from "./pages/Admin";
 import Bazaars from "./pages/Bazaars";
 import CreateWorkShop from "./pages/CreateWorkShop";
@@ -28,8 +29,14 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <>
+      <AuthProvider>
+        <TripsContextProvider>
+          <GymSessionsContextProvider>
+            <RouterProvider router={router} />
+          </GymSessionsContextProvider>
+        </TripsContextProvider>
+      </AuthProvider>
+    </>
   );
 }

@@ -4,12 +4,13 @@ const API = axios.create({
   baseURL: "http://localhost:5000", // backend base URL
 });
 
-export const registerUser = (data) => API.post("/register", data);
-export const loginUser = (data) => API.post("/login", data);
-export const logoutUser = (data) => API.post("/logout", data);
-export const fetchUser = (id) => API.post(`/fetch/${id}`);
-export const fetchByToken = (id) => API.post(`/fetchByToken/${id}`);
-export const getAllUsers = () => API.get("/getAllUsers");
+// Example endpoints
+export const registerUser = (data) => API.post("/user/register", data);
+export const loginUser = (data) => API.post("/user/login", data);
+export const logoutUser = (data) => API.post("/user/logout", data);
+export const fetchUser = (id) => API.post(`/admin/fetch/${id}`);
+export const fetchByToken = (id) => API.post(`/user/fetchByToken/${id}`);
+export const getAllUsers = () => API.get("/admin/getAllUsers");
 export const getAllProfessors = () => API.post("/getAllProfessors");
 export const createWorkShop = (data) => API.post("/createWorkShop", data);
 export const getWorkShop = (id) => API.post(`/getWorkShop/${id}`);

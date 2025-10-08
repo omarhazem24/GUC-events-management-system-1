@@ -1,0 +1,144 @@
+import { useTripsContext } from "../hooks/useTripsContext"
+import { useState } from "react"
+
+
+const TripForm = () =>{
+    const { dispatch } = useTripsContext()
+    const [name, setName] = useState('')
+    const [location, setLocation] = useState('')
+    const [price, setPrice] = useState('')
+    const [startTime, setStartTime] = useState('')
+    const [endTime, setEndTime] = useState('')
+    const [shortDesc, setShortDesc] = useState('')
+    const [capacity, setCapacity] = useState('')
+    const [registrationDeadline, setRegistrationDeadline] = useState('')
+    const [error, setError] = useState(null)
+    const [emptyFields, setEmptyFields] = useState([])
+
+
+    const handleSubmit = async (e) =>{
+        e.preventDefault()
+
+        const missingFields = []
+        if(!name) missingFields.push('name')
+        if(!location) missingFields.push('location')
+        if(!price) missingFields.push('price')
+        if(!startTime) missingFields.push('startTime')
+        if(!endTime) missingFields.push('endTime')
+        if(!shortDesc) missingFields.push('shortDesc')
+        if(!capacity) missingFields.push('capacity')
+        if(!registrationDeadline) missingFields.push('registrationDeadline')
+
+        if(missingFields.length > 0){
+            setEmptyFields(missingFields)
+            setError('Please fill in all required fields')
+            return
+        }
+
+        const trip = {
+            name,
+            location,
+            price: Number(price),
+            startTime,
+            endTime,
+            shortDesc,
+            capacity: Number(capacity),
+            registrationDeadline
+        }
+
+        const response = await fetch('http://localhost:5000/trips', {
+            method:'POST',
+            body: JSON.stringify(trip),
+            headers:{
+                'Content-Type':'application/json'
+            }
+        })
+        const json = await response.json()
+        if(!response.ok){
+            setError(json.error)
+            setEmptyFields(json.emptyFields)
+        }
+        if(response.ok){
+            setName('')
+            setLocation('')
+            setPrice('')
+            setStartTime('')
+            setEndTime('')
+            setShortDesc('')
+            setCapacity('')
+            setRegistrationDeadline('')
+            setError(null)
+            setEmptyFields([])
+            console.log('New trip added',json)
+            dispatch({type: 'CREATE_TRIP',payload: json})
+        }
+    }
+
+
+    return(
+        <form className="create" onSubmit={handleSubmit}>
+            <h3>Add a New Trip</h3>
+
+            <label>Trip Name:</label>
+            <input
+                type="text"
+                onChange={(e)=> setName(e.target.value)}
+                value={name}
+                className={emptyFields.includes('name')? 'error' : ''}
+            />
+            <label>Location:</label>
+            <input
+                type="text"
+                onChange={(e)=> setLocation(e.target.value)}
+                value={location}
+                className={emptyFields.includes('location')? 'error' : ''}
+            />
+            <label>Price:</label>
+            <input
+                type="number"
+                onChange={(e)=> setPrice(e.target.value)}
+                value={price}
+                className={emptyFields.includes('price')? 'error' : ''}
+            />
+            <label>Start Date and Time:</label>
+            <input
+                type="datetime-local"
+                onChange={(e)=> setStartTime(e.target.value)}
+                value={startTime}
+                className={emptyFields.includes('startTime')? 'error' : ''}
+            />
+            <label>End Date and Time:</label>
+            <input
+                type="datetime-local"
+                onChange={(e)=> setEndTime(e.target.value)}
+                value={endTime}
+                className={emptyFields.includes('endTime')? 'error' : ''}
+            />
+            <label>Short Description:</label>
+            <input
+                type="text"
+                onChange={(e)=> setShortDesc(e.target.value)}
+                value={shortDesc}
+                className={emptyFields.includes('shortDesc')? 'error' : ''}
+            />
+            <label>Capacity:</label>
+            <input
+                type="number"
+                onChange={(e)=> setCapacity(e.target.value)}
+                value={capacity}
+                className={emptyFields.includes('capacity')? 'error' : ''}
+            />
+            <label>Registration Deadline:</label>
+            <input
+                type="datetime-local"
+                onChange={(e)=> setRegistrationDeadline(e.target.value)}
+                value={registrationDeadline}
+                className={emptyFields.includes('registrationDeadline')? 'error' : ''}
+            />
+            <button>Add Trip</button>
+            {error && <div className="error"> {error} </div>}
+        </form>
+    )
+}
+
+export default TripForm

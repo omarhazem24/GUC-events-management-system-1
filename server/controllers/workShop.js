@@ -69,69 +69,9 @@ export async function getAllProfessors(req, res, next) {
 
 export async function getProfessorWorkShops(req, res, next) {
   try {
-    const records = await workShop.find({ "professors.email": req.body.email });
-    res.status(200).json({ workShops: records });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function acceptAndPublishWorkShop(req, res, next) {
-  try {
-    const { id } = req.params;
-
-    const workshop = await workShop.findById(id);
-    if (!workshop) return res.status(404).json({ message: "Workshop not found" });
-
-    workshop.status = "Published";
-    await workshop.save();
-
-    res.status(200).json({
-      message: "Workshop has been accepted and published by Events Office.",
-      workShop: workshop,
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function requestEditsForWorkShop(req, res, next) {
-  try {
-    const { id } = req.params;
-    const { message } = req.body; 
-
-    const workshop = await workShop.findById(id);
-    if (!workshop) {
-      return res.status(404).json({ message: "Workshop not found" });
-    }
-
-    workshop.status = "Needs Edits";
-    workshop.editRequest = message || "Please review and edit your workshop details.";
-    await workshop.save();
-
-    res.status(200).json({
-      message: "Edit request sent to professor successfully.",
-      workShop: workshop,
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function rejectWorkShop(req, res, next) {
-  try {
-    const { id } = req.params;
-
-    const workshop = await workShop.findById(id);
-    if (!workshop) return res.status(404).json({ message: "Workshop not found" });
-
-    workshop.status = "Rejected";
-    await workshop.save();
-
-    res.status(200).json({
-      message: "Workshop has been rejected by Events Office.",
-      workShop: workshop,
-    });
+    const records = await workShop.find({ createdBy: req.body.email });
+    console.log(records);
+    res.status(201).json({ workShop: records });
   } catch (err) {
     next(err);
   }

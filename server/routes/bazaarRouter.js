@@ -5,6 +5,10 @@ import {
   createBazaar,
   updateBazaar,
   deleteBazaar,
+  applyBazaar, 
+  viewApplications, 
+  viewParticipatingBazaars, 
+  applyPlatformBooth,
   requestVendorParticipation,
   viewVendorRequests,
   handleVendorRequest,
@@ -19,6 +23,10 @@ router.post("/:id/request", requestVendorParticipation);
 router.post("/", createBazaar);
 router.put("/:id", updateBazaar);
 router.delete("/:id", deleteBazaar);
+router.post("/:id/apply", applyBazaar);
+router.get("/:id/applications", viewApplications);
+router.get("/:id/participating", viewParticipatingBazaars);
+router.post("/:id/platform/apply", applyPlatformBooth);
 router.get("/:id/vendors", viewVendorRequests);
 router.put("/:bazaarId/vendors/:vendorId", handleVendorRequest);
 

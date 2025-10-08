@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createWorkShop, getAllProfessors } from "../api";
+import { createWorkShop, fetchByToken, getAllProfessors } from "../api";
 import "../css/CreateWorkShop.css";
 
 const CreateWorkShop = () => {
@@ -54,11 +54,15 @@ const CreateWorkShop = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const token = localStorage.getItem("token");
+      const record = await fetchByToken(token);
+      const email = record.data.user.email;
       const data = {
         ...formData,
         professors: professors.filter((p) =>
           selectedProfessors.includes(p.email)
         ),
+        createdBy: email,
       };
       await createWorkShop(data);
       navigate("/professor");

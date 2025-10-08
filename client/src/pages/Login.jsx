@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../api"; // your axios/fetch wrapper
 import "../css/Register.css"; // use same styling
+import useAuth from "../hooks/useAuth.js"
 
 export default function Login() {
+  const { setUser } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     email: "",
@@ -24,6 +26,8 @@ export default function Login() {
       localStorage.setItem("token", res.data.token);
 
       setMessage(res.data.message);
+
+      setUser(res.data.user);
 
       const role = res.data.user.role;
 
