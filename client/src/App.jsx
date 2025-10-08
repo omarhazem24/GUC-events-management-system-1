@@ -24,7 +24,7 @@ const router = createBrowserRouter([
   { path: "/professor", element: <Professor /> },
   { path: "/createWorkShop", element: <CreateWorkShop /> },
   { path: "/workshop/:id", element: <WorkshopDetails /> },
-  { path: "/conference", element: <Conference /> }, 
+  { path: "/conferences", element: <Conference /> }, 
 ]);
 
 export default function App() {

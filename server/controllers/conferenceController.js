@@ -3,7 +3,7 @@ import { conference } from "../models/conference.js";
 export async function createConference(req, res, next) {
   try {
     const newConference = await conference.create(req.body);
-    res.status(201).json({
+    res.status(200).json({
       message: "Conference created successfully.",
       conference: newConference,
     });

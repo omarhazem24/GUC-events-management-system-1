@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import {getConference, createConference, getConferences, updateConference} from "../api.js";
+import { useNavigate } from "react-router-dom";
+
 import "../css/conference.css";
 
 export default function Conference() {
@@ -17,12 +20,20 @@ export default function Conference() {
     extraResources: "",
   });
   const [selected, setSelected] = useState(null);
-
+  const navigate = useNavigate();
   useEffect(() => {
-    fetch("http://localhost:5000/api/conferences")
-      .then((res) => res.json())
-      .then((data) => setConferences(data.conferences))
-      .catch((err) => console.error("Error fetching conferences:", err));
+
+    const fetchConferences = async () => {
+      try {
+        const res = await getConferences();
+        setConferences(res.data.conferences);
+        console.log(res.data);
+      } catch (err) {
+        setMessage(err.response?.data?.message || "Error fetching users");
+      }
+    };
+
+    fetchConferences();
   }, []);
 
   function handleChange(e) {
@@ -31,46 +42,34 @@ export default function Conference() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const res = await fetch("http://localhost:5000/api/conferences", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
-    });
-    const data = await res.json();
+    console.log("before");
+    console.log(JSON.stringify(formData));
+    const body_data = {...formData}
+    const res = await createConference(body_data);
+    console.log("after");
 
-    if (res.ok) {
-      alert("✅ Conference created successfully!");
-      setConferences([...conferences, data.conference]);
-      setFormData({
-        name: "",
-        startDate: "",
-        endDate: "",
-        startTime: "",
-        endTime: "",
-        shortDescription: "",
-        fullAgenda: "",
-        websiteLink: "",
-        budget: "",
-        fundingSource: "GUC",
-        extraResources: "",
-      });
-    } else {
-      alert(data.message || "Failed to create conference.");
-    }
+  
+    setConferences([...conferences, res.data.conference]);
+    setFormData({
+      name: "",
+      startDate: "",
+      endDate: "",
+      startTime: "",
+      endTime: "",
+      shortDescription: "",
+      fullAgenda: "",
+      websiteLink: "",
+      budget: "",
+      fundingSource: "GUC",
+      extraResources: "",
+    });
+    navigate("/");
   }
 
   async function handleUpdate(e) {
     e.preventDefault();
     if (!selected) return alert("⚠️ Select a conference to edit.");
-
-    const res = await fetch(
-      `http://localhost:5000/api/conferences/${selected._id}`,
-      {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      }
-    );
+    const res = await updateConference(JSON.stringify(formData));
     const data = await res.json();
 
     if (res.ok) {

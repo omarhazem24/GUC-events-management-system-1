@@ -14,19 +14,16 @@ export const getAllUsers = () => API.get("/admin/getAllUsers");
 export const getAllProfessors = () => API.post("/getAllProfessors");
 export const createWorkShop = (data) => API.post("/createWorkShop", data);
 export const getWorkShop = (id) => API.post(`/getWorkShop/${id}`);
-export const updateWorkShop = (id, data) =>
-  API.post(`/updateWorkShop/${id}`, data);
-export const getProfessorWorkShops = (data) =>
-  API.post("/getProfessorWorkShops", data);
+export const updateWorkShop = (id, data) => API.post(`/updateWorkShop/${id}`, data);
+export const getProfessorWorkShops = (data) => API.post("/getProfessorWorkShops", data);
 export const getBazaars = () => API.get("/bazaars");
 export const getBazaar = (id) => API.get(`/bazaars/${id}`);
 export const createBazaar = (data) => API.post("/bazaars", data);
 export const updateBazaar = (id, data) => API.put(`/bazaars/${id}`, data);
 export const deleteBazaar = (id) => API.delete(`/bazaars/${id}`);
-export const getConferences = () => API.get("/api/conferences");
-export const getConference = (id) => API.get(`/api/conferences/${id}`);
-export const createConference = (data) => API.post("/api/conferences", data);
-export const updateConference = (id, data) =>
-  API.put(`/api/conferences/${id}`, data);
+export const getConferences = () => API.get("/conferences");
+export const getConference = (id) => API.get(`/conferences/${id}`);
+export const createConference = (data) => API.post("/conferences", data);
+export const updateConference = (id, data) => API.put(`/conferences/${id}`, data);
 
 export default API;
