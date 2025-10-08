@@ -27,6 +27,8 @@ import tripRouter from "../routes/tripRouter.js";
 import adminRouter from "../routes/adminRouter.js";
 import userRouter from "../routes/userRouter.js"
 
+import conferenceRoutes from "../routes/conferenceRoutes.js";
+
 const app = express();
 app.use(express.json());
 app.use(morgan("dev"));
@@ -37,6 +39,7 @@ app.use("/trips", tripRouter);
 app.use("/gymSessions", gymSessionRouter);
 app.use("/admin", adminRouter)
 app.use("/user", userRouter);
+app.use("/conferences", conferenceRoutes);
 
 app.post("/createWorkShop", createWorkShop);
 app.post("/getProfessorWorkShops", getProfessorWorkShops);

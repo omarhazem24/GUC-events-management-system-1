@@ -11,64 +11,20 @@ import Professor from "./pages/Professor";
 import Register from "./pages/Register";
 import Users from "./pages/Users";
 import WorkshopDetails from "./pages/WorkShopDetails";
-import Trips from "./pages/Trips";
-import GymSessions from "./pages/GymSessions";
-import { GymSessionsContextProvider } from "./context/GymSessionsContext";
-
-// console.log("Home:", Home);
-// console.log("Register:", Register);
-// console.log("FetchUser:", FetchUser);
-// console.log("AuthProvider:", AuthProvider);
+import Conference from "./pages/conference";
 
 const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Home />,
-  },
-  {
-    path: "/register",
-    element: <Register />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: "/fetch",
-    element: <FetchUser />,
-  },
-  {
-    path: "/bazaar",
-    element: <Bazaars />,
-  },
-  {
-    path: "/admin",
-    element: <Admin />,
-  },
-  {
-    path: "/getAllUsers",
-    element: <Users />,
-  },
-  {
-    path: "/professor",
-    element: <Professor />,
-  },
-  {
-    path: "/createWorkShop",
-    element: <CreateWorkShop />,
-  },
-  {
-    path: "/workshop/:id",
-    element: <WorkshopDetails />,
-  },
-  {
-    path:"/trips",
-    element:<Trips />,
-  },
-  {
-    path:"/gymSessions",
-    element:<GymSessions />,
-  },
+  { path: "/", element: <Home /> },
+  { path: "/register", element: <Register /> },
+  { path: "/login", element: <Login /> },
+  { path: "/fetch", element: <FetchUser /> },
+  { path: "/bazaar", element: <Bazaars /> },
+  { path: "/admin", element: <Admin /> },
+  { path: "/getAllUsers", element: <Users /> },
+  { path: "/professor", element: <Professor /> },
+  { path: "/createWorkShop", element: <CreateWorkShop /> },
+  { path: "/workshop/:id", element: <WorkshopDetails /> },
+  { path: "/conference", element: <Conference /> }, 
 ]);
 
 export default function App() {
