@@ -1,3 +1,25 @@
+.trips-header select, .bzr-field select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 1.1rem;
+  min-width: 180px;
+  box-shadow: var(--shadow);
+  transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+.trips-header select:focus, .bzr-field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.trips-header select option, .bzr-field select option {
+  background: var(--card);
+  color: var(--text);
+}
 :root {
   --bg: #0b1020;
   --panel: #121a2f;
