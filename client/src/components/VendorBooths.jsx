@@ -12,8 +12,8 @@ const getDefaultVendorId = () => {
   }
 };
 
-const VendorBooths = () => {
-  const [vendor_id] = useState(getDefaultVendorId());
+const VendorBooths = ({ vendorId }) => {
+  const [vendor_id] = useState(vendorId ?? getDefaultVendorId());
   const [apps, setApps] = useState([]);
   const [showBoothApp, setShowBoothApp] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -26,7 +26,7 @@ const attendee_schema = new mongoose.Schema({
 });
 
 const bazaar_schema = new mongoose.Schema({
-    name: { type: String, required: true, unique: true },
+    name: { type: String, required: true},
     start_date: { type: Date },
     end_date: { type: Date },
     location: { type: String },

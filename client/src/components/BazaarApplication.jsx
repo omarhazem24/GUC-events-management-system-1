@@ -141,6 +141,7 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
             </button>
             <button type="submit" className="btn" disabled={submitting}>
               {submitting ? "Submitting…" : "Submit application"}
+              
             </button>
           </div>
         </form>

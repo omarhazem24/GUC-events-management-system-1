@@ -1,8 +1,10 @@
 import { useBazaars } from "../context/BazaarContext";
+import { useState, useEffect } from "react";
 import "../css/Bazaars.css";
 
 const BazaarList = () => {
   const { bazaars = [], loading, error, selectBazaar, fetchBazaarById } = useBazaars();
+  const [vendorId, setVendorId] = useState("");
 
   const handleOpen = async (bazaar) => {
     selectBazaar(bazaar);

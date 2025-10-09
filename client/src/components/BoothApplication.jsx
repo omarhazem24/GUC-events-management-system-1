@@ -9,7 +9,7 @@ const getDefaultVendorId = () => {
   } catch { return ""; }
 };
 
-const BoothApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
+const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
   const [name, setName] = useState("");                    
   const [vendor_id, setVendorId] = useState(vendorId ?? getDefaultVendorId());
   const [booth_size, setBoothSize] = useState("Small");
@@ -27,10 +27,16 @@ const BoothApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    console.log("BoothApplication VendorID:", vendorId);
     const onKey = (e) => e.key === "Escape" && onClose?.();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  useEffect(() => {
+    if (vendorId && vendorId !== vendor_id) setVendorId(vendorId);
+    console.log("BoothApplication vendorId prop changed:", vendorId);
+  }, [vendorId]);
 
   const names = useMemo(() => participants.map(p => p.name.trim()), [participants]);
   const emails = useMemo(() => participants.map(p => p.email.trim()), [participants]);
@@ -88,14 +94,14 @@ const BoothApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
         setup_location: setup_location.trim() || undefined,
       };
 
-      const { data } = await applyPlatformBooth(bazaar._id, payload);
+      const { data } = await applyPlatformBooth(vendorId, payload);
       onSuccess?.(data);
       onClose?.();
     } catch (err) {
       const msg =
         err.response?.data?.message ||
         (err.response?.status === 409
-          ? "You already submitted a platform booth request for this bazaar."
+          ? "You already submitted a platform booth request for this booth."
           : err.message);
       setError(msg);
     } finally {
@@ -113,7 +119,7 @@ const BoothApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <header className="bzr-modal-header">
-          <h2>Platform Booth — {bazaar?.name ?? "Bazaar"}</h2>
+          <h2>Platform Booth</h2>
           <button className="bzr-close" onClick={onClose} aria-label="Close">×</button>
         </header>
 
@@ -128,6 +134,17 @@ const BoothApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Robotics Demo Booth"
+            />
+          </label>
+
+          <label className="bzr-field">
+            <span>Vendor ID</span>
+            <input
+              type="text"
+              required
+              value={vendor_id}
+              onChange={(e) => setVendorId(e.target.value)}
+              placeholder="Your vendor ID"
             />
           </label>
 
@@ -183,11 +200,10 @@ const BoothApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
             <div className="bzr-rows">
               <div className="bzr-row" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr" }}>
                 <input
-                    className="bzr-full"
-                    type="datetime-local"
-                    value={start_date}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    title="Start date/time"
+                  type="datetime-local"
+                  value={start_date}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  title="Start date/time"
                 />
                 <input
                   type="datetime-local"

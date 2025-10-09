@@ -82,9 +82,11 @@ export default function App() {
     <>
       <AuthProvider>
         <TripsContextProvider>
-          <GymSessionsContextProvider>
-            <RouterProvider router={router} />
-          </GymSessionsContextProvider>
+          <BazaarContextProvider>
+            <GymSessionsContextProvider>
+              <RouterProvider router={router} />
+            </GymSessionsContextProvider>
+          </BazaarContextProvider>
         </TripsContextProvider>
       </AuthProvider>
     </>

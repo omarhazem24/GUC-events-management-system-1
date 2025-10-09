@@ -3,35 +3,28 @@ import { useBazaars } from "../context/BazaarContext";
 import { viewParticipatingBazaars, viewApplications } from "../api";
 import "../css/Bazaars.css";
 
-const getVendorId = () => {
-  try {
-    const u = JSON.parse(localStorage.getItem("user"));
-    return u?.vendor_id || u?._id || u?.id || "";
-  } catch {
-    return "";
-  }
-};
-
 const StatusBadge = ({ status = "pending" }) => (
   <span className={`bzr-status ${status}`}>{status[0].toUpperCase() + status.slice(1)}</span>
 );
 
-const BazaarList = () => {
-  const { selectBazaar, fetchBazaarById } = useBazaars();
+const AcceptedBazaars = ({ vendorId = "" }) => {
+    const { selectBazaar, fetchBazaarById } = useBazaars();
 
-  const [vendorId] = useState(getVendorId());
-  const [accepted, setAccepted] = useState([]);     
-  const [apps, setApps] = useState([]);              
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+    const vendor_id = vendorId ?? "";
+    const [accepted, setAccepted] = useState([]);     
+    const [apps, setApps] = useState([]);              
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+  
 
   const fetchBoth = async () => {
     setLoading(true);
     setError(null);
     try {
+        console.log("AcceptedBazaars fetching for vendorID:", vendor_id);
       const [pRes, aRes] = await Promise.all([
-        viewParticipatingBazaars(vendorId),
-        viewApplications(vendorId),
+        viewParticipatingBazaars(vendor_id),
+        viewApplications(vendor_id),
       ]);
 
       const acceptedList =
@@ -56,8 +49,48 @@ const BazaarList = () => {
   };
 
   useEffect(() => {
-    if (vendorId) fetchBoth();
-  }, [vendorId]);
+    if (vendor_id) fetchBoth();
+  }, [vendor_id]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchData = async () => {
+            if (!vendor_id) {
+                if (!cancelled) {
+                    setAccepted([]);
+                    setApps([]);
+                    setLoading(false);
+                }
+                return;
+            }
+
+            setLoading(true);
+            setError(null);
+            try {
+                const [pRes, aRes] = await Promise.all([
+                    viewParticipatingBazaars(vendor_id),
+                    viewApplications(vendor_id),
+                ]);
+                const acceptedList =
+                    pRes?.data?.bazaars || pRes?.data?.participating || pRes?.data || [];
+                const appsList =
+                    aRes?.data?.applications || aRes?.data?.platformApplications || aRes?.data || [];
+
+                if (!cancelled) {
+                    setAccepted(Array.isArray(acceptedList) ? acceptedList : []);
+                    setApps(Array.isArray(appsList) ? appsList : []);
+                }
+            } catch (e) {
+                if (!cancelled) setError(e.response?.data?.message || e.message);
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        fetchData();
+        return () => { cancelled = true; };
+    }, [vendorId]);
 
   const handleOpenAccepted = async (item) => {
     const bazaar =
@@ -85,6 +118,10 @@ const BazaarList = () => {
           <h1>Accepted Bazaars</h1>
           <p>Browse the bazaars you will be participating in.</p>
         </div>
+
+        <button className="bzr-button" onClick={fetchBoth} disabled={loading} aria-label="Refresh list">
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
       </header>
 
       {error && <div className="bzr-alert">{error}</div>}
@@ -137,7 +174,8 @@ const BazaarList = () => {
               );
             })}
       </main>
-
+        <br />
+        <br />
       <section className="bzr-section">
         <div className="bzr-header">
           <div className="bzr-title">
@@ -159,7 +197,7 @@ const BazaarList = () => {
             : apps.map((app) => {
                 const bazaar = app?.bazaar?.name ? app.bazaar : app?.bazaar;
                 const title =
-                  bazaar?.name || app?.name || "Bazaar Application";
+                  bazaar.name || app?.name || "Bazaar Application";
                 const loc =
                   bazaar?.location || app?.location || "—";
                 return (
@@ -194,4 +232,4 @@ const BazaarList = () => {
   );
 };
 
-export default BazaarList;
+export default AcceptedBazaars;

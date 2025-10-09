@@ -4,7 +4,7 @@ import "../css/Bazaars.css";
 
 import BazaarApplication from "./BazaarApplication";
 
-const BazaarModal = () => {
+const BazaarModal = ({vendorId}) => {
     const { selectedBazaar, clearSelectedBazaar, loading, error } = useBazaars();
     const [showForm, setShowForm] = useState(false);
 
@@ -57,6 +57,7 @@ const BazaarModal = () => {
                         bazaar={b}
                         onClose={() => setShowForm(false)}
                         onSuccess={() => {}}
+                        vendorId={vendorId}
                     />
                 )}
             </div>
