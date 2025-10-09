@@ -4,6 +4,8 @@ import "../css/Bazaars.css";
 
 import BazaarList from "../components/BazaarList";
 import BazaarModal from "../components/BazaarModal";
+import VendorBooths from "../components/VendorBooths";
+import AcceptedBazaars from "../components/AcceptedBazaars";
 
 const VendorPage = () => {
     const { token } = JSON.parse(localStorage.getItem("user")) || {};
@@ -13,8 +15,9 @@ const VendorPage = () => {
 
     const [vendor_name, setVendorName] = useState("");
     const [vendor_id, setVendorID] = useState("");
-    const [vendor_companty, setVendorCompany] = useState("");
+    const [vendor_company, setVendorCompany] = useState("");
 
+    const [showBoothApp, setShowBoothApp] = useState(false);
 
     return (
         <div className="bzr-shell">
@@ -30,6 +33,13 @@ const VendorPage = () => {
                 <BazaarList bazaars={bazaars} />
             </div>
             <BazaarModal />
+            <AcceptedBazaars />
+
+            <div className= "bzr-list">
+                {loading && <p>Loading your booths…</p>}
+                {error && <p className="err">{error}</p>}
+                <VendorBooths />
+            </div>
         </div>
     );
 };

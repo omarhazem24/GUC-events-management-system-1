@@ -28,9 +28,8 @@ export const viewBazaars = () => API.get("/bazaars");
 export const viewBazaar = (id) => API.get(`/bazaars/${id}`);
 export const applyBazaar = (id, data) => API.post(`/bazaars/${id}/apply`, data);
 export const viewApplications = (id) => API.get(`/bazaars/${id}/applications`);
-export const viewParticipatingBazaars = (id) =>
-  API.get(`/bazaars/${id}/participating`);
-export const applyPlatformBooth = (id, data) =>
-  API.post(`/bazaars/${id}/platform/apply`, data);
+export const viewParticipatingBazaars = (id) => API.get(`/bazaars/${id}/participating`);
+export const applyPlatformBooth = (id, data) => API.post(`/bazaars/${id}/platform/apply`, data);
+export const viewPlatformApplications = (id) => API.get(`/bazaars/${id}/platform/applications`);
 
 export default API;

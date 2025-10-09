@@ -124,6 +124,7 @@ export async function login(req, res, next) {
       message: "Login successful",
       token,
       user: {
+        id: existingUser._id,
         email: existingUser.email,
         role: existingUser.role,
         first_name: existingUser.first_name,

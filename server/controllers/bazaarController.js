@@ -138,3 +138,13 @@ export async function applyPlatformBooth(req, res, next) {
         next(err);
     }
 }
+
+export async function viewPlatformApplications(req, res, next) {
+    try {
+        const applications = await PlatformApplication.find({ vendor_id: req.params.id }).lean();
+        res.status(200).json({ applications });
+    }
+    catch (err) {
+        next(err);
+    }
+}
