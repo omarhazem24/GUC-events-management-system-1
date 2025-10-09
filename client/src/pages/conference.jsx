@@ -42,11 +42,9 @@ export default function Conference() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    console.log("before");
     console.log(JSON.stringify(formData));
     const body_data = {...formData}
     const res = await createConference(body_data);
-    console.log("after");
 
   
     setConferences([...conferences, res.data.conference]);

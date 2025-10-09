@@ -16,14 +16,13 @@ const Professor = () => {
     const record = await fetchByToken(token);
     const email = record.data.user.email;
     await logoutUser({ email });
-    navigate("/"); // redirect to login after logout
+    navigate("/");
   };
 
   const goHome = () => {
     navigate("/");
   };
 
-  // Fetch professor data and workshops
   useEffect(() => {
     const fetchData = async () => {
       try {

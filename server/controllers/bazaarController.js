@@ -75,21 +75,6 @@ export async function viewBazaar(req, res, next) {
     next(err);
   }
 }
-
-export async function viewBazaars(req, res, next) {
-    try{
-        const bazaars = await Bazaar
-        .find()
-        .sort({start_date: 1})
-        .lean();
-
-        res.status(200).json({bazaars});
-    }
-    catch(err){
-        next(err);
-    }
-}
-
 export async function applyBazaar(req, res, next) {
     try {
         const bazaar = await Bazaar.findById(req.params.id);
