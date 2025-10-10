@@ -14,6 +14,8 @@ const TripDetails = ({trip, onEdit}) =>{
 
 
 
+    const now = new Date();
+    const tripStart = new Date(trip.startTime);
     return (
         <div className="trip-details">
             <h4>{trip.name}</h4>
@@ -25,7 +27,9 @@ const TripDetails = ({trip, onEdit}) =>{
             <p><strong>Capacity:</strong>{trip.capacity}</p>
             <p><strong>Registration Deadline:</strong>{trip.registrationDeadline}</p>
             <div className="trip-actions">
-                <button onClick={() => onEdit(trip)} className="trips-btn primary">Edit</button>
+                {now < tripStart && (
+                  <button onClick={() => onEdit(trip)} className="trips-btn primary">Edit</button>
+                )}
                 <button onClick={handleDelete} className="trips-btn danger">Delete</button>
             </div>
         </div>

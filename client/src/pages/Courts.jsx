@@ -1,44 +1,100 @@
-import React, { useState } from "react";
+
+import React, { useState, useEffect } from "react";
 import "../css/Courts.css";
 
-const COURTS = [
-  { name: "Basketball", id: "basketball" },
-  { name: "Tennis", id: "tennis" },
-  { name: "Football", id: "football" },
-];
 
-// Dummy available times for demonstration
-const DUMMY_TIMES = {
-  basketball: {
-    "2025-10-10": ["10:00", "12:00", "16:00"],
-    "2025-10-11": ["09:00", "13:00"],
-  },
-  tennis: {
-    "2025-10-10": ["11:00", "15:00"],
-    "2025-10-12": ["10:00", "14:00"],
-  },
-  football: {
-    "2025-10-11": ["08:00", "18:00"],
-    "2025-10-12": ["12:00", "17:00"],
-  },
-};
 
 export default function Courts() {
-  const [selectedCourt, setSelectedCourt] = useState(null);
+  const [courtTypes, setCourtTypes] = useState([]);
+  const [selectedType, setSelectedType] = useState("");
+  const [courtNumbers, setCourtNumbers] = useState([]);
+  const [selectedNumber, setSelectedNumber] = useState("");
+  const [dates, setDates] = useState([]);
   const [selectedDate, setSelectedDate] = useState("");
+  const [times, setTimes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  // Generate next 7 days for calendar
-  const today = new Date();
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    return d.toISOString().slice(0, 10);
-  });
+  // Fetch all courts on mount to get available types
+  useEffect(() => {
+    setLoading(true);
+    fetch("http://localhost:5000/courts")
+      .then((res) => res.json())
+      .then((data) => {
+        // Get unique types from courts
+        const types = [...new Set(data.map((c) => c.type))];
+        setCourtTypes(types);
+      })
+      .catch(() => setError("Failed to fetch court types."))
+      .finally(() => setLoading(false));
+  }, []);
 
-  const availableTimes =
-    selectedCourt && selectedDate
-      ? DUMMY_TIMES[selectedCourt]?.[selectedDate] || []
-      : [];
+  // Fetch court numbers for selected type
+  useEffect(() => {
+    if (!selectedType) {
+      setCourtNumbers([]);
+      setSelectedNumber("");
+      setDates([]);
+      setSelectedDate("");
+      setTimes([]);
+      return;
+    }
+    setLoading(true);
+    fetch(`http://localhost:5000/courts/type/${selectedType}`)
+      .then((res) => res.json())
+      .then((data) => {
+        // Get unique court numbers for this type
+        const numbers = [...new Set(data.map((c) => c.courtNumber))];
+        setCourtNumbers(numbers);
+      })
+      .catch(() => setError("Failed to fetch court numbers."))
+      .finally(() => setLoading(false));
+  }, [selectedType]);
+
+  // Fetch available dates for selected type and number
+  useEffect(() => {
+    if (!selectedType || !selectedNumber) {
+      setDates([]);
+      setSelectedDate("");
+      setTimes([]);
+      return;
+    }
+    setLoading(true);
+    fetch(`http://localhost:5000/courts/type/${selectedType}`)
+      .then((res) => res.json())
+      .then((data) => {
+        // Filter by court number
+        const filtered = data.filter((c) => c.courtNumber === selectedNumber);
+        // Get unique dates (YYYY-MM-DD)
+        const dateList = [...new Set(filtered.map((c) => new Date(c.availability).toISOString().slice(0, 10)))];
+        setDates(dateList);
+      })
+      .catch(() => setError("Failed to fetch dates."))
+      .finally(() => setLoading(false));
+  }, [selectedType, selectedNumber]);
+
+  // Fetch available times for selected type, number, and date
+  useEffect(() => {
+    if (!selectedType || !selectedNumber || !selectedDate) {
+      setTimes([]);
+      return;
+    }
+    setLoading(true);
+    fetch(`http://localhost:5000/courts/type/${selectedType}`)
+      .then((res) => res.json())
+      .then((data) => {
+        // Filter by court number and date
+        const filtered = data.filter((c) =>
+          c.courtNumber === selectedNumber &&
+          new Date(c.availability).toISOString().slice(0, 10) === selectedDate
+        );
+        // Get available times (HH:mm)
+        const timeList = filtered.map((c) => new Date(c.availability).toISOString().slice(11, 16));
+        setTimes(timeList);
+      })
+      .catch(() => setError("Failed to fetch times."))
+      .finally(() => setLoading(false));
+  }, [selectedType, selectedNumber, selectedDate]);
 
   return (
     <div className="courts">
@@ -46,54 +102,78 @@ export default function Courts() {
         <h1>Courts Booking</h1>
       </header>
       <main>
-        {!selectedCourt ? (
+        {!selectedType ? (
           <div className="courts-cards">
-            {COURTS.map((court) => (
-              <button
-                key={court.id}
-                className="courts-card"
-                onClick={() => setSelectedCourt(court.id)}
-              >
-                <h3>{court.name}</h3>
-              </button>
-            ))}
+            {loading ? <p>Loading...</p> :
+              courtTypes.length > 0 ? courtTypes.map((type) => (
+                <button
+                  key={type}
+                  className="courts-card"
+                  onClick={() => setSelectedType(type)}
+                >
+                  <h3>{type}</h3>
+                </button>
+              )) : <p>No courts available.</p>
+            }
+          </div>
+        ) : !selectedNumber ? (
+          <div>
+            <h2>Select a court number for {selectedType}</h2>
+            <div className="courts-cards">
+              {loading ? <p>Loading...</p> :
+                courtNumbers.length > 0 ? courtNumbers.map((num) => (
+                  <button
+                    key={num}
+                    className="courts-card"
+                    onClick={() => setSelectedNumber(num)}
+                  >
+                    <h3>Court {num}</h3>
+                  </button>
+                )) : <p>No courts available for this type.</p>
+              }
+            </div>
+            <button onClick={() => setSelectedType("")} className="courts-back-btn">
+              Back
+            </button>
           </div>
         ) : !selectedDate ? (
           <div>
-            <h2>Select a date for {COURTS.find((c) => c.id === selectedCourt).name} Court</h2>
+            <h2>Select a date for {selectedType} Court {selectedNumber}</h2>
             <div className="courts-calendar">
-              {days.map((date) => (
-                <button
-                  key={date}
-                  onClick={() => setSelectedDate(date)}
-                >
-                  {date}
-                </button>
-              ))}
+              {loading ? <p>Loading...</p> :
+                dates.length > 0 ? dates.map((date) => (
+                  <button
+                    key={date}
+                    onClick={() => setSelectedDate(date)}
+                  >
+                    {date}
+                  </button>
+                )) : <p>No available dates for this court.</p>
+              }
             </div>
-            <button onClick={() => setSelectedCourt(null)} className="courts-back-btn">
-              Back to Courts
+            <button onClick={() => setSelectedNumber("")} className="courts-back-btn">
+              Back
             </button>
           </div>
         ) : (
           <div>
-            <h2>Available Times for {COURTS.find((c) => c.id === selectedCourt).name} Court on {selectedDate}</h2>
+            <h2>Available Times for {selectedType} Court {selectedNumber} on {selectedDate}</h2>
             <div className="courts-times">
-              {availableTimes.length > 0 ? (
-                <ul>
-                  {availableTimes.map((time) => (
-                    <li key={time}>{time}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No available times for this day.</p>
-              )}
+              {loading ? <p>Loading...</p> :
+                times.length > 0 ? (
+                  <ul>
+                    {times.map((time, idx) => (
+                      <li key={time + idx}>{time}</li>
+                    ))}
+                  </ul>
+                ) : <p>No available times for this day.</p>
+              }
             </div>
-            <button onClick={() => setSelectedDate("")} className="courts-back-btn" style={{ marginRight: 10 }}>
-              Back to Calendar
-            </button>
-            <button onClick={() => setSelectedCourt(null)} className="courts-back-btn">
-              Back to Courts
+            <button
+              onClick={() => setSelectedDate("")}
+              className="courts-back-btn"
+            >
+              Back
             </button>
           </div>
         )}

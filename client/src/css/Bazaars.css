@@ -198,6 +198,8 @@ body {
   border-radius: 16px;
   box-shadow: var(--shadow);
   transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+  min-height: 360px;
+  min-width: 240px;
 }
 .bzr-card:hover {
   transform: translateY(-2px);
@@ -384,3 +386,190 @@ body {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+.vendor-page {
+  padding: 2rem;
+  background: #f9f9f9;
+}
+
+.bazaar-list, .participation-list, .requests-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.bazaar-card, .participation-card, .request-card {
+  background: #fff;
+  border: 1px solid #00e6e6;
+  border-radius: 8px;
+  padding: 1rem;
+  min-width: 220px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+
+.bazaar-card:hover, .participation-card:hover, .request-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+}
+
+.bazaar-form, .booth-form {
+  background: #e0f7fa;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+/* Headings inside vendor sections */
+.bzr-section-title {
+  margin: 0 0 10px 0;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* ---------- Lists & cards ---------- */
+.bazaar-list,
+.participation-list,
+.requests-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 8px 0 18px 0;
+}
+
+.bazaar-card,
+.participation-card,
+.request-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+  color: var(--text);
+}
+.bazaar-card:hover,
+.participation-card:hover,
+.request-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+/* Titles & small text inside cards */
+.bazaar-card h3,
+.participation-card h3,
+.request-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+.bazaar-card p,
+.participation-card p,
+.request-card p {
+  margin: 2px 0 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Status accents for requests */
+.request-card.pending {
+  border-color: color-mix(in oklab, #ff9800 40%, var(--border));
+}
+.request-card.rejected {
+  border-color: color-mix(in oklab, #f44336 45%, var(--border));
+}
+.request-card.accepted {
+  border-color: color-mix(in oklab, #4caf50 45%, var(--border));
+}
+
+/* Avoid layout break with very long names/words */
+.bazaar-card h3,
+.participation-card h3,
+.request-card h3 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.bzr-form .bzr-field {
+  display: grid;
+  gap: .375rem;
+  margin-bottom: .75rem;
+  padding: .55rem;
+}
+.bzr-form input,
+.bzr-form select,
+.bzr-form textarea {
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid rgba(0,0,0,.12);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+.bzr-actions {
+  margin-top: .75rem;
+  display: flex;
+  gap: .5rem;
+  justify-content: flex-end;
+  padding: .55rem;
+}
+.btn {
+  padding: .55rem .9rem;
+  border-radius: 10px;
+  border: 0;
+  cursor: pointer;
+}
+.btn.secondary { background: #eef0f3; color: #000; border-radius: 10px; padding: .55rem .9rem; }
+
+.bzr-rows { display: grid; gap: .5rem; }
+.bzr-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; align-items: center; }
+.bzr-row .btn { padding: .45rem .7rem; }
+.bzr-row-actions { display: flex; gap: .4rem; }
+
+.bzr-modal-booth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 14px 16px;
+  flex-wrap: wrap;
+}
+
+.bzr-form input,
+.bzr-form select,
+.bzr-form textarea {
+  color: #374151;            /* gray-700 */
+  caret-color: #374151;
+}
+
+/* Placeholder color */
+.bzr-form input::placeholder,
+.bzr-form textarea::placeholder {
+  color: #4d4d4d;            /* gray-400 */
+  opacity: 1;                /* ensure it’s not too faint */
+}
+
+/* Date/Datetime inputs (their inner text isn’t the normal placeholder) */
+.bzr-form input[type="date"]::-webkit-datetime-edit,
+.bzr-form input[type="datetime-local"]::-webkit-datetime-edit,
+.bzr-form input[type="time"]::-webkit-datetime-edit {
+  color: #6b7280;            /* gray-500 */
+}
+
+/* Optional: keep Chrome autofill from forcing white text */
+.bzr-form input:-webkit-autofill {
+  -webkit-text-fill-color: #374151 !important;
+}
+
+/* Status pill */
+.bzr-status {
+  padding: .25rem .5rem;
+  font-size: .75rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  line-height: 1;
+}
+.bzr-status.pending  { background: #fef3c7; color: #92400e; } /* amber */
+.bzr-status.approved { background: #dcfce7; color: #166534; } /* green */
+.bzr-status.rejected { background: #fee2e2; color: #991b1b; } /* red */

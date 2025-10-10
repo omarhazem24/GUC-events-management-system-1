@@ -1,5 +1,6 @@
 import { Bazaar, Attendee } from "../models/bazaar.js";
 import { Application } from "../models/application.js";
+import { PlatformApplication } from "../models/platformBooth.js";
 
 // Event Office
 export async function createBazaar(req, res, next) {
@@ -125,14 +126,27 @@ export async function applyPlatformBooth(req, res, next) {
             return res.status(400).json({ message: "Invalid names or emails" });
         }
         const application = await PlatformApplication.create({
+            name: req.body.name,
             vendor_id: req.body.vendor_id,
             booth_size: req.body.booth_size,
             names: req.body.names,
             emails: req.body.emails,
+            start_date: req.body.start_date,
+            end_date: req.body.end_date,
             setup_duration: req.body.setup_duration,
             setup_location: req.body.setup_location,
         });
         res.status(201).json({ message: "Application submitted", application });
+    }
+    catch (err) {
+        next(err);
+    }
+}
+
+export async function viewPlatformApplications(req, res, next) {
+    try {
+        const applications = await PlatformApplication.find({ vendor_id: req.params.id }).lean();
+        res.status(200).json({ applications });
     }
     catch (err) {
         next(err);

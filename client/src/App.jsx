@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { TripsContextProvider } from "./context/TripsContext";
+import { BazaarContextProvider } from "./context/BazaarContext";
 import Admin from "./pages/Admin";
 import Bazaars from "./pages/Bazaars";
 import CreateWorkShop from "./pages/CreateWorkShop";
@@ -12,6 +13,7 @@ import Register from "./pages/Register";
 import Users from "./pages/Users";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Trips from "./pages/Trips";
+import Vendor from "./pages/Vendor";
 import GymSessions from "./pages/GymSessions";
 import { GymSessionsContextProvider } from "./context/GymSessionsContext";
 import Courts from "./pages/Courts";
@@ -68,6 +70,10 @@ const router = createBrowserRouter([
     element:<Trips />,
   },
   {
+    path:"/vendor",
+    element:<Vendor />,
+  },
+  {
     path:"/gymSessions",
     element:<GymSessions />,
   },
@@ -86,9 +92,11 @@ export default function App() {
     <>
       <AuthProvider>
         <TripsContextProvider>
-          <GymSessionsContextProvider>
-            <RouterProvider router={router} />
-          </GymSessionsContextProvider>
+          <BazaarContextProvider>
+            <GymSessionsContextProvider>
+              <RouterProvider router={router} />
+            </GymSessionsContextProvider>
+          </BazaarContextProvider>
         </TripsContextProvider>
       </AuthProvider>
     </>
