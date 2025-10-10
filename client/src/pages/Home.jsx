@@ -10,6 +10,7 @@ export default function Home() {
   const token = localStorage.getItem("token");
 
   const handleDashboard = async () => {
+
   const token = localStorage.getItem("token");
   const record = await fetchByToken(token);
   const role = record.data.user.role;
@@ -21,7 +22,10 @@ export default function Home() {
     navigate("/professor");
   } else if (role === "Events Office") {
     navigate("/event-office-dashboard"); 
-  } else {
+  } 
+  else if (role === "Vendor") {
+      navigate("/vendor");
+    } else {
     navigate("/");
   }
 };

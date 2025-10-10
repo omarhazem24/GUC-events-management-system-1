@@ -23,6 +23,7 @@ export const getBazaar = (id) => API.get(`/bazaars/${id}`);
 export const createBazaar = (data) => API.post("/bazaars", data);
 export const updateBazaar = (id, data) => API.put(`/bazaars/${id}`, data);
 export const deleteBazaar = (id) => API.delete(`/bazaars/${id}`);
+<<<<<<< HEAD
 export const getTrips = () => API.get("/trips");
 export const getTrip = (id) => API.get(`/trips/${id}`);
 export const createTrip = (data) => API.post("/trips", data);
@@ -37,5 +38,14 @@ export const getGymSession = (id) => API.get(`/gymSessions/${id}`);
 export const createGymSession = (data) => API.post("/gymSessions", data);
 export const updateGymSession = (id, data) => API.put(`/gymSessions/${id}`, data);
 export const deleteGymSession = (id) => API.delete(`/gymSessions/${id}`);
+=======
+export const viewBazaars = () => API.get("/bazaars");
+export const viewBazaar = (id) => API.get(`/bazaars/${id}`);
+export const applyBazaar = (id, data) => API.post(`/bazaars/${id}/apply`, data);
+export const viewApplications = (id) => API.get(`/bazaars/${id}/applications`);
+export const viewParticipatingBazaars = (id) => API.get(`/bazaars/${id}/participating`);
+export const applyPlatformBooth = (id, data) => API.post(`/bazaars/${id}/platform/apply`, data);
+export const viewPlatformApplications = (id) => API.get(`/bazaars/${id}/platform/applications`);
+>>>>>>> 31445c2082edc7636ba5dff15a4679daa1fe0bb4
 
 export default API;

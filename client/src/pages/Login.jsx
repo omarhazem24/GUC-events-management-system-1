@@ -5,7 +5,7 @@ import "../css/Register.css";
 import useAuth from "../hooks/useAuth.js";
 
 export default function Login() {
-  const { setUser } = useAuth();
+  const { setUser, setToken } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     email: "",
@@ -33,6 +33,7 @@ export default function Login() {
 
       // ✅ Store user in global state
       setUser(res.data.user);
+      setToken(res.data.token);
 
       setMessage(res.data.message || "Login successful");
 

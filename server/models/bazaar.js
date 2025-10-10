@@ -46,7 +46,6 @@ const bazaar_schema = new mongoose.Schema({
   location: { type: String },
   description: { type: String },
   registration_deadline: { type: Date },
-
   attendee_count: { type: Number, default: 0 },
   attendees: {
     type: [attendee_schema],

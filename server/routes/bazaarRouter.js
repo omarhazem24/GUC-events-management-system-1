@@ -11,6 +11,7 @@ import {
   applyPlatformBooth,
   requestVendorParticipation,
   viewVendorRequests,
+  viewPlatformApplications,
   handleVendorRequest,
 } from "../controllers/bazaarController.js";
 
@@ -29,5 +30,6 @@ router.get("/:id/participating", viewParticipatingBazaars);
 router.post("/:id/platform/apply", applyPlatformBooth);
 router.get("/:id/vendors", viewVendorRequests);
 router.put("/:bazaarId/vendors/:vendorId", handleVendorRequest);
+router.get("/:id/platform/applications", viewPlatformApplications);
 
 export default router;

@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { TripsContextProvider } from "./context/TripsContext";
+import { BazaarContextProvider } from "./context/BazaarContext";
 import Admin from "./pages/Admin";
 import Trips from "./pages/Trips";
 import GymSessions from "./pages/GymSessions";
@@ -16,22 +17,81 @@ import Users from "./pages/Users";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Conference from "./pages/conference";
 import EventOfficeDashboard from "./pages/EventOfficeDashboard";
+import Trips from "./pages/Trips";
+import Vendor from "./pages/Vendor";
+import GymSessions from "./pages/GymSessions";
+import { GymSessionsContextProvider } from "./context/GymSessionsContext";
+import Courts from "./pages/Courts";
+import ViewGymSessions from "./pages/ViewGymSessions";
+
+// console.log("Home:", Home);
+// console.log("Register:", Register);
+// console.log("FetchUser:", FetchUser);
+// console.log("AuthProvider:", AuthProvider);
 
 const router = createBrowserRouter([
-  { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
-  { path: "/", element: <Home /> },
-  { path: "/register", element: <Register /> },
-  { path: "/login", element: <Login /> },
-  { path:"/trips",  element:<Trips />,},
-  { path:"/gymSessions", element:<GymSessions />,},
-  { path: "/fetch", element: <FetchUser /> },
-  { path: "/bazaar", element: <Bazaars /> },
-  { path: "/admin", element: <Admin /> },
-  { path: "/getAllUsers", element: <Users /> },
-  { path: "/professor", element: <Professor /> },
-  { path: "/createWorkShop", element: <CreateWorkShop /> },
-  { path: "/workshop/:id", element: <WorkshopDetails /> },
-  { path: "/conferences", element: <Conference /> }, 
+  {
+    path: "/",
+    element: <Home />,
+  },
+  {
+    path: "/register",
+    element: <Register />,
+  },
+  {
+    path: "/login",
+    element: <Login />,
+  },
+  {
+    path: "/fetch",
+    element: <FetchUser />,
+  },
+  {
+    path: "/bazaar",
+    element: <Bazaars />,
+  },
+  {
+    path: "/admin",
+    element: <Admin />,
+  },
+  {
+    path: "/getAllUsers",
+    element: <Users />,
+  },
+  {
+    path: "/professor",
+    element: <Professor />,
+  },
+  {
+    path: "/createWorkShop",
+    element: <CreateWorkShop />,
+  },
+  {
+    path: "/workshop/:id",
+    element: <WorkshopDetails />,
+  },
+  {
+    path:"/trips",
+    element:<Trips />,
+  },
+  {
+    path:"/vendor",
+    element:<Vendor />,
+  },
+  {
+    path:"/gymSessions",
+    element:<GymSessions />,
+  },
+  {
+    path: "/courts",
+    element: <Courts />,
+  },
+  {
+    path: "/viewGymSessions",
+    element: <ViewGymSessions />,
+  },
+   { path: "/conferences", element: <Conference /> },  
+   { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
 ]);
 
 export default function App() {
@@ -39,9 +99,11 @@ export default function App() {
     <>
       <AuthProvider>
         <TripsContextProvider>
-          <GymSessionsContextProvider>
-            <RouterProvider router={router} />
-          </GymSessionsContextProvider>
+          <BazaarContextProvider>
+            <GymSessionsContextProvider>
+              <RouterProvider router={router} />
+            </GymSessionsContextProvider>
+          </BazaarContextProvider>
         </TripsContextProvider>
       </AuthProvider>
     </>

@@ -16,23 +16,40 @@ const TripForm = () =>{
     const [emptyFields, setEmptyFields] = useState([])
 
 
-    const handleSubmit = async (e) =>{
-        e.preventDefault()
 
-        const missingFields = []
-        if(!name) missingFields.push('name')
-        if(!location) missingFields.push('location')
-        if(!price) missingFields.push('price')
-        if(!startTime) missingFields.push('startTime')
-        if(!endTime) missingFields.push('endTime')
-        if(!shortDesc) missingFields.push('shortDesc')
-        if(!capacity) missingFields.push('capacity')
-        if(!registrationDeadline) missingFields.push('registrationDeadline')
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-        if(missingFields.length > 0){
-            setEmptyFields(missingFields)
-            setError('Please fill in all required fields')
-            return
+        const missingFields = [];
+        if (!name) missingFields.push('name');
+        if (!location) missingFields.push('location');
+        if (!price) missingFields.push('price');
+        if (!startTime) missingFields.push('startTime');
+        if (!endTime) missingFields.push('endTime');
+        if (!shortDesc) missingFields.push('shortDesc');
+        if (!capacity) missingFields.push('capacity');
+        if (!registrationDeadline) missingFields.push('registrationDeadline');
+
+        if (missingFields.length > 0) {
+            setEmptyFields(missingFields);
+            setError('Please fill in all required fields');
+            return;
+        }
+
+        // Validation: startTime must be before endTime
+        const start = new Date(startTime);
+        const end = new Date(endTime);
+        const regDeadline = new Date(registrationDeadline);
+        if (start >= end) {
+            setError('Start time must be before end time.');
+            setEmptyFields(['startTime', 'endTime']);
+            return;
+        }
+        // Validation: registrationDeadline must be before startTime
+        if (regDeadline >= start) {
+            setError('Registration deadline must be before start time.');
+            setEmptyFields(['registrationDeadline', 'startTime']);
+            return;
         }
 
         const trip = {
@@ -44,33 +61,33 @@ const TripForm = () =>{
             shortDesc,
             capacity: Number(capacity),
             registrationDeadline
-        }
+        };
 
         const response = await fetch('http://localhost:5000/trips', {
-            method:'POST',
+            method: 'POST',
             body: JSON.stringify(trip),
-            headers:{
-                'Content-Type':'application/json'
+            headers: {
+                'Content-Type': 'application/json'
             }
-        })
-        const json = await response.json()
-        if(!response.ok){
-            setError(json.error)
-            setEmptyFields(json.emptyFields)
+        });
+        const json = await response.json();
+        if (!response.ok) {
+            setError(json.error);
+            setEmptyFields(json.emptyFields);
         }
-        if(response.ok){
-            setName('')
-            setLocation('')
-            setPrice('')
-            setStartTime('')
-            setEndTime('')
-            setShortDesc('')
-            setCapacity('')
-            setRegistrationDeadline('')
-            setError(null)
-            setEmptyFields([])
-            console.log('New trip added',json)
-            dispatch({type: 'CREATE_TRIP',payload: json})
+        if (response.ok) {
+            setName('');
+            setLocation('');
+            setPrice('');
+            setStartTime('');
+            setEndTime('');
+            setShortDesc('');
+            setCapacity('');
+            setRegistrationDeadline('');
+            setError(null);
+            setEmptyFields([]);
+            console.log('New trip added', json);
+            dispatch({ type: 'CREATE_TRIP', payload: json });
         }
     }
 
