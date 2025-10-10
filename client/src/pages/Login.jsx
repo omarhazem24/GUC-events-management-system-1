@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginUser } from "../api"; // your axios/fetch wrapper
-import "../css/Register.css"; // use same styling
-import useAuth from "../hooks/useAuth.js"
+import { loginUser } from "../api";
+import "../css/Register.css";
+import useAuth from "../hooks/useAuth.js";
 
 export default function Login() {
   const { setUser, setToken } = useAuth();
@@ -10,36 +10,48 @@ export default function Login() {
   const [form, setForm] = useState({
     email: "",
     password: "",
-    role: "",
   });
   const [message, setMessage] = useState("");
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       const res = await loginUser(form);
 
-      // Save token in localStorage
+      if (!res?.data?.token) {
+        setMessage("Invalid response from server");
+        return;
+      }
+
+      // ✅ Store token
       localStorage.setItem("token", res.data.token);
 
-      setMessage(res.data.message);
-
+      // ✅ Store user in global state
       setUser(res.data.user);
       setToken(res.data.token);
 
-      const role = res.data.user.role;
+      setMessage(res.data.message || "Login successful");
 
-      if (role == "Admin") {
+      const role = res.data.user.role;
+      console.log("User Role:", role);
+
+      // ✅ Redirect based on role
+      if (role === "Admin") {
         navigate("/admin");
-      } else if (role == "Professor") {
+      } else if (role === "Professor") {
         navigate("/professor");
+      } else if (role === "Events Office") {
+        navigate("/event-office-dashboard");
       } else {
         navigate("/");
       }
     } catch (err) {
+      console.error("Login error:", err);
       setMessage(err.response?.data?.message || "Login failed");
     }
   };
@@ -56,13 +68,12 @@ export default function Login() {
         <div className="register-card">
           <h1>Login</h1>
           <form onSubmit={handleSubmit}>
-            {/* Email and Password */}
             {["email", "password"].map((field) => (
               <input
                 key={field}
                 type={field === "password" ? "password" : "text"}
                 name={field}
-                placeholder={field.replace("_", " ").toUpperCase()}
+                placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
                 value={form[field]}
                 onChange={handleChange}
                 required
@@ -71,6 +82,7 @@ export default function Login() {
 
             <button type="submit">Login</button>
           </form>
+
           {message && <p className="message">{message}</p>}
         </div>
       </div>

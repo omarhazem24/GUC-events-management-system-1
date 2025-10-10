@@ -7,23 +7,28 @@ export default function Home() {
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
-  // Check if user is logged in
   const token = localStorage.getItem("token");
 
   const handleDashboard = async () => {
-    const token = localStorage.getItem("token");
-    const record = await fetchByToken(token);
-    const role = record.data.user.role;
-    if (role === "Admin") {
-      navigate("/admin");
-    } else if (role === "Professor") {
-      navigate("/professor");
-    } else if (role === "Vendor") {
+
+  const token = localStorage.getItem("token");
+  const record = await fetchByToken(token);
+  const role = record.data.user.role;
+  console.log("User Role:", role);
+
+  if (role === "Admin") {
+    navigate("/admin");
+  } else if (role === "Professor") {
+    navigate("/professor");
+  } else if (role === "Events Office") {
+    navigate("/event-office-dashboard"); 
+  } 
+  else if (role === "Vendor") {
       navigate("/vendor");
     } else {
-      navigate("/");
-    }
-  };
+    navigate("/");
+  }
+};
 
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
@@ -31,7 +36,7 @@ export default function Home() {
     const record = await fetchByToken(token);
     const email = record.data.user.email;
     await logoutUser({ email });
-    navigate("/"); // redirect to login after logout
+    navigate("/");
   };
 
   return (

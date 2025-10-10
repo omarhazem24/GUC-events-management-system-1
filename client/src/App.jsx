@@ -12,6 +12,8 @@ import Professor from "./pages/Professor";
 import Register from "./pages/Register";
 import Users from "./pages/Users";
 import WorkshopDetails from "./pages/WorkShopDetails";
+import Conference from "./pages/conference";
+import EventOfficeDashboard from "./pages/EventOfficeDashboard";
 import Trips from "./pages/Trips";
 import Vendor from "./pages/Vendor";
 import GymSessions from "./pages/GymSessions";
@@ -85,6 +87,8 @@ const router = createBrowserRouter([
     path: "/viewGymSessions",
     element: <ViewGymSessions />,
   },
+   { path: "/conferences", element: <Conference /> },  
+   { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
 ]);
 
 export default function App() {

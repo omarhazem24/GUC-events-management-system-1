@@ -3,8 +3,35 @@ import { workShop } from "../models/workShop.js";
 
 export async function createWorkShop(req, res, next) {
   try {
-    const obj = await workShop.create(req.body);
-    res.status(201).json({ workShop: obj });
+    const professors = req.body.professors;
+
+    if (!professors || professors.length === 0) {
+      return res.status(400).json({ message: "At least one professor is required." });
+    }
+
+  
+    const emails = professors.map((p) => p.email);
+    const validProfessors = await user.find({
+      email: { $in: emails },
+      role: "Professor",
+    });
+
+    if (validProfessors.length !== professors.length) {
+      return res.status(403).json({
+        message: "Workshop creation rejected: all creators must be Professors.",
+      });
+    }
+
+    
+    const obj = await workShop.create({
+      ...req.body,
+      status: "Pending",
+    });
+
+    res.status(201).json({
+      message: "Workshop created successfully and is pending Events Office approval.",
+      workShop: obj,
+    });
   } catch (err) {
     next(err);
   }
@@ -13,7 +40,8 @@ export async function createWorkShop(req, res, next) {
 export async function getWorkShop(req, res, next) {
   try {
     const obj = await workShop.findById(req.params.id);
-    res.status(201).json({ workShop: obj });
+    if (!obj) return res.status(404).json({ message: "Workshop not found" });
+    res.status(200).json({ workShop: obj });
   } catch (err) {
     next(err);
   }
@@ -22,8 +50,9 @@ export async function getWorkShop(req, res, next) {
 export async function updateWorkShop(req, res, next) {
   try {
     const { id } = req.params;
-    const obj = await workShop.findOneAndUpdate({ _id: id }, req.body);
-    res.status(201).json({ workShop: obj });
+    const obj = await workShop.findOneAndUpdate({ _id: id }, req.body, { new: true });
+    if (!obj) return res.status(404).json({ message: "Workshop not found" });
+    res.status(200).json({ workShop: obj });
   } catch (err) {
     next(err);
   }

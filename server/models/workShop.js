@@ -28,6 +28,19 @@ const workShopSchema = new mongoose.Schema({
   capacity: { type: Number, required: true },
   regestirationDeadline: { type: Date, required: true },
   createdBy: { type: String, required: true },
+
+
+  status: {
+    type: String,
+    enum: ["Pending", "Published", "Rejected", "Needs Edits"],
+    default: "Pending",
+  },
+
+  
+  editRequest: {
+    type: String,
+    default: "",
+  },
 });
 
 export const workShop = mongoose.model("workShop", workShopSchema);
