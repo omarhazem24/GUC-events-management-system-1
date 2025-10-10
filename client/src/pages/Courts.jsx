@@ -1,10 +1,12 @@
 
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "../css/Courts.css";
 
 
 
 export default function Courts() {
+  const navigate = useNavigate();
   const [courtTypes, setCourtTypes] = useState([]);
   const [selectedType, setSelectedType] = useState("");
   const [courtNumbers, setCourtNumbers] = useState([]);
@@ -98,6 +100,7 @@ export default function Courts() {
 
   return (
     <div className="courts">
+      <button className="courts-back-btn" style={{margin: '16px 0 0 16px'}} onClick={() => navigate("/student-dashboard")}>Back to Student Dashboard</button>
       <header className="courts-header">
         <h1>Courts Booking</h1>
       </header>

@@ -1,0 +1,45 @@
+import { useNavigate } from "react-router-dom";
+import { fetchByToken, logoutUser } from "../api";
+import "../css/Trips.css";
+
+export default function StudentDashboard() {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+    localStorage.removeItem("token");
+    const record = await fetchByToken(token);
+    const email = record.data.user.email;
+    await logoutUser({ email });
+    navigate("/"); // redirect to login after logout
+  };
+
+  const goHome = () => {
+    navigate("/");
+  };
+
+  const goToCourts = () => {
+    navigate("/courts");
+  };
+
+  return (
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Student Dashboard</h1>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
+        </nav>
+      </header>
+      <main className="trips-list" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: 300 }}>
+        <button onClick={goToCourts} className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
+          Book a Court
+        </button>
+      </main>
+    </div>
+  );
+}

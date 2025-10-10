@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useGymSessionsContext } from "../hooks/useGymSessionsContext"
 import "../css/Trips.css"
 
@@ -14,6 +15,7 @@ const initialForm = {
 }
 
 const GymSessions = () => {
+  const navigate = useNavigate();
   const { gymSessions, dispatch } = useGymSessionsContext()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editId, setEditId] = useState(null)
@@ -84,9 +86,8 @@ const GymSessions = () => {
           <h1>Gym Sessions</h1>
         </div>
       </div>
-      
+  <button className="trips-btn ghost" style={{marginBottom: 16}} onClick={() => navigate("/event-office-dashboard")}>Back to Events Dashboard</button>
       <GymSessionsForm />
-      
       <div className="trips-list">
         {gymSessions && gymSessions.length > 0 ? (
           gymSessions.map(gs => (
@@ -99,7 +100,6 @@ const GymSessions = () => {
           </div>
         )}
       </div>
-
       {isModalOpen && (
         <div className="bzr-modal-overlay" role="dialog" aria-modal="true">
           <div className="bzr-modal">
@@ -113,7 +113,6 @@ const GymSessions = () => {
                 ✕
               </button>
             </div>
-
             <div className="bzr-modal-body">
               <div className="bzr-field">
                 <label>Location</label>
@@ -123,7 +122,6 @@ const GymSessions = () => {
                   placeholder="e.g., Main Hall"
                 />
               </div>
-
               <div className="bzr-row">
                 <div className="bzr-field">
                   <label>Date & Time</label>
@@ -142,7 +140,6 @@ const GymSessions = () => {
                   />
                 </div>
               </div>
-
               <div className="bzr-row">
                 <div className="bzr-field">
                   <label>Type</label>
@@ -161,10 +158,8 @@ const GymSessions = () => {
                   />
                 </div>
               </div>
-
               {error && <div className="bzr-alert">{error}</div>}
             </div>
-
             <div className="bzr-modal-footer">
               <button className="bzr-btn ghost" onClick={() => setIsModalOpen(false)}>
                 Cancel

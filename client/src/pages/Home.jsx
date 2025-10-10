@@ -22,10 +22,11 @@ export default function Home() {
     navigate("/professor");
   } else if (role === "Events Office") {
     navigate("/event-office-dashboard"); 
-  } 
-  else if (role === "Vendor") {
-      navigate("/vendor");
-    } else {
+  } else if (role === "Vendor") {
+    navigate("/vendor");
+  } else if (role === "Student") {
+    navigate("/student-dashboard");
+  } else {
     navigate("/");
   }
 };

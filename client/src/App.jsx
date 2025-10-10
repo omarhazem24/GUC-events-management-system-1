@@ -20,6 +20,7 @@ import GymSessions from "./pages/GymSessions";
 import { GymSessionsContextProvider } from "./context/GymSessionsContext";
 import Courts from "./pages/Courts";
 import ViewGymSessions from "./pages/ViewGymSessions";
+import StudentDashboard from "./pages/StudentDashboard";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -89,6 +90,10 @@ const router = createBrowserRouter([
   },
    { path: "/conferences", element: <Conference /> },  
    { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
+   {
+    path: "/student-dashboard",
+    element: <StudentDashboard />,
+  }
 ]);
 
 export default function App() {

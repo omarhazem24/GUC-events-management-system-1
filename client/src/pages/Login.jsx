@@ -46,7 +46,9 @@ export default function Login() {
       } else if (role === "Professor") {
         navigate("/professor");
       } else if (role === "Events Office") {
-        navigate("/event-office-dashboard");
+        navigate("/event-office-dashboard");}
+        else if (role === "Student") {
+        navigate("/student-dashboard");
       } else {
         navigate("/");
       }

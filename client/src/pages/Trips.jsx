@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useTripsContext } from "../hooks/useTripsContext"
 import "../css/Trips.css"
 
@@ -17,6 +18,7 @@ const initialForm = {
 }
 
 const Trips = () => {
+  const navigate = useNavigate();
   const { trips, dispatch } = useTripsContext()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editId, setEditId] = useState(null)
@@ -93,9 +95,8 @@ const Trips = () => {
           <h1>Trips</h1>
         </div>
       </div>
-      
+  <button className="trips-btn ghost" style={{marginBottom: 16}} onClick={() => navigate("/event-office-dashboard")}>Back to Events Dashboard</button>
       <TripForm />
-      
       <div className="trips-list">
         {trips && trips.length > 0 ? (
           trips.map(trip => (
@@ -108,7 +109,6 @@ const Trips = () => {
           </div>
         )}
       </div>
-
       {isModalOpen && (
         <div className="bzr-modal-overlay" role="dialog" aria-modal="true">
           <div className="bzr-modal">
@@ -122,7 +122,6 @@ const Trips = () => {
                 ✕
               </button>
             </div>
-
             <div className="bzr-modal-body">
               <div className="bzr-field">
                 <label>Trip Name</label>
@@ -132,7 +131,6 @@ const Trips = () => {
                   placeholder="e.g., Mountain Adventure"
                 />
               </div>
-
               <div className="bzr-field">
                 <label>Location</label>
                 <input
@@ -141,7 +139,6 @@ const Trips = () => {
                   placeholder="e.g., Mount Sinai"
                 />
               </div>
-
               <div className="bzr-row">
                 <div className="bzr-field">
                   <label>Price</label>
@@ -162,7 +159,6 @@ const Trips = () => {
                   />
                 </div>
               </div>
-
               <div className="bzr-field">
                 <label>Short Description</label>
                 <textarea
@@ -172,7 +168,6 @@ const Trips = () => {
                   placeholder="What's this trip about?"
                 />
               </div>
-
               <div className="bzr-row">
                 <div className="bzr-field">
                   <label>Start Date & Time</label>
@@ -191,7 +186,6 @@ const Trips = () => {
                   />
                 </div>
               </div>
-
               <div className="bzr-field">
                 <label>Registration Deadline</label>
                 <input
@@ -200,10 +194,8 @@ const Trips = () => {
                   onChange={(e) => setForm((f) => ({ ...f, registrationDeadline: e.target.value }))}
                 />
               </div>
-
               {error && <div className="bzr-alert">{error}</div>}
             </div>
-
             <div className="bzr-modal-footer">
               <button className="bzr-btn ghost" onClick={() => setIsModalOpen(false)}>
                 Cancel
