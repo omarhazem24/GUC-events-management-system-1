@@ -25,7 +25,8 @@ import bazaarRouter from "../routes/bazaarRouter.js";
 import gymSessionRouter from "../routes/gymSessionRouter.js";
 import tripRouter from "../routes/tripRouter.js";
 import adminRouter from "../routes/adminRouter.js";
-import userRouter from "../routes/userRouter.js"
+import userRouter from "../routes/userRouter.js";
+import courtsRouter from "../routes/courtsRouter.js";
 
 const app = express();
 app.use(express.json());
@@ -37,6 +38,8 @@ app.use("/trips", tripRouter);
 app.use("/gymSessions", gymSessionRouter);
 app.use("/admin", adminRouter)
 app.use("/user", userRouter);
+
+app.use("/courts", courtsRouter);
 
 app.post("/createWorkShop", createWorkShop);
 app.post("/getProfessorWorkShops", getProfessorWorkShops);
