@@ -1,18 +1,21 @@
 import { Router } from "express";
 import {
+  acceptApplication,
+  applyBazaar,
+  applyPlatformBooth,
+  createBazaar,
+  deleteBazaar,
+  getAllApplications,
+  handleVendorRequest,
+  rejectApplication,
+  requestVendorParticipation,
+  updateBazaar,
+  viewApplications,
   viewBazaar,
   viewBazaars,
-  createBazaar,
-  updateBazaar,
-  deleteBazaar,
-  applyBazaar, 
-  viewApplications, 
-  viewParticipatingBazaars, 
-  applyPlatformBooth,
-  requestVendorParticipation,
-  viewVendorRequests,
+  viewParticipatingBazaars,
   viewPlatformApplications,
-  handleVendorRequest,
+  viewVendorRequests,
 } from "../controllers/bazaarController.js";
 
 const router = Router();
@@ -31,5 +34,8 @@ router.post("/:id/platform/apply", applyPlatformBooth);
 router.get("/:id/vendors", viewVendorRequests);
 router.put("/:bazaarId/vendors/:vendorId", handleVendorRequest);
 router.get("/:id/platform/applications", viewPlatformApplications);
+router.post("/getAllApplications", getAllApplications);
+router.post("/acceptApplication/:id", acceptApplication);
+router.post("/rejectApplication/:id", rejectApplication);
 
 export default router;

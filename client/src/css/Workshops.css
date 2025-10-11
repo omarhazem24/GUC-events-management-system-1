@@ -1,0 +1,250 @@
+/* ===== Page Layout ===== */
+.workshops-page {
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+  padding: 2rem 1rem 3rem;
+}
+
+/* ===== Header ===== */
+.workshops-header {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: white;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.workshops-header h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Header with Button (Admin View) ===== */
+.workshops-header2 {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  backdrop-filter: blur(10px);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.create-btn {
+  padding: 0.6rem 1.5rem;
+  background-color: #ffd700;
+  color: black;
+  font-weight: bold;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.create-btn:hover {
+  background-color: #ffea00;
+  transform: scale(1.05);
+}
+
+/* ===== Workshop List ===== */
+.workshops-list {
+  width: 90%;
+  max-width: 1200px;
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.workshops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+/* ===== Workshop Card ===== */
+.workshop-card {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 1.5rem;
+  text-align: left;
+  width: 100%;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.workshop-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.workshop-card h3,
+.workshop-card h2 {
+  color: #ffeb3b;
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+}
+
+.faculty-tag {
+  font-weight: bold;
+  color: #ffd700;
+  margin-bottom: 0.5rem;
+}
+
+.workshop-card p {
+  margin: 0.3rem 0;
+  color: #f0f0f0;
+  font-size: 0.95rem;
+}
+
+.desc {
+  margin-top: 0.7rem;
+  font-style: italic;
+  color: #e0e0e0;
+}
+
+/* ===== Status Styling ===== */
+.status {
+  display: inline-block;
+  font-weight: bold;
+  padding: 0.3rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  margin-top: 0.4rem;
+}
+.status.pending {
+  background-color: #ffcc00;
+  color: black;
+}
+.status.published {
+  background-color: #00ff85;
+  color: black;
+}
+.status.rejected {
+  background-color: #ff3333;
+  color: white;
+}
+.status.needs-edits,
+.status.needs {
+  background-color: #ff8800;
+  color: black;
+}
+
+/* ===== Agenda Details ===== */
+.agenda-details {
+  margin-top: 0.6rem;
+}
+.agenda-details summary {
+  cursor: pointer;
+  color: #ffd700;
+  font-weight: bold;
+}
+.agenda-details p {
+  margin-top: 0.5rem;
+  color: #ffffffcc;
+}
+
+/* ===== Buttons on Card ===== */
+.card-buttons {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1rem;
+}
+
+.accept-btn,
+.reject-btn,
+.edit-btn,
+.submit-edit-btn {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.accept-btn {
+  background-color: #00ff85;
+  color: black;
+}
+.accept-btn:hover {
+  background-color: #00cc66;
+  transform: scale(1.05);
+}
+.reject-btn {
+  background-color: #ff3333;
+  color: white;
+}
+.reject-btn:hover {
+  background-color: #ff0000;
+  transform: scale(1.05);
+}
+.edit-btn {
+  background-color: #ffd700;
+  color: black;
+}
+.edit-btn:hover {
+  background-color: #ffea00;
+  transform: scale(1.05);
+}
+.submit-edit-btn {
+  background-color: #00bfff;
+  color: white;
+}
+.submit-edit-btn:hover {
+  background-color: #0099cc;
+  transform: scale(1.05);
+}
+
+/* ===== Edit Request Area ===== */
+.edit-request-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.edit-request-area textarea {
+  border-radius: 10px;
+  border: none;
+  padding: 0.7rem;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* ===== Misc ===== */
+.no-workshops {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-top: 3rem;
+  opacity: 0.9;
+}
+.loading-text {
+  font-size: 1.3rem;
+  margin-top: 3rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .workshops-header h1 {
+    font-size: 1.6rem;
+  }
+  .workshops-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -25,11 +25,10 @@ const workShopSchema = new mongoose.Schema({
   budget: { type: Number, required: true },
   funding_source: { type: String, enum: ["External", "GUC"], required: true },
   extraResources: { type: String },
-  attendees: { type: [userSchema], default: []},
+  attendees: { type: [userSchema], default: [] },
   capacity: { type: Number, required: true },
   regestirationDeadline: { type: Date, required: true },
   createdBy: { type: String, required: true },
-
 
   status: {
     type: String,
@@ -37,7 +36,6 @@ const workShopSchema = new mongoose.Schema({
     default: "Pending",
   },
 
-  
   editRequest: {
     type: String,
     default: "",

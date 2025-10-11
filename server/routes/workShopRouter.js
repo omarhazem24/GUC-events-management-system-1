@@ -1,14 +1,14 @@
 import express from "express";
 import {
+  acceptAndPublishWorkShop,
   createWorkShop,
-  getWorkShop,
-  updateWorkShop,
   getAllProfessors,
   getProfessorWorkShops,
-  acceptAndPublishWorkShop,
+  getWorkShop,
   rejectWorkShop,
-  requestEditsForWorkShop, 
-  resubmitWorkShop, 
+  requestEditsForWorkShop,
+  resubmitWorkShop,
+  updateWorkShop,
 } from "../controllers/workShopController.js";
 
 const router = express.Router();

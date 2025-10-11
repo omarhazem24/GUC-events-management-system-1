@@ -56,45 +56,28 @@ const EventOfficeDashboard = () => {
       <section className="eventoffice-container">
         <h2>Event Office Dashboard</h2>
         <div className="dashboard-cards">
-          <div className="dashboard-card" onClick={() => navigate("/bazaar")}>
-            <h3>🎪 Manage Bazaars</h3>
-            <p>Create, edit, and oversee all bazaar events.</p>
-          </div>
-
-          <div className="dashboard-card" onClick={() => navigate("/trips")}>
-            <h3>🚌 Manage Trips</h3>
-            <p>Create and edit university trips and excursions.</p>
-          </div>
-
-          <div className="dashboard-card" onClick={() => navigate("/conferences")}>
+          <div
+            className="dashboard-card"
+            onClick={() => navigate("/conferences")}
+          >
             <h3>🎤 Manage Conferences</h3>
             <p>Plan and oversee academic conferences.</p>
           </div>
 
-          <div className="dashboard-card" onClick={() => navigate("/gymSessions")}>
-            <h3>🏋️ Gym Sessions</h3>
-            <p>View, create, and schedule gym sessions.</p>
-          </div>
-
-          <div className="dashboard-card" onClick={() => navigate("/professor")}>
-            <h3>🧑‍🏫 Review Workshops</h3>
-            <p>Accept, reject, or request edits from professors.</p>
+          <div
+            className="dashboard-card"
+            onClick={() => navigate("/getAllWorkshops")}
+          >
+            <h3>🎤 Manage Workshops</h3>
+            <p>Plan and oversee academic Workshops.</p>
           </div>
 
           <div
             className="dashboard-card"
-            onClick={() => alert("Vendor Management coming soon!")}
+            onClick={() => navigate("/Applications")}
           >
-            <h3>🛍️ Vendor Management</h3>
-            <p>View and manage vendor participation requests.</p>
-          </div>
-
-          <div
-            className="dashboard-card"
-            onClick={() => alert("Delete Events feature coming soon!")}
-          >
-            <h3>🗑️ Delete Events</h3>
-            <p>Remove outdated or cancelled events.</p>
+            <h3>🎤 Manage Applications</h3>
+            <p>Plan and oversee bazaar Applications.</p>
           </div>
         </div>
       </section>

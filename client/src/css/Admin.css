@@ -42,14 +42,6 @@
   color: white;
 }
 
-.admin-cards {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-top: 2rem;
-}
-
 .admin-card {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
@@ -74,4 +66,21 @@
 
 .admin-card p {
   font-size: 1rem;
+}
+
+.admin-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 3rem;
+}
+
+.admin-cards {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 2rem;
+  max-width: 1000px;
 }

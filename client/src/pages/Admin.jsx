@@ -29,15 +29,25 @@ export default function AdminLanding() {
           </button>
         </nav>
       </header>
-
-      <main className="admin-container">
+      <div className="admin-header-text">
         <h2>Welcome, Admin!</h2>
         <p>Manage users, events, and system settings from here.</p>
-
+      </div>
+      <main className="admin-container">
         <div className="admin-cards">
           <Link to="/getAllUsers" className="admin-card">
             <h3>All Users</h3>
             <p>View and manage all registered users.</p>
+          </Link>
+
+          <Link to="/getAllWorkshops" className="admin-card">
+            <h3>All Workshops</h3>
+            <p>View and manage all Workshop requests.</p>
+          </Link>
+
+          <Link to="/Applications" className="admin-card">
+            <h3>All Applications</h3>
+            <p>View and manage all Applications.</p>
           </Link>
         </div>
       </main>

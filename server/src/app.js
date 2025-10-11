@@ -3,31 +3,26 @@ import express from "express";
 import morgan from "morgan";
 
 import { getAllUsers, sendEmail } from "../controllers/admin.js";
+import { boom, meow, verifyEmail } from "../controllers/userAuth.js";
 import {
-  boom,
-  fetch,
-  fetchByToken,
-  login,
-  logout,
-  meow,
-  register,
-  verifyEmail,
-} from "../controllers/userAuth.js";
-import {
+  acceptWorkshop,
   createWorkShop,
   getAllProfessors,
+  getAllWorkshops,
   getProfessorWorkShops,
   getWorkShop,
+  rejectWorkshop,
+  requestWorkshopEdits,
   updateWorkShop,
 } from "../controllers/workShop.js";
 
+import adminRouter from "../routes/adminRouter.js";
 import bazaarRouter from "../routes/bazaarRouter.js";
+import conferenceRoutes from "../routes/conferenceRoutes.js";
+import courtsRouter from "../routes/courtsRouter.js";
 import gymSessionRouter from "../routes/gymSessionRouter.js";
 import tripRouter from "../routes/tripRouter.js";
-import conferenceRoutes from "../routes/conferenceRoutes.js";
-import adminRouter from "../routes/adminRouter.js";
 import userRouter from "../routes/userRouter.js";
-import courtsRouter from "../routes/courtsRouter.js";
 
 const app = express();
 app.use(express.json());
@@ -59,29 +54,33 @@ app.post("/getProfessorWorkShops", getProfessorWorkShops);
 app.post("/getAllProfessors", getAllProfessors);
 app.post("/updateWorkShop/:id", updateWorkShop);
 app.post("/getWorkShop/:id", getWorkShop);
+app.post("/getAllWorkshops", getAllWorkshops);
+app.post("/acceptWorkshop/:id", acceptWorkshop);
+app.post("/rejectWorkshop/:id", rejectWorkshop);
+app.post("/requestWorkshopEdits/:id", requestWorkshopEdits);
 
 // Error-handling middleware (must be last)
 app.use((err, req, res, next) => {
   // Handle Mongoose validation errors
-  if (err.name === 'ValidationError') {
-    const messages = Object.values(err.errors).map(e => e.message);
+  if (err.name === "ValidationError") {
+    const messages = Object.values(err.errors).map((e) => e.message);
     return res.status(400).json({
-      error: 'Validation failed',
-      details: messages
+      error: "Validation failed",
+      details: messages,
     });
   }
 
   // Handle cast errors (invalid ObjectId, etc.)
-  if (err.name === 'CastError') {
+  if (err.name === "CastError") {
     return res.status(400).json({
-      error: 'Invalid ID format'
+      error: "Invalid ID format",
     });
   }
 
   // Generic fallback for other unexpected errors
   console.error(err);
   res.status(500).json({
-    error: 'Internal Server Error'
+    error: "Internal Server Error",
   });
 });
 

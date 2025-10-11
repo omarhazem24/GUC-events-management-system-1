@@ -1,26 +1,29 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
-import { TripsContextProvider } from "./context/TripsContext";
 import { BazaarContextProvider } from "./context/BazaarContext";
+import { GymSessionsContextProvider } from "./context/GymSessionsContext";
+import { TripsContextProvider } from "./context/TripsContext";
 import Admin from "./pages/Admin";
+import Applications from "./pages/Applications";
 import Bazaars from "./pages/Bazaars";
+import Conference from "./pages/conference";
+import Courts from "./pages/Courts";
+import ConferenceForm from "./pages/CreateConference";
 import CreateWorkShop from "./pages/CreateWorkShop";
+import EventOfficeDashboard from "./pages/EventOfficeDashboard";
 import FetchUser from "./pages/FetchUser";
+import GymSessions from "./pages/GymSessions";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Professor from "./pages/Professor";
 import Register from "./pages/Register";
-import Users from "./pages/Users";
-import WorkshopDetails from "./pages/WorkShopDetails";
-import Conference from "./pages/conference";
-import EventOfficeDashboard from "./pages/EventOfficeDashboard";
-import Trips from "./pages/Trips";
-import Vendor from "./pages/Vendor";
-import GymSessions from "./pages/GymSessions";
-import { GymSessionsContextProvider } from "./context/GymSessionsContext";
-import Courts from "./pages/Courts";
-import ViewGymSessions from "./pages/ViewGymSessions";
 import StudentDashboard from "./pages/StudentDashboard";
+import Trips from "./pages/Trips";
+import Users from "./pages/Users";
+import Vendor from "./pages/Vendor";
+import ViewGymSessions from "./pages/ViewGymSessions";
+import WorkshopDetails from "./pages/WorkShopDetails";
+import Workshops from "./pages/Workshops";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -69,16 +72,16 @@ const router = createBrowserRouter([
     element: <WorkshopDetails />,
   },
   {
-    path:"/trips",
-    element:<Trips />,
+    path: "/trips",
+    element: <Trips />,
   },
   {
-    path:"/vendor",
-    element:<Vendor />,
+    path: "/vendor",
+    element: <Vendor />,
   },
   {
-    path:"/gymSessions",
-    element:<GymSessions />,
+    path: "/gymSessions",
+    element: <GymSessions />,
   },
   {
     path: "/courts",
@@ -88,12 +91,17 @@ const router = createBrowserRouter([
     path: "/viewGymSessions",
     element: <ViewGymSessions />,
   },
-   { path: "/conferences", element: <Conference /> },  
-   { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
-   {
+  { path: "/conferences", element: <Conference /> },
+  { path: "/conference/new", element: <ConferenceForm /> },
+  { path: "/conference/:id/edit", element: <ConferenceForm /> },
+  { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
+  { path: "/getAllWorkshops", element: <Workshops /> },
+  { path: "/Applications", element: <Applications /> },
+
+  {
     path: "/student-dashboard",
     element: <StudentDashboard />,
-  }
+  },
 ]);
 
 export default function App() {
