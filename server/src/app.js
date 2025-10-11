@@ -39,6 +39,8 @@ app.use("/bazaars", bazaarRouter);
 app.use("/trips", tripRouter);
 app.use("/gymSessions", gymSessionRouter);
 app.use("/conferences", conferenceRoutes);
+app.use("/admin", adminRouter);
+app.use("/user", userRouter);
 
 // Base test routes
 app.get("/", meow);
@@ -58,11 +60,29 @@ app.post("/getAllProfessors", getAllProfessors);
 app.post("/updateWorkShop/:id", updateWorkShop);
 app.post("/getWorkShop/:id", getWorkShop);
 
-// --- USER --- //
-app.post("/user/fetch/:id", fetch);
-app.post("/user/fetchByToken/:token", fetchByToken);
-app.post("/user/register", register);
-app.post("/user/login", login);
-app.post("/user/logout", logout);
+// Error-handling middleware (must be last)
+app.use((err, req, res, next) => {
+  // Handle Mongoose validation errors
+  if (err.name === 'ValidationError') {
+    const messages = Object.values(err.errors).map(e => e.message);
+    return res.status(400).json({
+      error: 'Validation failed',
+      details: messages
+    });
+  }
+
+  // Handle cast errors (invalid ObjectId, etc.)
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      error: 'Invalid ID format'
+    });
+  }
+
+  // Generic fallback for other unexpected errors
+  console.error(err);
+  res.status(500).json({
+    error: 'Internal Server Error'
+  });
+});
 
 export default app;

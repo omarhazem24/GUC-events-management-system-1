@@ -22,9 +22,9 @@ export async function getTrip(req,res,next){
 
 
 export async function createTrip(req,res,next){
-    const {name,location,price,startTime,endTime,shortDesc,capacity,registrationDeadline} = req.body
+    const {name,location,price,startTime,endTime,shortDesc,capacity, participants, registrationDeadline} = req.body
     try{
-        const trip = await Trip.create({name,location,price,startTime,endTime,shortDesc,capacity,registrationDeadline})
+        const trip = await Trip.create({name,location,price,startTime,endTime,shortDesc,capacity, participants, registrationDeadline})
         res.status(200).json(trip)
     } catch (error){
         res.status(400).json({error: error.message})
