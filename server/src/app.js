@@ -14,6 +14,7 @@ import {
   rejectWorkshop,
   requestWorkshopEdits,
   updateWorkShop,
+  deleteWorkshop
 } from "../controllers/workShop.js";
 
 import adminRouter from "../routes/adminRouter.js";

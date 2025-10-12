@@ -48,6 +48,18 @@ export async function getWorkShop(req, res, next) {
   }
 }
 
+export async function deleteWorkshop(req,res,next){
+    const { id } = req.params
+    if(!mongoose.Types.ObjectId.isValid(id)){
+        return res.status(404).json({error: 'No such workshop'})
+    }
+    const obj = await workShop.findByIdAndDelete({_id: id})
+    if(!obj){
+        return res.status(404).json({error: 'No such workshop'})
+    }
+    res.status(200).json(trip)
+}
+
 export async function updateWorkShop(req, res, next) {
   try {
     const { id } = req.params;

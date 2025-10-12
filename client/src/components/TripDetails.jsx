@@ -30,7 +30,9 @@ const TripDetails = ({trip, onEdit}) =>{
                 {now < tripStart && (
                   <button onClick={() => onEdit(trip)} className="trips-btn primary">Edit</button>
                 )}
-                <button onClick={handleDelete} className="trips-btn danger">Delete</button>
+                                {(!trip.participants || trip.participants.length === 0) && (
+                                    <button onClick={handleDelete} className="trips-btn danger">Delete</button>
+                                )}
             </div>
         </div>
     )
