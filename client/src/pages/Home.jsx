@@ -26,6 +26,10 @@ export default function Home() {
     navigate("/vendor");
   } else if (role === "Student") {
     navigate("/student-dashboard");
+  } else if (role === "TA") {
+    navigate("/TADashboard");
+  } else if (role === "Staff") {
+    navigate("/StaffDashboard");
   } else {
     navigate("/");
   }

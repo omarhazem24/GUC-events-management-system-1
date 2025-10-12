@@ -101,6 +101,7 @@ const Professor = () => {
             <p>No workshops found.</p>
           )}
         </div>
+        <button className="details-button" onClick={() => navigate("/viewGymSessions")}>View Gym Sessions</button>
       </section>
     </div>
   );

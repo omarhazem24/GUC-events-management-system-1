@@ -49,6 +49,10 @@ export default function Login() {
         navigate("/event-office-dashboard");}
         else if (role === "Student") {
         navigate("/student-dashboard");
+      } else if (role === "TA") {
+        navigate("/TADashboard");
+      } else if (role === "Staff") {
+        navigate("/StaffDashboard");
       } else {
         navigate("/");
       }

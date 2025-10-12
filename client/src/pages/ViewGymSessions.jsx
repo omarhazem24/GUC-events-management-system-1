@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { fetchByToken } from "../api";
 import { useGymSessionsContext } from "../hooks/useGymSessionsContext";
 import GymSessionsDetailsReadOnly from "../components/GymSessionsDetailsReadOnly";
 import "../css/Trips.css";
@@ -9,9 +11,12 @@ const MONTHS = [
 ];
 
 export default function ViewGymSessions() {
+  const navigate = useNavigate();
+  const [role, setRole] = useState("");
   const { gymSessions, dispatch } = useGymSessionsContext();
   const [selectedMonth, setSelectedMonth] = useState("");
   const [filteredSessions, setFilteredSessions] = useState([]);
+
 
   useEffect(() => {
     const fetchGymSessions = async () => {
@@ -23,6 +28,18 @@ export default function ViewGymSessions() {
     };
     fetchGymSessions();
   }, [dispatch]);
+
+  useEffect(() => {
+    const fetchRole = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        const record = await fetchByToken(token);
+        setRole(record.data.user.role);
+      } catch (e) {}
+    };
+    fetchRole();
+  }, []);
 
   useEffect(() => {
     if (!selectedMonth) {
@@ -57,6 +74,19 @@ export default function ViewGymSessions() {
           </select>
         </div>
       </div>
+      <button
+        className="trips-btn ghost"
+        style={{ marginBottom: 16, marginLeft: 8 }}
+        onClick={() => {
+          if (role === "Student") navigate("/student-dashboard");
+          else if (role === "TA") navigate("/TADashboard");
+          else if (role === "Staff") navigate("/StaffDashboard");
+          else if (role === "Professor") navigate("/professor");
+          else navigate("/");
+        }}
+      >
+        Back to Dashboard
+      </button>
       <div className="trips-list">
         {selectedMonth && filteredSessions.length > 0 ? (
           filteredSessions.map(gs => (

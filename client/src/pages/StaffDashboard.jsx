@@ -1,0 +1,42 @@
+import { useNavigate } from "react-router-dom";
+import { fetchByToken, logoutUser } from "../api";
+import "../css/Trips.css";
+
+export default function StaffDashboard() {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+    localStorage.removeItem("token");
+    const record = await fetchByToken(token);
+    const email = record.data.user.email;
+    await logoutUser({ email });
+    navigate("/"); // redirect to login after logout
+  };
+
+  const goHome = () => {
+    navigate("/");
+  };
+
+  return (
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Staff Dashboard</h1>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
+        </nav>
+      </header>
+      <main className="trips-list" style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", minHeight: 300, gap: "2rem" }}>
+        <button onClick={() => navigate("/viewGymSessions")}
+          className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
+          View Gym Sessions
+        </button>
+      </main>
+    </div>
+  );
+}

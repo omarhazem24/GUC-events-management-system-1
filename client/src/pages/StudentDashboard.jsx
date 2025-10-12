@@ -35,9 +35,13 @@ export default function StudentDashboard() {
           </button>
         </nav>
       </header>
-      <main className="trips-list" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: 300 }}>
+      <main className="trips-list" style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", minHeight: 300, gap: "2rem" }}>
         <button onClick={goToCourts} className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
           Book a Court
+        </button>
+        <button onClick={() => navigate("/viewGymSessions")}
+          className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
+          View Gym Sessions
         </button>
       </main>
     </div>

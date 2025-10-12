@@ -24,6 +24,8 @@ import Vendor from "./pages/Vendor";
 import ViewGymSessions from "./pages/ViewGymSessions";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Workshops from "./pages/Workshops";
+import TADashboard from "./pages/TADashboard";
+import StaffDashboard from "./pages/StaffDashboard";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -97,11 +99,9 @@ const router = createBrowserRouter([
   { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
   { path: "/getAllWorkshops", element: <Workshops /> },
   { path: "/Applications", element: <Applications /> },
-
-  {
-    path: "/student-dashboard",
-    element: <StudentDashboard />,
-  },
+  { path: "/student-dashboard", element: <StudentDashboard />,},
+  { path: "/TADashboard", element: <TADashboard />,},
+  { path: "/StaffDashboard", element: <StaffDashboard />},
 ]);
 
 export default function App() {

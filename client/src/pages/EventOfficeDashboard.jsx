@@ -50,6 +50,7 @@ const EventOfficeDashboard = () => {
           <button onClick={handleLogout} className="logout-button">
             Logout
           </button>
+          
         </div>
       </header>
 
@@ -78,6 +79,20 @@ const EventOfficeDashboard = () => {
           >
             <h3>🎤 Manage Applications</h3>
             <p>Plan and oversee bazaar Applications.</p>
+          </div>
+          <div
+            className="dashboard-card"
+            onClick={() => navigate("/gymSessions")}
+          >
+            <h3>🏋️ Manage Gym Sessions</h3>
+            <p>View and manage gym sessions.</p>
+          </div>
+          <div
+            className="dashboard-card"
+            onClick={() => navigate("/trips")}
+          >
+            <h3>🚌 Manage Trips</h3>
+            <p>View and manage trips.</p>
           </div>
         </div>
       </section>
