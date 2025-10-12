@@ -61,7 +61,7 @@ const EventOfficeDashboard = () => {
             className="dashboard-card"
             onClick={() => navigate("/conferences")}
           >
-            <h3>🎤 Manage Conferences</h3>
+            <h3> Manage Conferences</h3>
             <p>Plan and oversee academic conferences.</p>
           </div>
 
@@ -69,7 +69,7 @@ const EventOfficeDashboard = () => {
             className="dashboard-card"
             onClick={() => navigate("/getAllWorkshops")}
           >
-            <h3>🎤 Manage Workshops</h3>
+            <h3> Manage Workshops</h3>
             <p>Plan and oversee academic Workshops.</p>
           </div>
 
@@ -77,22 +77,26 @@ const EventOfficeDashboard = () => {
             className="dashboard-card"
             onClick={() => navigate("/Applications")}
           >
-            <h3>🎤 Manage Applications</h3>
+            <h3> Manage Applications</h3>
             <p>Plan and oversee bazaar Applications.</p>
           </div>
           <div
             className="dashboard-card"
             onClick={() => navigate("/gymSessions")}
           >
-            <h3>🏋️ Manage Gym Sessions</h3>
+            <h3> Manage Gym Sessions</h3>
             <p>View and manage gym sessions.</p>
           </div>
           <div
             className="dashboard-card"
             onClick={() => navigate("/trips")}
           >
-            <h3>🚌 Manage Trips</h3>
+            <h3> Manage Trips</h3>
             <p>View and manage trips.</p>
+          </div>
+          <div className="dashboard-card" onClick={() => navigate("/bazaar")}>
+            <h3> Manage Bazaars</h3>
+            <p>Create, edit, and oversee all bazaar events.</p>
           </div>
         </div>
       </section>
