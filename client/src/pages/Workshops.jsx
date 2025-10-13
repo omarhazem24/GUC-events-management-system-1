@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   acceptWorkshop,
+  deleteWorkShop,
   getAllWorkshops,
   rejectWorkshop,
   requestWorkshopEdits,
@@ -64,6 +65,23 @@ const GetAllWorkshops = () => {
     navigate("/getAllWorkshops");
   };
 
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this workshop? This action cannot be undone."
+    );
+    
+    if (confirmed) {
+      try {
+        await deleteWorkShop(id);
+        setWorkshops((prev) => prev.filter((w) => w._id !== id));
+        alert("Workshop deleted successfully!");
+      } catch (error) {
+        console.error("Error deleting workshop:", error);
+        alert("Failed to delete workshop. Please try again.");
+      }
+    }
+  };
+
   if (loading) return <div className="loading-text">Loading workshops...</div>;
 
   return (
@@ -105,6 +123,20 @@ const GetAllWorkshops = () => {
               <p>
                 <strong>Description:</strong> {workshop.Description}
               </p>
+              <p>
+                <strong>Attendees:</strong> {workshop.attendees ? workshop.attendees.length : 0} / {workshop.capacity}
+              </p>
+
+              {workshop.status === "Published" && (!workshop.attendees || workshop.attendees.length === 0) && (
+                <div className="card-buttons">
+                  <button
+                    className="delete-btn"
+                    onClick={() => handleDelete(workshop._id)}
+                  >
+                    Delete Workshop
+                  </button>
+                </div>
+              )}
 
               {workshop.status === "Pending" && (
                 <div className="card-buttons">

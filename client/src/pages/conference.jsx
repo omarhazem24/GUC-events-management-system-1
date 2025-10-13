@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getConferences } from "../api.js";
+import { deleteConference, getConferences } from "../api.js";
 import "../css/conference.css";
 
 export default function ConferenceList() {
@@ -21,6 +21,23 @@ export default function ConferenceList() {
     };
     fetchConferences();
   }, []);
+
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this conference? This action cannot be undone."
+    );
+    
+    if (confirmed) {
+      try {
+        await deleteConference(id);
+        setConferences((prev) => prev.filter((conf) => conf._id !== id));
+        alert("Conference deleted successfully!");
+      } catch (error) {
+        console.error("Error deleting conference:", error);
+        alert("Failed to delete conference. Please try again.");
+      }
+    }
+  };
 
   if (loading) return <p>Loading conferences...</p>;
 
@@ -68,12 +85,20 @@ export default function ConferenceList() {
                 >
                   🌐 Visit Website
                 </a>
-                <button
-                  className="edit-btn"
-                  onClick={() => navigate(`/conference/${conf._id}/edit`)}
-                >
-                  ✏️ Edit
-                </button>
+                <div className="card-buttons">
+                  <button
+                    className="edit-btn"
+                    onClick={() => navigate(`/conference/${conf._id}/edit`)}
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    className="delete-btn"
+                    onClick={() => handleDelete(conf._id)}
+                  >
+                    🗑️ Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>

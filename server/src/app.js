@@ -59,6 +59,7 @@ app.post("/getAllWorkshops", getAllWorkshops);
 app.post("/acceptWorkshop/:id", acceptWorkshop);
 app.post("/rejectWorkshop/:id", rejectWorkshop);
 app.post("/requestWorkshopEdits/:id", requestWorkshopEdits);
+app.delete("/workShops/:id", deleteWorkshop);
 
 // Error-handling middleware (must be last)
 app.use((err, req, res, next) => {

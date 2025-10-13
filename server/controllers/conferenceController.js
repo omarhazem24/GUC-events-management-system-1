@@ -1,4 +1,5 @@
 import { conference } from "../models/conference.js";
+import mongoose from "mongoose";
 
 export async function createConference(req, res, next) {
   try {
@@ -43,6 +44,29 @@ export async function updateConference(req, res, next) {
     res.status(200).json({
       message: "Conference details updated successfully.",
       conference: updated,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteConference(req, res, next) {
+  try {
+    const { id } = req.params;
+    
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ error: 'Invalid conference ID' });
+    }
+    
+    const obj = await conference.findByIdAndDelete(id);
+    
+    if (!obj) {
+      return res.status(404).json({ error: 'No such conference found' });
+    }
+    
+    res.status(200).json({ 
+      message: 'Conference deleted successfully',
+      deletedConference: obj 
     });
   } catch (err) {
     next(err);

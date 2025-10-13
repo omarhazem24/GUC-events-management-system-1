@@ -11,9 +11,6 @@ const TripDetails = ({trip, onEdit}) =>{
             dispatch({type:'DELETE_TRIP',payload: json})
         }
     }
-
-
-
     const now = new Date();
     const tripStart = new Date(trip.startTime);
     return (
@@ -30,9 +27,8 @@ const TripDetails = ({trip, onEdit}) =>{
                 {now < tripStart && (
                   <button onClick={() => onEdit(trip)} className="trips-btn primary">Edit</button>
                 )}
-                                {(!trip.participants || trip.participants.length === 0) && (
-                                    <button onClick={handleDelete} className="trips-btn danger">Delete</button>
-                                )}
+                {(!trip.participants || trip.participants.length === 0) && (
+                    <button onClick={handleDelete} className="trips-btn danger">Delete</button>)}
             </div>
         </div>
     )

@@ -112,6 +112,14 @@
   color: #ffea00;
 }
 
+/* ===== Card Buttons ===== */
+.card-buttons {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1rem;
+  gap: 1rem;
+}
+
 /* ===== Edit Button ===== */
 .edit-btn {
   background-color: #ffd700;
@@ -122,11 +130,29 @@
   border-radius: 20px;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 1rem;
+  flex: 1;
 }
 
 .edit-btn:hover {
   background-color: #ffea00;
+  transform: scale(1.05);
+}
+
+/* ===== Delete Button ===== */
+.delete-btn {
+  background-color: #dc3545;
+  color: white;
+  font-weight: bold;
+  padding: 0.6rem 1.3rem;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex: 1;
+}
+
+.delete-btn:hover {
+  background-color: #c82333;
   transform: scale(1.05);
 }
 

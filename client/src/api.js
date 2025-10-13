@@ -15,6 +15,7 @@ export const createWorkShop = (data) => API.post("/createWorkShop", data);
 export const getWorkShop = (id) => API.post(`/getWorkShop/${id}`);
 export const updateWorkShop = (id, data) =>
   API.post(`/updateWorkShop/${id}`, data);
+export const deleteWorkShop = (id) => API.delete(`/workShops/${id}`);
 export const getProfessorWorkShops = (data) =>
   API.post("/getProfessorWorkShops", data);
 export const getAllWorkshops = () => API.post("/getAllWorkshops");
@@ -48,6 +49,7 @@ export const getConference = (id) => API.get(`/conferences/${id}`);
 export const createConference = (data) => API.post("/conferences", data);
 export const updateConference = (id, data) =>
   API.put(`/conferences/${id}`, data);
+export const deleteConference = (id) => API.delete(`/conferences/${id}`);
 export const getGymSessions = () => API.get("/gymSessions");
 export const getGymSession = (id) => API.get(`/gymSessions/${id}`);
 export const createGymSession = (data) => API.post("/gymSessions", data);

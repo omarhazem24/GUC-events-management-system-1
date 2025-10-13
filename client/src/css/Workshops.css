@@ -170,6 +170,7 @@
 .accept-btn,
 .reject-btn,
 .edit-btn,
+.delete-btn,
 .submit-edit-btn {
   padding: 0.6rem 1.2rem;
   border: none;
@@ -200,6 +201,14 @@
 }
 .edit-btn:hover {
   background-color: #ffea00;
+  transform: scale(1.05);
+}
+.delete-btn {
+  background-color: #dc3545;
+  color: white;
+}
+.delete-btn:hover {
+  background-color: #c82333;
   transform: scale(1.05);
 }
 .submit-edit-btn {

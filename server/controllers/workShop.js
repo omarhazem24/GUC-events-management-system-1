@@ -1,5 +1,6 @@
 import { user } from "../models/user.js";
 import { workShop } from "../models/workShop.js";
+import mongoose from "mongoose";
 
 export async function createWorkShop(req, res, next) {
   try {
@@ -48,16 +49,27 @@ export async function getWorkShop(req, res, next) {
   }
 }
 
-export async function deleteWorkshop(req,res,next){
-    const { id } = req.params
-    if(!mongoose.Types.ObjectId.isValid(id)){
-        return res.status(404).json({error: 'No such workshop'})
+export async function deleteWorkshop(req, res, next) {
+  try {
+    const { id } = req.params;
+    
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ error: 'Invalid workshop ID' });
     }
-    const obj = await workShop.findByIdAndDelete({_id: id})
-    if(!obj){
-        return res.status(404).json({error: 'No such workshop'})
+    
+    const obj = await workShop.findByIdAndDelete(id);
+    
+    if (!obj) {
+      return res.status(404).json({ error: 'No such workshop found' });
     }
-    res.status(200).json(trip)
+    
+    res.status(200).json({ 
+      message: 'Workshop deleted successfully',
+      deletedWorkshop: obj 
+    });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function updateWorkShop(req, res, next) {
