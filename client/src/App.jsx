@@ -26,6 +26,7 @@ import WorkshopDetails from "./pages/WorkShopDetails";
 import Workshops from "./pages/Workshops";
 import TADashboard from "./pages/TADashboard";
 import StaffDashboard from "./pages/StaffDashboard";
+import EventsManagement from "./pages/EventsManagement";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -97,6 +98,7 @@ const router = createBrowserRouter([
   { path: "/conference/new", element: <ConferenceForm /> },
   { path: "/conference/:id/edit", element: <ConferenceForm /> },
   { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
+  { path: "/events-management", element: <EventsManagement /> },
   { path: "/getAllWorkshops", element: <Workshops /> },
   { path: "/Applications", element: <Applications /> },
   { path: "/student-dashboard", element: <StudentDashboard />,},

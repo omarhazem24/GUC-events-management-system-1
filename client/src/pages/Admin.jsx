@@ -40,6 +40,11 @@ export default function AdminLanding() {
             <p>View and manage all registered users.</p>
           </Link>
 
+          <Link to="/events-management" className="admin-card">
+            <h3>Events Management</h3>
+            <p>Comprehensive overview of all events across the platform.</p>
+          </Link>
+
           <Link to="/getAllWorkshops" className="admin-card">
             <h3>All Workshops</h3>
             <p>View and manage all Workshop requests.</p>
