@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const attendee_schema = new mongoose.Schema({
   vendor_id: { type: String, required: true },
+  company_name: { type: String },
   booth_size: {
     type: String,
     enum: ["Small", "Medium", "Large"],
@@ -41,6 +42,7 @@ const attendee_schema = new mongoose.Schema({
 
 const bazaar_schema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
+  event_type: { type: String, required: true, default: "Bazaar"},
   start_date: { type: Date },
   end_date: { type: Date },
   location: { type: String },

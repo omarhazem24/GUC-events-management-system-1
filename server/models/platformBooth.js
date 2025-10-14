@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const platform_application = new mongoose.Schema({
   name: { type: String, required: true},
+  event_type: { type: String, required: true, default: "Platform Booth"},
   vendor_id: { type: String, required: true },
   booth_size: { type: String, enum: ["Small", "Medium", "Large"], required: true },
 

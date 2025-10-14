@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const conferenceSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
+  event_type: { type: String, required: true, default: "Conference"},
 
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },

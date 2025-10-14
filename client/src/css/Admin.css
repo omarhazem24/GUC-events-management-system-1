@@ -21,6 +21,12 @@
   z-index: 10;
 }
 
+.admin-header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
 .nav-button {
   margin-left: 1rem;
   padding: 0.6rem 1.5rem;
@@ -29,6 +35,8 @@
   font-weight: bold;
   border-radius: 20px;
   text-decoration: none;
+  border: none;
+  cursor: pointer;
   transition: all 0.3s ease;
 }
 

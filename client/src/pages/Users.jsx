@@ -1,19 +1,28 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getAllUsers } from "../api"
+import { useNavigate } from "react-router-dom";
+import { getAllUsers, logoutUser } from "../api"
 import "../css/Users.css";
+import useAuth from "../hooks/useAuth";
 
 export default function Users() {
+  const navigate = useNavigate();
+  const { user, setUser, setToken } = useAuth();
   const [users, setUsers] = useState([]);
   const [message, setMessage] = useState("");
+
+  const handleLogout = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
+  };
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const token = localStorage.getItem("token");
         const res = await getAllUsers();
-        console.log(res.data);
         setUsers(res.data.users);
       } catch (err) {
         setMessage(err.response?.data?.message || "Error fetching users");
@@ -25,14 +34,19 @@ export default function Users() {
 
   return (
     <div className="users-page">
-      <header className="nav-bar">
-        <Link to="/" className="home-button">
-          Home
-        </Link>
-      </header>
-
-      <header className="users-header">
+      <header className="admin-header">
         <h1>All Users</h1>
+        <nav>
+          <button onClick={() => navigate("/admin")} className="nav-button">
+            Back
+          </button> 
+          <button onClick={() => navigate("/")} className="nav-button">
+            Home
+          </button>
+          <button onClick={handleLogout} className="nav-button">
+            Logout
+          </button>
+        </nav>
       </header>
 
       <div className="users-container">
@@ -48,6 +62,7 @@ export default function Users() {
               <th>Reg ID</th>
               <th>Company Name</th>
               <th>Status</th>
+              <th>Verified</th>
             </tr>
           </thead>
 
@@ -65,6 +80,7 @@ export default function Users() {
                     <td>{u.reg_id || "-"}</td>
                     <td>-</td> {/* company_name hidden */}
                     <td>{u.state}</td>
+                    <td>{u.verified}</td>
                   </>
                 ) : (
                   <>
@@ -74,6 +90,7 @@ export default function Users() {
                     <td>-</td>
                     <td>{u.company_name || "-"}</td>
                     <td>{u.state}</td>
+                    <td>{u.verified}</td>
                   </>
                 )}
               </tr>

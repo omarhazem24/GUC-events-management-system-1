@@ -1,0 +1,338 @@
+/* EventsPage.css - extracted and theme-consistent */
+
+/* Base / admin theme (keeps parity with your other pages) */
+.admin-page {
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+}
+
+/* Navbar (same look as your admin header) */
+.admin-header {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  backdrop-filter: blur(10px);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-left {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.home-button,
+.nav-button {
+  padding: 0.55rem 1rem;
+  background-color: #ffd700;
+  color: black;
+  font-weight: bold;
+  border-radius: 18px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.home-button:hover,
+.nav-button:hover {
+  background-color: #ffea00;
+  transform: translateY(-2px);
+}
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Main container */
+.admin-container.events-container {
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 2rem;
+  padding: 1.2rem;
+  box-sizing: border-box;
+}
+
+/* Search panel */
+.search-panel {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  padding: 14px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* Top row inputs */
+.search-input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,0.12);
+  color: white;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.filters-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* pill-style filter */
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.filter-pill input {
+  width: 16px;
+  height: 16px;
+}
+
+.filter-pill.active {
+  background: rgba(255,215,0,0.16);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  transform: translateY(-2px);
+}
+
+.filter-label {
+  color: white;
+  font-weight: 600;
+}
+
+/* search actions row */
+.search-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.upcoming-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* action buttons */
+.buttons-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* main grid */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* tile look */
+.tile {
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s;
+  cursor: pointer;
+}
+
+.tile:hover {
+  transform: translateY(-6px);
+  background: rgba(255,255,255,0.10);
+}
+
+.tile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.title-type h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #ffd700;
+}
+
+.type-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.03);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: white;
+}
+
+.date-loc {
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.tile-body {
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+}
+
+.desc {
+  margin-bottom: 10px;
+  color: rgba(255,255,255,0.95);
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+/* actions */
+.tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* button variants */
+.nav-button.small {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.home-button.small {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.nav-button.disabled,
+.nav-button.disabled:hover {
+  background: #999;
+  color: #333;
+  cursor: not-allowed;
+}
+
+/* full note */
+.full-note, .full-note, .full-msg {
+  color: rgba(255,255,255,0.85);
+  font-size: 0.85rem;
+}
+
+/* messages / loading */
+.loading, .no-events {
+  text-align: center;
+  padding: 20px;
+  color: rgba(255,255,255,0.95);
+}
+
+/* message area */
+.message {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: rgba(0,0,0,0.12);
+  border-radius: 10px;
+  color: #fff;
+}
+
+/* Reusable modal styles (used by Modal.jsx) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6,6,6,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+}
+
+.modal-container {
+  width: 400px;
+  max-width: calc(100% - 40px);
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  color: white;
+}
+
+.modal-container.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04));
+  color: #111;
+}
+
+.modal-heading {
+  margin: 0 0 8px 0;
+  font-size: 1.2rem;
+  color: #ffd700;
+}
+
+.modal-body {
+  margin-top: 6px;
+  color: inherit;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.modal-cancel,
+.modal-confirm {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-cancel {
+  background: rgba(255,255,255,0.85);
+  color: #222;
+}
+
+.modal-confirm {
+  background: #ffd700;
+  color: #222;
+}
+
+.modal-confirm:hover {
+  background: #ffea00;
+}
+
+/* small responsive tweaks */
+@media (max-width: 720px) {
+  .tiles { grid-template-columns: 1fr; }
+  .search-actions { flex-direction: column; gap: 8px; align-items: stretch; }
+}

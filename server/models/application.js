@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const application_schema = new mongoose.Schema({
   bazaar: { type: mongoose.Schema.Types.ObjectId, ref: "Bazaar", required: true },
   vendor_id: { type: String, required: true },
+  company_name: { type: String },
   booth_size: { type: String, enum: ["Small", "Medium", "Large"], required: true },
   names: { 
       type: [String], 

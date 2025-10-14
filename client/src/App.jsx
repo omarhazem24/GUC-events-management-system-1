@@ -27,6 +27,10 @@ import Workshops from "./pages/Workshops";
 import TADashboard from "./pages/TADashboard";
 import StaffDashboard from "./pages/StaffDashboard";
 import EventsManagement from "./pages/EventsManagement";
+import VerifyEmail from "./pages/VerifyEmail";
+import SuperUsers from "./pages/SuperUsers";
+import UnverifiedUsers from "./pages/UnverifiedUsers";
+import EventsPage from "./pages/EventsPage";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -37,6 +41,10 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />,
+  },
+    {
+    path: "/verify-account/token?",
+    element: <VerifyEmail/>,
   },
   {
     path: "/register",
@@ -61,6 +69,14 @@ const router = createBrowserRouter([
   {
     path: "/getAllUsers",
     element: <Users />,
+  },
+  {
+    path: "/unverified-users",
+    element: <UnverifiedUsers />,
+  },
+  {
+    path: "/super-users",
+    element: <SuperUsers />,
   },
   {
     path: "/professor",
@@ -94,16 +110,33 @@ const router = createBrowserRouter([
     path: "/viewGymSessions",
     element: <ViewGymSessions />,
   },
-  { path: "/conferences", element: <Conference /> },
-  { path: "/conference/new", element: <ConferenceForm /> },
-  { path: "/conference/:id/edit", element: <ConferenceForm /> },
-  { path: "/event-office-dashboard", element: <EventOfficeDashboard /> },
-  { path: "/events-management", element: <EventsManagement /> },
-  { path: "/getAllWorkshops", element: <Workshops /> },
-  { path: "/Applications", element: <Applications /> },
-  { path: "/student-dashboard", element: <StudentDashboard />,},
-  { path: "/TADashboard", element: <TADashboard />,},
-  { path: "/StaffDashboard", element: <StaffDashboard />},
+  { 
+    path: "/conferences", 
+    element: <Conference /> },  
+  { 
+    path: "/event-office-dashboard",
+    element: <EventOfficeDashboard /> 
+  },
+  { 
+    path: "/student-dashboard",
+    element: <StudentDashboard />,
+  },
+  { 
+    path: "/events",
+    element: <EventsPage />,
+  },
+    { 
+    path: "/event-office-dashboard",
+    element: <EventOfficeDashboard /> 
+  },
+  { 
+    path: "/student-dashboard",
+    element: <StudentDashboard />,
+  },
+  { 
+    path: "/events",
+    element: <EventsPage />,
+  }
 ]);
 
 export default function App() {

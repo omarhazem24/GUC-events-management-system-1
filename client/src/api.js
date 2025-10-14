@@ -60,11 +60,20 @@ export const viewBazaars = () => API.get("/bazaars");
 export const viewBazaar = (id) => API.get(`/bazaars/${id}`);
 export const applyBazaar = (id, data) => API.post(`/bazaars/${id}/apply`, data);
 export const viewApplications = (id) => API.get(`/bazaars/${id}/applications`);
-export const viewParticipatingBazaars = (id) =>
-  API.get(`/bazaars/${id}/participating`);
-export const applyPlatformBooth = (id, data) =>
-  API.post(`/bazaars/${id}/platform/apply`, data);
-export const viewPlatformApplications = (id) =>
-  API.get(`/bazaars/${id}/platform/applications`);
+export const viewParticipatingBazaars = (id) => API.get(`/bazaars/${id}/participating`);
+export const applyPlatformBooth = (id, data) => API.post(`/bazaars/${id}/platform/apply`, data);
+export const viewPlatformApplications = (id) => API.get(`/bazaars/${id}/platform/applications`);
+export const getUnverifiedStaff = () => API.get(`/admin/getStaff`);
+export const updateStaffRole = (data) => API.patch(`/admin/setRole`, data);
+export const verifyStaffMember = (data) => API.post(`/admin/verify-account`, data);
+export const verifyEmail = (token) => API.get(`/user/verify/${token}`);
+export const getSuperUsers = (data) => API.post(`/admin/getSuperUsers`, data);
+export const deleteSuperUser = (email) => API.post(`/admin/delete-superuser`, email);
+export const createSuperUser = (data) => API.post(`/admin/create-superuser`, data);
+export const getAllEvents = (upcoming) => API.post("/user/events", upcoming);
+export const searchEvents = (data) => API.post("/user/search-events", data);
+export const participateTrip = (data) => API.patch("/user/joinOrLeaveTrip", data);
+export const attendWorkshop = (data) => API.patch("/user/joinOrLeaveWorkshop", data);
+export const myEvents = (id) => API.post("/user/my-registered-events", id);
 
 export default API;

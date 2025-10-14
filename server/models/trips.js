@@ -4,6 +4,7 @@ import { userSchema, user } from "./user.js";
 
 const tripSchema = new mongoose.Schema({
     name: { type: String, required: true, unique: true },
+    event_type: { type: String, required: true, default: "Trip"},
     location: { type: String, required: true },
     price: { type: Number, required: true },
     startTime: { type: Date, required: true },

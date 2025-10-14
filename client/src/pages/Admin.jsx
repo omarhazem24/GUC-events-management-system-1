@@ -1,17 +1,21 @@
 import { Link, useNavigate } from "react-router-dom";
-import { fetchByToken, logoutUser } from "../api";
+import { logoutUser } from "../api";
 import "../css/Admin.css";
+import useAuth from "../hooks/useAuth";
 
 export default function AdminLanding() {
   const navigate = useNavigate();
+  const { user, setUser, setToken } = useAuth();
+
   const handleLogout = async () => {
-    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
-    navigate("/"); // redirect to login after logout
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
   };
+
   const goHome = () => {
     navigate("/");
   };
@@ -31,10 +35,15 @@ export default function AdminLanding() {
       </header>
       <div className="admin-header-text">
         <h2>Welcome, Admin!</h2>
-        <p>Manage users, events, and system settings from here.</p>
+        <p>Manage users, events, and system settings from here</p>
       </div>
       <main className="admin-container">
+
         <div className="admin-cards">
+          <Link to="/unverified-users" className="admin-card">
+            <h3>Unverified Users</h3>
+            <p>Verify staff accounts and roles</p>
+          </Link>
           <Link to="/getAllUsers" className="admin-card">
             <h3>All Users</h3>
             <p>View and manage all registered users.</p>
@@ -53,6 +62,10 @@ export default function AdminLanding() {
           <Link to="/Applications" className="admin-card">
             <h3>All Applications</h3>
             <p>View and manage all Applications.</p>
+          </Link>
+          <Link to="/super-users" className="admin-card">
+            <h3>Super Users</h3>
+            <p>Create and delete Admin and Event Office accounts</p>
           </Link>
         </div>
       </main>

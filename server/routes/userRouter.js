@@ -11,10 +11,10 @@ router.post("/fetchByToken/:token", fetchByToken);
 router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);
-router.get("/events", getEvents);
-router.get("/search-events", searchEvents);
+router.post("/events", getEvents);
+router.post("/search-events", searchEvents);
 router.patch("/joinOrLeaveTrip", joinOrLeaveTrip);
 router.patch("/joinOrLeaveWorkshop", joinOrLeaveWorkshop);
-router.get("/my-registered-events", viewMyRegisteredEvents);
+router.post("/my-registered-events", viewMyRegisteredEvents);
 
 export default router;

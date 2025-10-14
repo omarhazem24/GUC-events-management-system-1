@@ -1,20 +1,24 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchByToken, logoutUser } from "../api";
+import { logoutUser } from "../api";
 import "../css/Home.css";
+import useAuth from "../hooks/useAuth";
 
 export default function Home() {
-  const [message, setMessage] = useState("");
   const navigate = useNavigate();
+  const { user, token, setUser, setToken } = useAuth();
 
-  const token = localStorage.getItem("token");
+  const handleLogout = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
+  };
 
   const handleDashboard = async () => {
 
-  const token = localStorage.getItem("token");
-  const record = await fetchByToken(token);
-  const role = record.data.user.role;
-  console.log("User Role:", role);
+    const role = user.role;
 
   if (role === "Admin") {
     navigate("/admin");
@@ -34,15 +38,6 @@ export default function Home() {
     navigate("/");
   }
 };
-
-  const handleLogout = async () => {
-    const token = localStorage.getItem("token");
-    localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
-    navigate("/");
-  };
 
   return (
     <div className="container">

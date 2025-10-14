@@ -7,6 +7,7 @@ import { GymSession } from "../models/gymSessions.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
 import { workShop } from "../models/workShop.js";
+import { sendEmail } from "./admin.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -20,20 +21,15 @@ export async function boom(req, res, next) {
 
 export async function verifyEmail(req, res, next) {
   try {
-    console.log("pre token " + req.params.token)
     const found = await verifying_token.findOne({ token: req.params.token });
-    console.log("found token")
-    console.log(found)
     const result = await user.findOneAndUpdate(
       { email: found.email },
       { verified: true }
     );
-    console.log("verified")
     await verifying_token.findOneAndDelete({email: found.email})
-    console.log("deleted token")
-    return res.status(200).json({ message: "Account verified successfully" });
+    return res.status(200).json({ message: "Account verified successfully!" });
   } catch (err) {
-    return res.status(400).json({ error: err });
+    return res.status(200).json({ error: "Verification failed please contact an admin" });
   }
 }
 
@@ -79,6 +75,10 @@ export async function register(req, res, next) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    if(email.endsWith("@student.guc.edu.eg")){
+      role = "Student";
+    }
+
     await user.create({
       email: email,
       password: hashedPassword,
@@ -88,10 +88,20 @@ export async function register(req, res, next) {
       role: role,
       company_name: company_name,
     });
-    res.status(200).json({ message: "Record Created Successfully" });
-  } catch (err) {
-    next(err);
+  }catch(db_err){
+    next(db_err);
   }
+  
+  try{
+      if(!email.endsWith("@guc.edu.eg")){
+        await sendEmail(req, res, next);
+        return;
+      }
+  }catch(mail_err){
+    res.status(200).json({ message: "registered successfully" });
+  }
+
+  res.status(200).json({ message: "registered successfully, await verification email from admin" });
 }
 
 export async function login(req, res, next) {
@@ -150,7 +160,7 @@ export async function logout(req, res, next) {
 
 export async function getEvents(req, res, next){
   try{
-      const upcoming = req.body.upcoming === "true";
+      const upcoming = req.body.upcoming;
       const events = upcoming ? await getUpcomingEvents() : await getAllEvents();
       res.status(200).json(events);
   }catch(err){
@@ -196,8 +206,12 @@ async function getUpcomingEvents(){
 }
 
 export async function searchEvents(req, res, next){
+  console.log(req.body)
+  console.log(req.body.upcoming)
+  console.log(req.body.name)
+  console.log(req.body.types)
   try{
-    const upcoming = req.body.upcoming === "true";
+    const upcoming = req.body.upcoming;
     const matches = upcoming ? await searchUpcomingEvents(req.body.name, req.body.types) : await searchAllEvents(req.body.name, req.body.types);
     res.status(200).json(matches);
   }catch(err){
@@ -219,13 +233,13 @@ async function searchAllEvents(name, types){
         reg_last_name = new RegExp(last_name, 'i');
       }
     const matches = {
-                      "bazaars": types.includes('bazaars') ? await Bazaar.find({ name: event_name }) : [],
-                      "gym_sessions": types.includes('gym_sessions') ? await GymSession.find({}) : [],
-                      "platform_booths": types.includes('platform_booths') ? await PlatformApplication.find({ name: event_name }) : [],
-                      "trips": types.includes('trips') ? await Trip.find({ name: event_name }, "-__v -participants.email " + 
+                      "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name }) : [],
+                      "gym_sessions": types.includes('Gym Sessions') ? await GymSession.find({}) : [],
+                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name }) : [],
+                      "trips": types.includes('Trips') ? await Trip.find({ name: event_name }, "-__v -participants.email " + 
                             "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                             "-participants.token -participants.company_name") : [],
-                      "workshops": types.includes('workshops') ? await workShop.find({
+                      "workshops": types.includes('Workshops') ? await workShop.find({
                         $or: [
                               { name: name },
                               {
@@ -259,15 +273,15 @@ async function searchUpcomingEvents(name, types){
         reg_last_name = new RegExp(last_name, 'i');
       }
     const matches = {
-                      "bazaars": types.includes('bazaars') ? await Bazaar.find({ name: event_name, end_date: {$gte: now }}) : [],
-                      "gym_sessions": types.includes('gym_sessions') ? await GymSession.find({dateTime: {$gte: now}}) : [],
-                      "platform_booths": types.includes('platform_booths') ? await PlatformApplication.find({ name: event_name, end_date: {$gte: now} }) : [],
-                      "trips": types.includes('trips') ? await Trip.find({ name: event_name, endTime: {$gte: now} },
+                      "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name, end_date: {$gte: now }}) : [],
+                      "gym_sessions": types.includes('Gym Sessions') ? await GymSession.find({dateTime: {$gte: now}}) : [],
+                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name, end_date: {$gte: now} }) : [],
+                      "trips": types.includes('Trips') ? await Trip.find({ name: event_name, endTime: {$gte: now} },
                               "-__v -participants.email " + 
                               "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                               "-participants.token -participants.company_name"
                             ) : [],
-                      "workshops": types.includes('workshops') ? await workShop.find({ endDate: {$gte: now},
+                      "workshops": types.includes('Workshops') ? await workShop.find({ endDate: {$gte: now},
                         $or: [
                               { name: name },
                               {

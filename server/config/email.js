@@ -20,12 +20,11 @@ async function sendVerificationEmail(email, token){
         from: process.env.VERIFYING_EMAIL,
         to: email,
         subject: "Verify Event Management Account", // Subject line
-        text: "Please press the following link to verify your account: http://localhost:5000/user/verify/" + token
+        text: "Please press the following link to verify your account: http://localhost:5173/verify-account/?token=" + token
     });
-    return "Sent verification email successfully"
+    return { "success": "Sent verification email successfully" }
   } catch (err) {
-    console.error("Error while sending verification email", err);
-    return err
+    return { "error": "An error occurred while sending verification email, please contact an admin" }
   }
 }
 

@@ -30,6 +30,7 @@ export default function Login() {
 
       // ✅ Store token
       localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
 
       // ✅ Store user in global state
       setUser(res.data.user);
@@ -38,7 +39,6 @@ export default function Login() {
       setMessage(res.data.message || "Login successful");
 
       const role = res.data.user.role;
-      console.log("User Role:", role);
 
       // ✅ Redirect based on role
       if (role === "Admin") {
