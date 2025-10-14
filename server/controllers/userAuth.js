@@ -340,8 +340,9 @@ export async function viewMyRegisteredEvents(req, res, next){
                               "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                               "-participants.token -participants.company_name"),
                         "workshops": await workShop.find({ "attendees._id": req.body.user_id }, "-__v -attendees.email " + 
-                              "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
-                              "-attendees.token -attendees.company_name")
+                              "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state -professors.state " +
+                              "-attendees.token -attendees.company_name -professors.password -professors.reg_id -professors.role " +
+                              "-professors.token -professors.verified -professors.__v -professors._id")
                       }
       res.status(200).json(matches);
       next();

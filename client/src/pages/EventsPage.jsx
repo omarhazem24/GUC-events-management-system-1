@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { logoutUser, getAllEvents, searchEvents, participateTrip, attendWorkshop, myEvents } from "../api.js";
+import { logoutUser, getAllEvents, searchEvents, participateTrip, attendWorkshop } from "../api.js";
 import useAuth from "../hooks/useAuth";
 import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
 import "../css/EventsPage.css";
@@ -131,11 +131,6 @@ export default function EventsPage() {
   // ---------------------------
   // Effects
   // ---------------------------
-  useEffect(() => {
-    // initial load: all events
-    loadAllEvents(upcomingOnly);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // upcoming-only toggle behavior:
   // - when not searching: toggling upcomingOnly should auto-refetch all events with that param

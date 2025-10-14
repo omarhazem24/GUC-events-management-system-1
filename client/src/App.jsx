@@ -31,6 +31,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import SuperUsers from "./pages/SuperUsers";
 import UnverifiedUsers from "./pages/UnverifiedUsers";
 import EventsPage from "./pages/EventsPage";
+import MyRegisteredEvents from "./pages/MyRegisteredEvents";
 
 // console.log("Home:", Home);
 // console.log("Register:", Register);
@@ -129,6 +130,10 @@ const router = createBrowserRouter([
   { 
     path: "/events",
     element: <EventsPage />,
+  },
+  { 
+    path: "/my-registered-events",
+    element: <MyRegisteredEvents />,
   },
   { path: "/events-management", element: <EventsManagement /> },
   { path: "/getAllWorkshops", element: <Workshops /> },

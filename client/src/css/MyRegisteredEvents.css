@@ -1,0 +1,152 @@
+.registered-events-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  font-family: "Segoe UI", sans-serif;
+  color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Navbar === */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.navbar h1 {
+  font-size: 1.6rem;
+  color: #ffd700;
+  margin: 0;
+}
+
+.nav-buttons button {
+  background: transparent;
+  border: 2px solid #ffd700;
+  color: #ffd700;
+  font-size: 1rem;
+  padding: 6px 14px;
+  margin-left: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.nav-buttons button:hover {
+  background: #ffd700;
+  color: #222;
+}
+
+/* === Event Grid === */
+.events-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  padding: 30px;
+}
+
+/* === Event Tile === */
+.event-tile {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 20px;
+  width: 270px;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.event-tile:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.event-tile h3 {
+  color: #ffd700;
+  margin-bottom: 10px;
+}
+
+.event-tile p {
+  font-size: 0.95rem;
+  margin: 5px 0;
+}
+
+.event-type {
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.event-details {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* === Buttons inside Tiles === */
+.tile-buttons {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tile-buttons button {
+  background-color: #ffd700;
+  border: none;
+  color: #222;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+  flex: 1;
+  margin: 0 4px;
+}
+
+.tile-buttons button:hover {
+  background-color: white;
+  color: #2575fc;
+}
+
+.unregister-btn {
+  background-color: crimson;
+  color: white;
+}
+
+.unregister-btn:hover {
+  background-color: #ff8080;
+  color: #222;
+}
+
+/* === Expanded Tile === */
+.event-tile.expanded {
+  transform: scale(1.02);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .event-tile {
+    width: 90%;
+  }
+
+  .tile-buttons {
+    flex-direction: column;
+  }
+
+  .tile-buttons button {
+    margin: 6px 0;
+  }
+}
+
+.message {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: rgba(0,0,0,0.12);
+  border-radius: 10px;
+  color: #fff;
+}
