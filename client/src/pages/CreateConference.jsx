@@ -43,6 +43,12 @@ export default function ConferenceForm() {
     <div className="conference-page">
       <header className="conference-header">
         <h1>{id ? "Edit Conference" : "Create Conference"}</h1>
+        <button 
+            className="submit-button"
+            onClick={() => navigate(-1)}
+          >
+            ← Back
+          </button>
       </header>
       <form onSubmit={handleSubmit} className="conference-form">
         <input

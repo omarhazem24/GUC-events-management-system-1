@@ -247,6 +247,12 @@ export default function EventsPage() {
           <button className="home-button" onClick={() => navigate("/my-registered-events")}>
             My Registered Events
           </button>
+          <button 
+            className="nav-button"
+            onClick={() => navigate(-1)}
+          >
+            ← Back
+          </button>
           <button onClick={() => navigate("/")} className="nav-button">
             Home
           </button>

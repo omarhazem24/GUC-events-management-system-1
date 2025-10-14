@@ -12,8 +12,6 @@ import AcceptedBazaars from "../components/AcceptedBazaars";
 const VendorPage = () => {
     const { user, setUser, setToken } = useAuth();
     const navigate = useNavigate();
-    const u = user;
-    const vendorId = u.user_id;
 
     const { loading, error } = useBazaars();
 
@@ -31,25 +29,15 @@ const VendorPage = () => {
     };
 
     useEffect(() => {
+        if(!user) return;
         const name =
-            u.first_name || u.last_name
-                ? `${u.first_name || ""} ${u.last_name || ""}`.trim()
-                : u.name || "";
+            user.first_name;
 
         setVendorName(name || "");
-        setVendorID(u.id || "");
-        setVendorCompany(u.company_name || u.company || "");
-        console.log("VendorPage userID changed:", vendorId);
-    }, [
-        u.first_name,
-        u.last_name,
-        u.name,
-        u.company_name,
-        u.company,
-        u.vendor_id,
-        u.id,
-        u._id,
-    ]);
+        setVendorID(user.id || "");
+        setVendorCompany(user.company_name || user.company || "");
+        console.log("VendorPage userID changed:", vendor_id);
+    }, [user]);
 
     return (
         <div className="bzr-shell">
@@ -72,17 +60,17 @@ const VendorPage = () => {
             <div className="bzr-list">
                 {loading && <p>Loading bazaars…</p>}
                 {error && <p className="err">{error}</p>}
-                <BazaarList vendorId={vendorId} />
+                <BazaarList vendorId={vendor_id} />
             </div>
 
-            <BazaarModal vendorId={vendorId} />
+            <BazaarModal vendorId={vendor_id} />
 
-            <AcceptedBazaars vendorId={vendorId} />
+            <AcceptedBazaars vendorId={vendor_id} />
 
             <div className="bzr-list">
                 {loading && <p>Loading your booths…</p>}
                 {error && <p className="err">{error}</p>}
-                <VendorBooths vendorId={vendorId} />
+                <VendorBooths vendorId={vendor_id} />
             </div>
         </div>
     );

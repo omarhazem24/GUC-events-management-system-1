@@ -75,6 +75,12 @@ const CreateWorkShop = () => {
   return (
     <div className="create-workshop-page">
       <h1>Create New Workshop</h1>
+      <button 
+          className="submit-button"
+          onClick={() => navigate(-1)}
+        >
+          ← Back
+      </button>
 
       <form className="workshop-form" onSubmit={handleSubmit}>
         <div className="form-row">

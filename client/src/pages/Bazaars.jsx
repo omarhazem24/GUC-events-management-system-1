@@ -6,6 +6,7 @@ import {
   deleteBazaar,
 } from "../api";
 import "../css/Bazaars.css";
+import { useNavigate } from "react-router-dom";
 
 const initialForm = {
   name: "",
@@ -17,6 +18,7 @@ const initialForm = {
 };
 
 const BazaarsPage = () => {
+  const navigate = useNavigate();
   const [bazaars, setBazaars] = useState([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -209,6 +211,12 @@ const BazaarsPage = () => {
           </div>
           <button className="bzr-btn primary" onClick={openCreate}>
             + New Bazaar
+          </button>
+          <button 
+            className="bzr-btn"
+            onClick={() => navigate(-1)}
+          >
+            ← Back
           </button>
           <button
             className="bzr-btn"
