@@ -76,6 +76,9 @@ export default function Home() {
           Find the best events happening around you — concerts, conferences,
           workshops, and more. Join a community that lives for experiences.
         </p>
+          <Link to="/events" className="admin-card">
+            <h3>Browse Events</h3>
+          </Link>
       </main>
 
       <footer>© {new Date().getFullYear()} Events. All rights reserved.</footer>

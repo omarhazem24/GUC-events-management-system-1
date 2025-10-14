@@ -98,6 +98,10 @@ const EventOfficeDashboard = () => {
             <h3> Manage Bazaars</h3>
             <p>Create, edit, and oversee all bazaar events.</p>
           </div>
+          <div className="dashboard-card" onClick={() => navigate("/events")}>
+            <h3>View Events</h3>
+            <p>Browse all events</p>
+          </div>
         </div>
       </section>
     </div>

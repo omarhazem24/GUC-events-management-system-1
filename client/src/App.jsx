@@ -118,20 +118,8 @@ const router = createBrowserRouter([
     element: <EventOfficeDashboard /> 
   },
   { 
-    path: "/student-dashboard",
-    element: <StudentDashboard />,
-  },
-  { 
     path: "/events",
     element: <EventsPage />,
-  },
-    { 
-    path: "/event-office-dashboard",
-    element: <EventOfficeDashboard /> 
-  },
-  { 
-    path: "/student-dashboard",
-    element: <StudentDashboard />,
   },
   { 
     path: "/events",

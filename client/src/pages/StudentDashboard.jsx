@@ -45,6 +45,9 @@ export default function StudentDashboard() {
           className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
           View Gym Sessions
         </button>
+        <button onClick={() => navigate("/events")} className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
+          View Events
+        </button>
       </main>
     </div>
   );

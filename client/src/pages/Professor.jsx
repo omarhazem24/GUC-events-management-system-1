@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { fetchByToken, getProfessorWorkShops, logoutUser } from "../api";
 import "../css/Professor.css";
+import "../css/Trips.css"
 
 const Professor = () => {
   const [professor, setProfessor] = useState(null);
@@ -75,6 +76,10 @@ const Professor = () => {
       </header>
 
       <section className="professor-container">
+        <button onClick={() => navigate("/events")}
+          className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
+          View Events
+        </button>
         <h2>My Workshops</h2>
         <Link to="/CreateWorkShop" className="details-button">
           New

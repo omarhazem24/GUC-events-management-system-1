@@ -67,6 +67,10 @@ export default function AdminLanding() {
             <h3>Super Users</h3>
             <p>Create and delete Admin and Event Office accounts</p>
           </Link>
+          <Link to="/events" className="admin-card">
+            <h3>View Events</h3>
+            <p>Browse all events</p>
+          </Link>
         </div>
       </main>
     </div>
