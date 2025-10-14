@@ -136,7 +136,13 @@ const router = createBrowserRouter([
   { 
     path: "/events",
     element: <EventsPage />,
-  }
+  },
+  { path: "/events-management", element: <EventsManagement /> },
+  { path: "/getAllWorkshops", element: <Workshops /> },
+  { path: "/Applications", element: <Applications /> },
+  { path: "/student-dashboard", element: <StudentDashboard />,},
+  { path: "/TADashboard", element: <TADashboard />,},
+  { path: "/StaffDashboard", element: <StaffDashboard />},
 ]);
 
 export default function App() {
