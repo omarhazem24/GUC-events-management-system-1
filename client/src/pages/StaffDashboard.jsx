@@ -1,17 +1,19 @@
 import { useNavigate } from "react-router-dom";
-import { fetchByToken, logoutUser } from "../api";
+import { logoutUser } from "../api";
 import "../css/Trips.css";
+import useAuth from "../hooks/useAuth";
 
 export default function StaffDashboard() {
   const navigate = useNavigate();
+  const { user, setUser, setToken } = useAuth();
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
-    navigate("/"); // redirect to login after logout
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
   };
 
   const goHome = () => {

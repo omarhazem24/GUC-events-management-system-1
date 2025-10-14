@@ -2,22 +2,33 @@ import { useEffect, useState } from "react";
 import { useBazaars } from "../context/BazaarContext";
 import "../css/Bazaars.css";
 import useAuth from "../hooks/useAuth";
-
+import { logoutUser } from "../api";
+import { useNavigate } from "react-router-dom";
 import BazaarList from "../components/BazaarList";
 import BazaarModal from "../components/BazaarModal";
 import VendorBooths from "../components/VendorBooths";
 import AcceptedBazaars from "../components/AcceptedBazaars";
 
 const VendorPage = () => {
-    const { user: authUser } = useAuth();
-    const u = authUser?.user ?? authUser ?? {};
-    const vendorId = u.vendor_id || u.id || u._id || "";
+    const { user, setUser, setToken } = useAuth();
+    const navigate = useNavigate();
+    const u = user;
+    const vendorId = u.user_id;
 
     const { loading, error } = useBazaars();
 
     const [vendor_name, setVendorName] = useState("");
     const [vendor_id, setVendorID] = useState("");
     const [vendor_company, setVendorCompany] = useState("");
+
+    const handleLogout = async () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        await logoutUser({ email: user.email });
+        setToken(null);
+        setUser(null);
+        navigate("/");
+    };
 
     useEffect(() => {
         const name =
@@ -26,7 +37,7 @@ const VendorPage = () => {
                 : u.name || "";
 
         setVendorName(name || "");
-        setVendorID(u.vendor_id || u.id || u._id || "");
+        setVendorID(u.id || "");
         setVendorCompany(u.company_name || u.company || "");
         console.log("VendorPage userID changed:", vendorId);
     }, [
@@ -43,6 +54,9 @@ const VendorPage = () => {
     return (
         <div className="bzr-shell">
             <header className="bzr-header">
+                <button onClick={handleLogout} className="register-button">
+                    Logout
+                </button>
                 <div className="bzr-title">
                     <h1>Welcome</h1>
                     <p>Manage your vendor profile and listings here.</p>
@@ -50,7 +64,7 @@ const VendorPage = () => {
                 <div className="bzr-title">
                     <strong>{vendor_name || "Unnamed Vendor"}</strong>
                     <br />
-                    <span>{vendor_company || "No company"}</span>
+                    <span>{vendor_company || "No company"} Represantative</span>
                     <br />
                 </div>
             </header>   

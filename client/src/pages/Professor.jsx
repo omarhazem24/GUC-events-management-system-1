@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { fetchByToken, getProfessorWorkShops, logoutUser } from "../api";
 import "../css/Professor.css";
 import "../css/Trips.css"
+import useAuth from "../hooks/useAuth";
 
 const Professor = () => {
+  const { user, setUser, setToken } = useAuth();
   const [professor, setProfessor] = useState(null);
   const [workshops, setWorkshops] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,11 +14,11 @@ const Professor = () => {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
     navigate("/");
   };
 

@@ -2,18 +2,20 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchByToken, logoutUser } from "../api";
 import "../css/EventOfficeDashboard.css";
+import useAuth from "../hooks/useAuth";
 
 const EventOfficeDashboard = () => {
+  const { user, setUser, setToken } = useAuth();
   const [eventOffice, setEventOffice] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
     navigate("/");
   };
 

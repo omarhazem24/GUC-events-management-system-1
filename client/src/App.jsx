@@ -112,7 +112,12 @@ const router = createBrowserRouter([
   },
   { 
     path: "/conferences", 
-    element: <Conference /> },  
+    element: <Conference /> 
+  },
+  { 
+    path: "/conference/new", 
+    element: <ConferenceForm /> 
+  },  
   { 
     path: "/event-office-dashboard",
     element: <EventOfficeDashboard /> 
