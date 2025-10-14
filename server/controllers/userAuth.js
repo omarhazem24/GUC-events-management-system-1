@@ -7,6 +7,7 @@ import { GymSession } from "../models/gymSessions.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
 import { workShop } from "../models/workShop.js";
+import { conference } from "../models/conference.js";
 import { sendEmail } from "./admin.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -178,7 +179,8 @@ async function getAllEvents(){
                             "-participants.verified -participants.state -participants.token -participants.company_name"),
                     "workshops": await workShop.find({}, "-professors.password -__v -attendees.email " + 
                               "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
-                              "-attendees.token -attendees.company_name")
+                              "-attendees.token -attendees.company_name"),
+                    "conferences": await conference.find({})
                     }
     return events;
   }catch(err){
@@ -197,7 +199,8 @@ async function getUpcomingEvents(){
                             "-participants.verified -participants.state -participants.token -participants.company_name"),
                     "workshops": await workShop.find({endDate: {$gte: now}}, "-professors.password -__v -attendees.email " + 
                               "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
-                              "-attendees.token -attendees.company_name")
+                              "-attendees.token -attendees.company_name"),
+                    "conferences": await conference.find({endDate: {$gte: now}})
                     }
     return events;
   }catch(err){
@@ -250,7 +253,8 @@ async function searchAllEvents(name, types){
                               }
                             ]}, "-professors.password -__v -attendees.email " + 
                                 "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
-                                "-attendees.token -attendees.company_name") : []
+                                "-attendees.token -attendees.company_name") : [],
+                      "conferences": types.includes('Conferences') ? await conference.find({ name: event_name }) : []
                     }
     return(matches);
   }catch(err){
@@ -292,7 +296,8 @@ async function searchUpcomingEvents(name, types){
                               }
                             ]}, "-professors.password -__v -attendees.email " + 
                                 "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
-                                "-attendees.token -attendees.company_name") : []
+                                "-attendees.token -attendees.company_name") : [],
+                      "conferences": types.includes('Conferences') ? await conference.find({ name: event_name, endDate: {$gte: now} }) : []
                     }
     return(matches);
   }catch(err){

@@ -10,7 +10,7 @@ const EVENT_TYPE_KEYS = [
   "Trips",
   "Bazaars",
   "Platform Booths",
-  "Conferencess",
+  "Conferences",
   "Gym Session",
 ];
 
