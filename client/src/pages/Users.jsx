@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllUsers, logoutUser } from "../api"
+import "../css/Trips.css";
 import "../css/Users.css";
 import useAuth from "../hooks/useAuth";
 
@@ -33,24 +34,18 @@ export default function Users() {
   }, []);
 
   return (
-    <div className="users-page">
-      <header className="admin-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>All Users</h1>
         <nav>
-          <button onClick={() => navigate("/admin")} className="nav-button">
-            Back
-          </button> 
-          <button onClick={() => navigate("/")} className="nav-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="nav-button">
-            Logout
-          </button>
+          <button onClick={() => navigate("/admin")} className="trips-btn">Back</button> 
+          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
         </nav>
       </header>
 
-      <div className="users-container">
-        {message && <p className="message">{message}</p>}
+      <div className="create">
+        {message && <p className="trips-alert">{message}</p>}
 
         <table className="users-table">
           <thead>

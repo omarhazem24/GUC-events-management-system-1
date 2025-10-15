@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createWorkShop, fetchByToken, getAllProfessors } from "../api";
+import "../css/Trips.css";
 import "../css/CreateWorkShop.css";
 
 const CreateWorkShop = () => {
@@ -73,18 +74,18 @@ const CreateWorkShop = () => {
   };
 
   return (
-    <div className="create-workshop-page">
-      <h1>Create New Workshop</h1>
-      <button 
-          className="submit-button"
-          onClick={() => navigate(-1)}
-        >
-          ← Back
-      </button>
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Create New Workshop</h1>
+        <nav>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
+          <button className="trips-btn primary" type="submit" form="ws-form">Create</button>
+        </nav>
+      </header>
 
-      <form className="workshop-form" onSubmit={handleSubmit}>
+      <form id="ws-form" className="create" onSubmit={handleSubmit}>
         <div className="form-row">
-          <label>Name:</label>
+          <label>Name</label>
           <input
             type="text"
             name="name"
@@ -95,7 +96,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Location:</label>
+          <label>Location</label>
           <select
             name="location"
             value={formData.location}
@@ -108,7 +109,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Start Date:</label>
+          <label>Start Date</label>
           <input
             type="date"
             name="startDate"
@@ -119,7 +120,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>End Date:</label>
+          <label>End Date</label>
           <input
             type="date"
             name="endDate"
@@ -130,7 +131,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Description:</label>
+          <label>Description</label>
           <textarea
             name="Description"
             value={formData.Description}
@@ -140,7 +141,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Agenda:</label>
+          <label>Agenda</label>
           <textarea
             name="agenda"
             value={formData.agenda}
@@ -150,7 +151,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Faculty:</label>
+          <label>Faculty</label>
           <select
             name="faculty"
             value={formData.faculty}
@@ -165,7 +166,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Professors:</label>
+          <label>Professors</label>
           <div className="professor-list">
             {professors.length > 0 ? (
               professors.map((prof) => (
@@ -185,7 +186,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Budget ($):</label>
+          <label>Budget ($)</label>
           <input
             type="number"
             name="budget"
@@ -196,7 +197,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Funding Source:</label>
+          <label>Funding Source</label>
           <select
             name="funding_source"
             value={formData.funding_source}
@@ -209,7 +210,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Extra Resources:</label>
+          <label>Extra Resources</label>
           <input
             type="text"
             name="extraResources"
@@ -219,7 +220,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Capacity:</label>
+          <label>Capacity</label>
           <input
             type="number"
             name="capacity"
@@ -230,7 +231,7 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
-          <label>Registration Deadline:</label>
+          <label>Registration Deadline</label>
           <input
             type="date"
             name="regestirationDeadline"
@@ -239,13 +240,10 @@ const CreateWorkShop = () => {
             required
           />
         </div>
-
-        <button type="submit" className="submit-button">
-          Create Workshop
-        </button>
-        <button onClick={handleCancel} className="cancel-button">
-          Cancel
-        </button>
+        <div className="trip-actions">
+          <button onClick={handleCancel} type="button" className="trips-btn ghost">Cancel</button>
+          <button type="submit" className="trips-btn primary">Create Workshop</button>
+        </div>
       </form>
     </div>
   );

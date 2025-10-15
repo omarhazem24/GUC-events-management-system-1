@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { deleteConference, getConferences } from "../api.js";
+import "../css/Trips.css";
 import "../css/conference.css";
 
 export default function ConferenceList() {
@@ -39,71 +40,48 @@ export default function ConferenceList() {
     }
   };
 
-  if (loading) return <p>Loading conferences...</p>;
+  if (loading) return <div className="trips-alert">Loading conferences...</div>;
 
   return (
-    <div className="conference-page">
-      <header className="conference-header">
-        <h1>🎓 Conferences</h1>
-        <div className="header-buttons">
-          <button
-            className="create-btn"
-            onClick={() => navigate("/conference/new")}
-          >
-            ➕ Create New Conference
-          </button>
-          <button
-            className="create-btn"
-            onClick={() => navigate("/event-office-dashboard")}
-          >
-            Back
-          </button>
-        </div>
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Conferences</h1>
+        <nav>
+          <button className="trips-btn ghost" onClick={() => navigate("/event-office-dashboard")}>Back</button>
+          <button className="trips-btn primary" onClick={() => navigate("/conference/new")}>New Conference</button>
+        </nav>
       </header>
 
-      <div className="conference-list">
-        {conferences.length === 0 ? (
-          <p>No conferences found.</p>
-        ) : (
-          <div className="card-grid">
-            {conferences.map((conf) => (
-              <div key={conf._id} className="conference-card">
-                <h3>{conf.name}</h3>
-                <p>{conf.shortDescription}</p>
+      {conferences.length === 0 ? (
+        <div className="trips-empty">
+          <h3>No conferences found</h3>
+          <p>Create your first conference to get started.</p>
+        </div>
+      ) : (
+        <section className="trips-list">
+          {conferences.map((conf) => (
+            <article key={conf._id} className="trip-details">
+              <h4 style={{ margin: 0 }}>{conf.name}</h4>
+              <p>{conf.shortDescription}</p>
+              <p>
+                <strong>Date:</strong> {new Date(conf.startDate).toLocaleDateString()} – {new Date(conf.endDate).toLocaleDateString()}
+              </p>
+              <p>
+                <strong>Time:</strong> {conf.startTime} – {conf.endTime}
+              </p>
+              {conf.websiteLink && (
                 <p>
-                  <b>Date:</b> {new Date(conf.startDate).toLocaleDateString()} -{" "}
-                  {new Date(conf.endDate).toLocaleDateString()}
+                  <a href={conf.websiteLink} target="_blank" rel="noreferrer" className="website-link">Website</a>
                 </p>
-                <p>
-                  <b>Time:</b> {conf.startTime} - {conf.endTime}
-                </p>
-                <a
-                  href={conf.websiteLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="website-link"
-                >
-                  🌐 Visit Website
-                </a>
-                <div className="card-buttons">
-                  <button
-                    className="edit-btn"
-                    onClick={() => navigate(`/conference/${conf._id}/edit`)}
-                  >
-                    ✏️ Edit
-                  </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(conf._id)}
-                  >
-                    🗑️ Delete
-                  </button>
-                </div>
+              )}
+              <div className="trip-actions">
+                <button className="trips-btn" onClick={() => navigate(`/conference/${conf._id}/edit`)}>Edit</button>
+                <button className="trips-btn danger" onClick={() => handleDelete(conf._id)}>Delete</button>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+            </article>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

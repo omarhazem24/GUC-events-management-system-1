@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { logoutUser, getAllEvents, searchEvents, participateTrip, attendWorkshop } from "../api.js";
 import useAuth from "../hooks/useAuth";
 import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
+import "../css/Trips.css";
 import "../css/EventsPage.css";
 
 const EVENT_TYPE_KEYS = [
@@ -239,32 +240,20 @@ export default function EventsPage() {
   // Render
   // ---------------------------
   return (
-    <div className="events-page admin-page">
-      {/* Navbar (same structure & style as your admin pages) */}
-      <header className="admin-header">
-        <h1 className="page-title">Events</h1>
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Events</h1>
         <nav>
-          <button className="home-button" onClick={() => navigate("/my-registered-events")}>
-            My Registered Events
-          </button>
-          <button 
-            className="nav-button"
-            onClick={() => navigate(-1)}
-          >
-            ← Back
-          </button>
-          <button onClick={() => navigate("/")} className="nav-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="nav-button">
-            Logout
-          </button>
+          <button className="trips-btn" onClick={() => navigate("/my-registered-events")}>My Registered Events</button>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
+          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
         </nav>
       </header>
 
-      <main className="admin-container events-container">
+      <main>
         {/* Search & Filters */}
-        <section className="search-panel">
+        <section className="create">
           <input
             className="search-input"
             placeholder="Search events by name, location, description..."
@@ -284,7 +273,6 @@ export default function EventsPage() {
               </label>
             ))}
           </div>
-{/*toggle-label  upcoming-toggle*/}
           <div className="search-actions">
             <div className="filters-row">
               <label className={`filter-pill ${upcomingOnly ? "active" : ""}`}>
@@ -303,20 +291,20 @@ export default function EventsPage() {
             </div>
 
             <div className="buttons-row">
-              <button className="nav-button" onClick={handleConfirmSearch}>Confirm Search</button>
-              {isSearching && <button className="home-button" onClick={handleStopSearch}>Stop Searching</button>}
+              <button className="trips-btn" onClick={handleConfirmSearch}>Confirm Search</button>
+              {isSearching && <button className="trips-btn ghost" onClick={handleStopSearch}>Stop Searching</button>}
             </div>
           </div>
         </section>
 
-        {message && <div className="message">{message}</div>}
+        {message && <div className="trips-alert">{message}</div>}
 
         {/* Events grid */}
-        <section className="tiles">
+        <section className="trips-list">
           {loading ? (
-            <div className="loading">Loading events…</div>
+            <div className="trips-alert">Loading events…</div>
           ) : events.length === 0 ? (
-            <div className="no-events">No events found.</div>
+            <div className="trips-empty"><h3>No events found.</h3></div>
           ) : (
             events.map((ev) => {
               const expanded = expandedId === ev._id;
@@ -325,14 +313,14 @@ export default function EventsPage() {
               const showRegisterUI = ["Trip", "Workshop"].includes(ev.event_type) && user && !excludedFromRegister(user.role);
 
               return (
-                <article key={ev._id} className={`tile ${expanded ? "expanded" : ""}`}>
+                <article key={ev._id} className={`trip-details ${expanded ? "expanded" : ""}`}>
                   <div
-                    className="tile-header"
+                    className="bzr-card-head"
                     onClick={() => setExpandedId((id) => (id === ev._id ? null : ev._id))}
                   >
                     <div className="title-type">
                       <h3>{ev.name || ev.title}</h3>
-                      <span className="type-pill">{ev.type}</span>
+                      <span className="bzr-badge">{ev.type}</span>
                     </div>
                     <div className="date-loc">
                       <div className="date">{ev.startDate ? (new Date(ev.startDate)).toLocaleDateString() : (ev.date || "")}</div>
@@ -342,25 +330,25 @@ export default function EventsPage() {
 
                   {expanded && (
                     <div className="tile-body">
-                      <div className="desc">
+                      <div className="bzr-desc">
                         <EventDetails event={ev} />
                       </div>
 
-                      <div className="tile-actions">
+                      <div className="trip-actions">
                         {showRegisterUI && (
                           <>
                             {registered ? (
-                              <button className="home-button small" onClick={() => confirmUnregister(ev)} disabled={actionLoading}>
+                              <button className="trips-btn" onClick={() => confirmUnregister(ev)} disabled={actionLoading}>
                                 Unregister
                               </button>
                             ) : full ? (
                               <>
-                                <button className="nav-button small disabled" disabled>Register</button>
+                                <button className="trips-btn disabled" disabled>Register</button>
                                 <span className="full-note">Event is full</span>
                               </>
                             ) : (
                               <button
-                                className="nav-button small"
+                                className="trips-btn primary"
                                 onClick={() => { setRegisterModalEvent(ev); setShowRegisterModal(true); }}
                                 disabled={actionLoading}
                               >

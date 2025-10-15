@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { createConference, getConference, updateConference } from "../api.js";
+import "../css/Trips.css";
 
 export default function ConferenceForm() {
   const { id } = useParams();
@@ -40,17 +41,15 @@ export default function ConferenceForm() {
   }
 
   return (
-    <div className="conference-page">
-      <header className="conference-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>{id ? "Edit Conference" : "Create Conference"}</h1>
-        <button 
-            className="submit-button"
-            onClick={() => navigate(-1)}
-          >
-            ← Back
-          </button>
+        <nav>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
+          <button className="trips-btn primary" type="submit" form="conf-form">{id ? "Update" : "Create"}</button>
+        </nav>
       </header>
-      <form onSubmit={handleSubmit} className="conference-form">
+      <form id="conf-form" onSubmit={handleSubmit} className="create">
         <input
           name="name"
           value={formData.name}
@@ -129,16 +128,18 @@ export default function ConferenceForm() {
           onChange={handleChange}
           placeholder="Extra Resources"
         />
-        <button type="submit" className="submit-button">
-          {id ? "Update" : "Create"}
-        </button>
-        <button
-          type="button"
-          className="cancel-button"
-          onClick={() => navigate("/conferences")}
-        >
-          Cancel
-        </button>
+        <div className="trip-actions">
+          <button
+            type="button"
+            className="trips-btn ghost"
+            onClick={() => navigate("/conferences")}
+          >
+            Cancel
+          </button>
+          <button type="submit" className="trips-btn primary">
+            {id ? "Update" : "Create"}
+          </button>
+        </div>
       </form>
     </div>
   );

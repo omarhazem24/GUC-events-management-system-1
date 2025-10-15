@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { logoutUser } from "../api";
-import "../css/Admin.css";
+import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 
 export default function AdminLanding() {
@@ -21,57 +21,50 @@ export default function AdminLanding() {
   };
 
   return (
-    <div className="admin-page">
-      <header className="admin-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>Admin Dashboard</h1>
         <nav>
-          <button onClick={goHome} className="nav-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="nav-button">
-            Logout
-          </button>
+          <button onClick={goHome} className="trips-btn ghost">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
         </nav>
       </header>
-      <div className="admin-header-text">
-        <h2>Welcome, Admin!</h2>
-        <p>Manage users, events, and system settings from here</p>
-      </div>
-      <main className="admin-container">
 
-        <div className="admin-cards">
-          <Link to="/unverified-users" className="admin-card">
-            <h3>Unverified Users</h3>
-            <p>Verify staff accounts and roles</p>
-          </Link>
-          <Link to="/getAllUsers" className="admin-card">
-            <h3>All Users</h3>
-            <p>View and manage all registered users.</p>
-          </Link>
+      <main className="trips-list">
+        <article className="trip-details" onClick={() => navigate("/unverified-users")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Unverified Users</h4>
+          <p>Verify staff accounts and roles</p>
+        </article>
 
-          <Link to="/events-management" className="admin-card">
-            <h3>Events Management</h3>
-            <p>Comprehensive overview of all events across the platform.</p>
-          </Link>
+        <article className="trip-details" onClick={() => navigate("/getAllUsers")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>All Users</h4>
+          <p>View and manage all registered users.</p>
+        </article>
 
-          <Link to="/getAllWorkshops" className="admin-card">
-            <h3>All Workshops</h3>
-            <p>View and manage all Workshop requests.</p>
-          </Link>
+        <article className="trip-details" onClick={() => navigate("/events-management")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Events Management</h4>
+          <p>Comprehensive overview of all events across the platform.</p>
+        </article>
 
-          <Link to="/Applications" className="admin-card">
-            <h3>All Applications</h3>
-            <p>View and manage all Applications.</p>
-          </Link>
-          <Link to="/super-users" className="admin-card">
-            <h3>Super Users</h3>
-            <p>Create and delete Admin and Event Office accounts</p>
-          </Link>
-          <Link to="/events" className="admin-card">
-            <h3>View Events</h3>
-            <p>Browse all events</p>
-          </Link>
-        </div>
+        <article className="trip-details" onClick={() => navigate("/getAllWorkshops")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>All Workshops</h4>
+          <p>View and manage all Workshop requests.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/Applications")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>All Applications</h4>
+          <p>View and manage all Applications.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/super-users")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Super Users</h4>
+          <p>Create and delete Admin and Event Office accounts</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Browse all events</p>
+        </article>
       </main>
     </div>
   );

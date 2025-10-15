@@ -53,7 +53,9 @@ export default function Login() {
         navigate("/TADashboard");
       } else if (role === "Staff") {
         navigate("/StaffDashboard");
-      } else {
+      } else if (role === "Vendor") {
+        navigate("/vendor");
+      }else {
         navigate("/");
       }
     } catch (err) {
@@ -65,7 +67,7 @@ export default function Login() {
   return (
     <div className="register-page">
       <header className="register-header">
-        <Link to="/" className="home-button">
+        <Link to="/" className="trips-btn ghost">
           Home
         </Link>
       </header>
@@ -86,7 +88,7 @@ export default function Login() {
               />
             ))}
 
-            <button type="submit">Login</button>
+            <button type="submit" className="trips-btn success">Login</button>
           </form>
 
           {message && <p className="message">{message}</p>}

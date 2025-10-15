@@ -10,6 +10,7 @@ import {
   deleteBazaar,
   deleteTrip,
 } from "../api";
+import "../css/Trips.css";
 import "../css/EventsManagement.css";
 
 const EventsManagement = () => {
@@ -281,41 +282,23 @@ const EventsManagement = () => {
 
   if (error) {
     return (
-      <div className="events-management">
-        <div className="error-state">
-          <h2>Error Loading Events</h2>
-          <p>{error}</p>
-          <button onClick={() => window.location.reload()}>
-            Try Again
-          </button>
-        </div>
+      <div className="trips">
+        <div className="trips-alert">{error}</div>
       </div>
     );
   }
 
   return (
-    <div className="events-management">
-      <header className="events-header">
-        <div className="header-actions">
-          <button 
-            className="back-btn"
-            onClick={() => navigate("/admin")}
-          >
-            ← Back
-          </button>
-          <button 
-            className="refresh-btn"
-            onClick={() => window.location.reload()}
-          >
-            Refresh
-          </button>
-        </div>
-        <div className="header-content">
-          <h1>Events Management</h1>
-        </div>
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Events Management</h1>
+        <nav>
+          <button className="trips-btn ghost" onClick={() => navigate("/admin")}>Back</button>
+          <button className="trips-btn" onClick={() => window.location.reload()}>Refresh</button>
+        </nav>
       </header>
 
-      <main className="events-content">
+      <main>
         <EventSection
           title="Workshops"
           events={events.workshops}

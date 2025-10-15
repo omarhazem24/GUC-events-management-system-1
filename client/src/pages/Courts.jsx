@@ -100,9 +100,11 @@ export default function Courts() {
 
   return (
     <div className="courts">
-      <button className="courts-back-btn" style={{margin: '16px 0 0 16px'}} onClick={() => navigate("/student-dashboard")}>Back to Student Dashboard</button>
-      <header className="courts-header">
+      <header className="courts-header" style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: '12px' }}>
         <h1>Courts Booking</h1>
+        <button className="courts-back-btn" onClick={() => navigate("/student-dashboard")}>
+          Back to Student Dashboard
+        </button>
       </header>
       <main>
         {!selectedType ? (

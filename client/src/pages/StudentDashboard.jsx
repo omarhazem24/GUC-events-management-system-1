@@ -37,17 +37,22 @@ export default function StudentDashboard() {
           </button>
         </nav>
       </header>
-      <main className="trips-list" style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", minHeight: 300, gap: "2rem" }}>
-        <button onClick={goToCourts} className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
-          Book a Court
-        </button>
-        <button onClick={() => navigate("/viewGymSessions")}
-          className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
-          View Gym Sessions
-        </button>
-        <button onClick={() => navigate("/events")} className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
-          View Events
-        </button>
+
+      <main className="trips-list">
+        <article className="trip-details" onClick={goToCourts} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Book a Court</h4>
+          <p>Reserve sports courts with real-time availability and instant confirmation.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/viewGymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Gym Sessions</h4>
+          <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Explore workshops, trips, bazaars, and more across the campus.</p>
+        </article>
       </main>
     </div>
   );

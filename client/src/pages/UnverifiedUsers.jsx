@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import "../css/Trips.css";
 import "../css/UnverifiedUsers.css"
 import { getUnverifiedStaff, updateStaffRole, verifyStaffMember, logoutUser } from "../api.js";
 import { useNavigate } from "react-router-dom";
@@ -76,23 +77,17 @@ export default function UnverifiedUsers() {
   );
 
   return (
-    <div className="admin-page">
-      <header className="admin-header">
-      <h1>All Users</h1>
+    <div className="trips">
+      <header className="trips-header">
+      <h1>Unverified Users</h1>
       <nav>
-        <button onClick={() => navigate("/admin")} className="nav-button">
-          Back
-        </button> 
-        <button onClick={() => navigate("/")} className="nav-button">
-          Home
-        </button>
-        <button onClick={handleLogout} className="nav-button">
-          Logout
-        </button>
+        <button onClick={() => navigate("/admin")} className="trips-btn">Back</button> 
+        <button onClick={() => navigate("/")} className="trips-btn">Home</button>
+        <button onClick={handleLogout} className="trips-btn danger">Logout</button>
       </nav>
     </header>
 
-    <div className="admin-container">
+    <div className="create">
       <div className="user-table-container">
             <h1>Unverified Users</h1>
             <table className="user-table">
@@ -160,22 +155,10 @@ export default function UnverifiedUsers() {
             </table>
 
             {/* Pagination Controls */}
-            <div className="pagination">
-              <button
-                onClick={() => setPage((p) => p - 1)}
-                disabled={page === 1}
-              >
-                ‹ Prev
-              </button>
-              <span>
-                Page {page} of {totalPages || 1}
-              </span>
-              <button
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page === totalPages || totalPages === 0}
-              >
-                Next ›
-              </button>
+            <div className="pagination" style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+              <button className="trips-btn" onClick={() => setPage((p) => p - 1)} disabled={page === 1}>‹ Prev</button>
+              <span>Page {page} of {totalPages || 1}</span>
+              <button className="trips-btn" onClick={() => setPage((p) => p + 1)} disabled={page === totalPages || totalPages === 0}>Next ›</button>
             </div>
           </div>
         </div>

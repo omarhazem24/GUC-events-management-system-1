@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { registerUser } from "../api";
+import "../css/Trips.css";
 import "../css/Register.css";
 
 export default function Register() {
@@ -29,7 +30,7 @@ export default function Register() {
   return (
     <div className="register-page">
       <header className="register-header">
-        <Link to="/" className="home-button">
+        <Link to="/" className="trips-btn ghost">
           Home
         </Link>
       </header>
@@ -84,7 +85,7 @@ export default function Register() {
                   )
                 )}
 
-            <button type="submit">Register</button>
+            <button type="submit" className="trips-btn success">Register</button>
           </form>
           {message && <p className="message">{message}</p>}
         </div>

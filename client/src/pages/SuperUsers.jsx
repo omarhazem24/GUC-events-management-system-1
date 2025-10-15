@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Modal from "../components/Modal";
+import "../css/Trips.css";
 import "../css/SuperUsers.css";
 import { createSuperUser, deleteSuperUser, getSuperUsers, logoutUser } from "../api";
 import useAuth from "../hooks/useAuth";
@@ -68,28 +69,22 @@ const SuperUsers = () => {
   };
 
   return (
-    <div className="admin-page">
-      <header className="admin-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>Super Users</h1>
         <nav>
-          <button onClick={() => navigate("/admin")} className="nav-button">
-            Back
-          </button> 
-          <button onClick={() => navigate("/")} className="nav-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="nav-button">
-            Logout
-          </button>
+          <button onClick={() => navigate("/admin")} className="trips-btn">Back</button> 
+          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
         </nav>
       </header>
 
-      <div className="admin-container">
-        <div>
-          <button className="nav-button" onClick={() => setShowCreateModal(true)}>
-            + New Admin / Event Office
-          </button>
-        </div>
+      <div className="create" style={{ marginBottom: 16 }}>
+        <button className="trips-btn" onClick={() => setShowCreateModal(true)}>
+          + New Admin / Event Office
+        </button>
+      </div>
+      <div className="create">
         <table className="superusers-table">
           <thead>
             <tr>
@@ -112,7 +107,7 @@ const SuperUsers = () => {
                   <td>{user.role}</td>
                   <td>
                     <button
-                      className="delete-btn"
+                      className="trips-btn danger"
                       onClick={() => {
                         setSelectedUser(user);
                         setShowDeleteModal(true);
@@ -147,7 +142,7 @@ const SuperUsers = () => {
           onConfirm={() => handleCreate(formData)}
           confirmText="Create"
         >
-          <form onSubmit={handleCreate} className="create-user-form">
+          <form onSubmit={handleCreate} className="create">
             <input
               type="text"
               placeholder="First Name"

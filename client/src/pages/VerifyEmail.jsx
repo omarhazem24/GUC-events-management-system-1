@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import "../css/Trips.css";
 import "../css/VerifyEmail.css";
 import { verifyEmail } from "../api";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -49,8 +50,8 @@ export default function VerifyEmail() {
   }, [status]);
 
   return (
-    <div className="verify-container">
-      <div className="verify-card">
+    <div className="trips" style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}>
+      <article className="trip-details" style={{ textAlign: 'center', maxWidth: 640 }}>
         {status === "loading" ? (
           <div className="spinner"></div>
         ) : (
@@ -59,13 +60,13 @@ export default function VerifyEmail() {
               {message}
             </h2>
             {status === "success" && (
-            <p className="redirect-text">
+              <p className="redirect-text">
                 Redirecting to login page in <strong>{countdown}</strong> seconds...
-            </p>
+              </p>
             )}
           </>
         )}
-      </div>
+      </article>
     </div>
   );
 }

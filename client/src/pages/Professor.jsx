@@ -64,51 +64,55 @@ const Professor = () => {
     return <div className="text-center mt-10 text-red-500">{error}</div>;
 
   return (
-    <div className="professor-page">
-      <header className="professor-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>Welcome, Professor {professor?.first_name || "User"}</h1>
-        <div className="header-buttons">
-          <button onClick={goHome} className="logout-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="logout-button">
-            Logout
-          </button>
-        </div>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+        </nav>
       </header>
 
-      <section className="professor-container">
-        <button onClick={() => navigate("/events")}
-          className="trips-btn primary" style={{ fontSize: "1.3rem", padding: "2rem 3rem" }}>
-          View Events
-        </button>
-        <h2>My Workshops</h2>
-        <Link to="/CreateWorkShop" className="details-button">
-          New
-        </Link>
-        <div className="workshop-cards">
+      {/* Quick actions section */}
+      <section className="trips-list">
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Explore workshops, trips, bazaars, and more across the campus.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate('/CreateWorkShop')} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Create New Workshop</h4>
+          <p>Start a new workshop and publish details for attendees.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate('/viewGymSessions')} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Gym Sessions</h4>
+          <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
+        </article>
+      </section>
+
+      {/* My workshops listing section */}
+      <section style={{ marginTop: 16 }}>
+        <h2 style={{ margin: '0 0 12px 0' }}>My Workshops</h2>
+        <div className="trips-list">
           {workshops.length > 0 ? (
             workshops.map((ws, index) => (
-              <div key={index} className="workshop-card">
-                <h3>{ws.name}</h3>
+              <article key={index} className="trip-details">
+                <h4 style={{ margin: 0 }}>{ws.name}</h4>
                 <p>📍 {ws.location}</p>
-                <p>
-                  🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}
-                </p>
+                <p>🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}</p>
                 <p>💰 Budget: ${ws.budget}</p>
-                <button
-                  className="details-button"
-                  onClick={() => navigate(`/workshop/${ws._id}`)}
-                >
-                  View Details
-                </button>
-              </div>
+                <div className="trip-actions">
+                  <button className="trips-btn primary" onClick={() => navigate(`/workshop/${ws._id}`)}>
+                    View Details
+                  </button>
+                </div>
+              </article>
             ))
           ) : (
-            <p>No workshops found.</p>
+            <div className="trips-alert">No workshops found.</div>
           )}
         </div>
-        <button className="details-button" onClick={() => navigate("/viewGymSessions")}>View Gym Sessions</button>
       </section>
     </div>
   );

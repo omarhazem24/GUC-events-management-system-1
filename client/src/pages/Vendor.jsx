@@ -42,18 +42,19 @@ const VendorPage = () => {
     return (
         <div className="bzr-shell">
             <header className="bzr-header">
-                <button onClick={handleLogout} className="register-button">
-                    Logout
-                </button>
                 <div className="bzr-title">
-                    <h1>Welcome</h1>
+                    <h1>Vendor Dashboard</h1>
                     <p>Manage your vendor profile and listings here.</p>
                 </div>
-                <div className="bzr-title">
-                    <strong>{vendor_name || "Unnamed Vendor"}</strong>
-                    <br />
-                    <span>{vendor_company || "No company"} Represantative</span>
-                    <br />
+                <div className="bzr-actions">
+                    <div className="bzr-title" style={{ textAlign: 'right' }}>
+                        <strong>{vendor_name || "Unnamed Vendor"}</strong>
+                        <br />
+                        <span>{vendor_company || "No company"} Representative</span>
+                    </div>
+                    <button onClick={handleLogout} className="bzr-btn danger">
+                        Logout
+                    </button>
                 </div>
             </header>   
 

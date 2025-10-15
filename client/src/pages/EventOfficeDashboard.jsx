@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchByToken, logoutUser } from "../api";
-import "../css/EventOfficeDashboard.css";
+import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 
 const EventOfficeDashboard = () => {
@@ -42,70 +42,51 @@ const EventOfficeDashboard = () => {
     return <div className="text-center mt-10 text-lg">Loading...</div>;
 
   return (
-    <div className="eventoffice-page">
-      <header className="eventoffice-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>Welcome, {eventOffice?.first_name || "Event Office"}</h1>
-        <div className="header-buttons">
-          <button onClick={goHome} className="logout-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="logout-button">
-            Logout
-          </button>
-          
-        </div>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+        </nav>
       </header>
 
-      <section className="eventoffice-container">
-        <h2>Event Office Dashboard</h2>
-        <div className="dashboard-cards">
-          <div
-            className="dashboard-card"
-            onClick={() => navigate("/conferences")}
-          >
-            <h3> Manage Conferences</h3>
-            <p>Plan and oversee academic conferences.</p>
-          </div>
+      <main className="trips-list">
+        <article className="trip-details" onClick={() => navigate("/conferences")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Conferences</h4>
+          <p>Plan and oversee academic conferences.</p>
+        </article>
 
-          <div
-            className="dashboard-card"
-            onClick={() => navigate("/getAllWorkshops")}
-          >
-            <h3> Manage Workshops</h3>
-            <p>Plan and oversee academic Workshops.</p>
-          </div>
+        <article className="trip-details" onClick={() => navigate("/getAllWorkshops")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Workshops</h4>
+          <p>Plan and oversee academic Workshops.</p>
+        </article>
 
-          <div
-            className="dashboard-card"
-            onClick={() => navigate("/Applications")}
-          >
-            <h3> Manage Applications</h3>
-            <p>Plan and oversee bazaar Applications.</p>
-          </div>
-          <div
-            className="dashboard-card"
-            onClick={() => navigate("/gymSessions")}
-          >
-            <h3> Manage Gym Sessions</h3>
-            <p>View and manage gym sessions.</p>
-          </div>
-          <div
-            className="dashboard-card"
-            onClick={() => navigate("/trips")}
-          >
-            <h3> Manage Trips</h3>
-            <p>View and manage trips.</p>
-          </div>
-          <div className="dashboard-card" onClick={() => navigate("/bazaar")}>
-            <h3> Manage Bazaars</h3>
-            <p>Create, edit, and oversee all bazaar events.</p>
-          </div>
-          <div className="dashboard-card" onClick={() => navigate("/events")}>
-            <h3>View Events</h3>
-            <p>Browse all events</p>
-          </div>
-        </div>
-      </section>
+        <article className="trip-details" onClick={() => navigate("/Applications")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Applications</h4>
+          <p>Plan and oversee bazaar Applications.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/gymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Gym Sessions</h4>
+          <p>View and manage gym sessions.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/trips")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Trips</h4>
+          <p>View and manage trips.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/bazaar")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Bazaars</h4>
+          <p>Create, edit, and oversee all bazaar events.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Browse all events</p>
+        </article>
+      </main>
     </div>
   );
 };

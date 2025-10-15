@@ -7,6 +7,7 @@ import {
   rejectWorkshop,
   requestWorkshopEdits,
 } from "../api";
+import "../css/Trips.css";
 import "../css/Workshops.css";
 
 const GetAllWorkshops = () => {
@@ -82,110 +83,74 @@ const GetAllWorkshops = () => {
     }
   };
 
-  if (loading) return <div className="loading-text">Loading workshops...</div>;
+  if (loading) return <div className="trips-alert">Loading workshops...</div>;
 
   return (
-    <div className="workshop-page">
-      <header className="workshops-header2">
-        <h1>🎓 Workshops</h1>
-        <button className="create-btn" onClick={() => navigate(-1)}>
-          Back
-        </button>
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Workshops</h1>
+        <nav>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
+        </nav>
       </header>
 
-      <div className="workshop-list">
-        {workshops.length === 0 ? (
-          <p>No workshops found.</p>
-        ) : (
-          workshops.map((workshop) => (
-            <div className="workshop-card" key={workshop._id}>
-              <h2>{workshop.name}</h2>
-              <p>
-                <strong>Location:</strong> {workshop.location}
-              </p>
-              <p>
-                <strong>Faculty:</strong> {workshop.faculty}
-              </p>
-              <p>
-                <strong>Start:</strong>{" "}
-                {new Date(workshop.startDate).toLocaleDateString()}
-              </p>
-              <p>
-                <strong>End:</strong>{" "}
-                {new Date(workshop.endDate).toLocaleDateString()}
-              </p>
+      {workshops.length === 0 ? (
+        <div className="trips-empty">
+          <h3>No workshops found</h3>
+          <p>Workshops that are submitted will appear here.</p>
+        </div>
+      ) : (
+        <section className="trips-list">
+          {workshops.map((workshop) => (
+            <article className="trip-details" key={workshop._id}>
+              <h4 style={{ margin: 0 }}>{workshop.name}</h4>
+              <p><strong>Location:</strong> {workshop.location}</p>
+              <p><strong>Faculty:</strong> {workshop.faculty}</p>
+              <p><strong>Start:</strong> {new Date(workshop.startDate).toLocaleDateString()}</p>
+              <p><strong>End:</strong> {new Date(workshop.endDate).toLocaleDateString()}</p>
               <p>
                 <strong>Status:</strong>{" "}
-                <span className={`status ${workshop.status.toLowerCase()}`}>
+                <span className={`bzr-status ${(
+                  (workshop.status || "").toLowerCase() === "published"
+                    ? "approved"
+                    : (workshop.status || "").toLowerCase()
+                )}`}>
                   {workshop.status}
                 </span>
               </p>
-              <p>
-                <strong>Description:</strong> {workshop.Description}
-              </p>
-              <p>
-                <strong>Attendees:</strong> {workshop.attendees ? workshop.attendees.length : 0} / {workshop.capacity}
-              </p>
+              <p><strong>Description:</strong> {workshop.Description}</p>
+              <p><strong>Attendees:</strong> {workshop.attendees ? workshop.attendees.length : 0} / {workshop.capacity}</p>
 
               {workshop.status === "Published" && (!workshop.attendees || workshop.attendees.length === 0) && (
-                <div className="card-buttons">
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(workshop._id)}
-                  >
-                    Delete Workshop
-                  </button>
+                <div className="trip-actions">
+                  <button className="trips-btn danger" onClick={() => handleDelete(workshop._id)}>Delete</button>
                 </div>
               )}
 
               {workshop.status === "Pending" && (
-                <div className="card-buttons">
-                  <button
-                    className="accept-btn"
-                    onClick={() => handleAccept(workshop._id)}
-                  >
-                    Accept
-                  </button>
-                  <button
-                    className="reject-btn"
-                    onClick={() => handleReject(workshop._id)}
-                  >
-                    Reject
-                  </button>
-                  <button
-                    className="edit-btn"
-                    onClick={() =>
-                      setEditRequestVisible(
-                        editRequestVisible === workshop._id
-                          ? null
-                          : workshop._id
-                      )
-                    }
-                  >
-                    Request Edits
-                  </button>
+                <div className="trip-actions">
+                  <button className="trips-btn success" onClick={() => handleAccept(workshop._id)}>Accept</button>
+                  <button className="trips-btn danger" onClick={() => handleReject(workshop._id)}>Reject</button>
+                  <button className="trips-btn" onClick={() => setEditRequestVisible(editRequestVisible === workshop._id ? null : workshop._id)}>Request Edits</button>
                 </div>
               )}
 
               {editRequestVisible === workshop._id && (
-                <div className="edit-request-area">
+                <div className="create" style={{ marginTop: 12 }}>
                   <textarea
                     placeholder="Enter your edit request..."
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
                   />
-                  <button
-                    className="submit-edit-btn"
-                    onClick={() => handleRequestEdits(workshop._id)}
-                  >
-                    Submit Request
-                  </button>
+                  <div className="trip-actions">
+                    <button className="trips-btn primary" onClick={() => handleRequestEdits(workshop._id)}>Submit Request</button>
+                  </div>
                 </div>
               )}
-            </div>
-          ))
-        )}
-      </div>
+            </article>
+          ))}
+        </section>
+      )}
     </div>
   );
 };
