@@ -3,6 +3,7 @@ import { userSchema } from "./user.js";
 
 const workShopSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
+  event_type: { type: String, required: true, default: "Workshop"},
   location: {
     type: String,
     enum: ["GUC Cairo", "GUC Berlin"],
@@ -25,9 +26,21 @@ const workShopSchema = new mongoose.Schema({
   budget: { type: Number, required: true },
   funding_source: { type: String, enum: ["External", "GUC"], required: true },
   extraResources: { type: String },
+  attendees: { type: [userSchema], default: [] },
   capacity: { type: Number, required: true },
   regestirationDeadline: { type: Date, required: true },
   createdBy: { type: String, required: true },
+
+  status: {
+    type: String,
+    enum: ["Pending", "Published", "Rejected", "Needs Edits"],
+    default: "Pending",
+  },
+
+  editRequest: {
+    type: String,
+    default: "",
+  },
 });
 
 export const workShop = mongoose.model("workShop", workShopSchema);

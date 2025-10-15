@@ -1,61 +1,69 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchByToken, logoutUser } from "../api";
+import { logoutUser } from "../api";
+import "../css/Trips.css";
 import "../css/Home.css";
+import useAuth from "../hooks/useAuth";
 
 export default function Home() {
-  const [message, setMessage] = useState("");
   const navigate = useNavigate();
-
-  // Check if user is logged in
-  const token = localStorage.getItem("token");
-
-  const handleDashboard = async () => {
-    const token = localStorage.getItem("token");
-    const record = await fetchByToken(token);
-    const role = record.data.user.role;
-    if (role === "Admin") {
-      navigate("/admin");
-    } else if (role === "Professor") {
-      navigate("/professor");
-    } else {
-      navigate("/");
-    }
-  };
+  const { user, token, setUser, setToken } = useAuth();
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
-    navigate("/"); // redirect to login after logout
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
   };
+
+  const handleDashboard = async () => {
+
+    const role = user.role;
+
+  if (role === "Admin") {
+    navigate("/admin");
+  } else if (role === "Professor") {
+    navigate("/professor");
+  } else if (role === "Events Office") {
+    navigate("/event-office-dashboard"); 
+  } else if (role === "Vendor") {
+    navigate("/vendor");
+  } else if (role === "Student") {
+    navigate("/student-dashboard");
+  } else if (role === "TA") {
+    navigate("/TADashboard");
+  } else if (role === "Staff") {
+    navigate("/StaffDashboard");
+  } else {
+    navigate("/");
+  }
+};
 
   return (
     <div className="container">
       <header className="navbar">
-        <h1>Events</h1>
+        <h1></h1>
         <nav>
           {token ? (
             <>
               <button
                 onClick={handleDashboard}
-                className="register-button"
+                className="trips-btn primary"
                 style={{ marginRight: "8px" }}
               >
                 Dashboard
               </button>
-              <button onClick={handleLogout} className="register-button">
+              <button onClick={handleLogout} className="trips-btn danger">
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link to="/register" className="register-button">
+              <Link to="/register" className="trips-btn primary" style={{ marginRight: "8px" }}>
                 Register
               </Link>
-              <Link to="/login" className="register-button">
+              <Link to="/login" className="trips-btn success">
                 Login
               </Link>
             </>
@@ -64,14 +72,10 @@ export default function Home() {
       </header>
 
       <main className="hero">
-        <h2>Discover, Book & Enjoy Unforgettable Experiences</h2>
-        <p>
-          Find the best events happening around you — concerts, conferences,
-          workshops, and more. Join a community that lives for experiences.
-        </p>
+        <h2>GUC Event Management</h2>
       </main>
 
-      <footer>© {new Date().getFullYear()} Events. All rights reserved.</footer>
+      <footer>© {new Date().getFullYear()} Five-Guys LLC. All rights reserved.</footer>
     </div>
   );
 }

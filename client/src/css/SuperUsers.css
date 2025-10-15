@@ -1,0 +1,119 @@
+.admin-page {
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Unified header */
+.admin-header {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  backdrop-filter: blur(10px);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+  color: white;
+}
+
+.home-button,
+.nav-button {
+  padding: 0.6rem 1.5rem;
+  background-color: #ffd700;
+  color: black;
+  font-weight: bold;
+  border-radius: 20px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.home-button:hover,
+.nav-button:hover {
+  background-color: #ffea00;
+}
+
+/* Table styling */
+.superusers-table {
+  margin: 2rem auto;
+  border-collapse: collapse;
+  width: 80%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border-radius: 15px;
+  overflow: hidden;
+  color: white;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.superusers-table th,
+.superusers-table td {
+  padding: 1rem;
+  text-align: left;
+}
+
+.superusers-table th {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.superusers-table tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.superusers-table tr:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.delete-btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  background-color: #ff4d4d;
+  color: white;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.delete-btn:hover {
+  background-color: #ff3333;
+}
+
+/* Create user modal form */
+.create-user-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.create-user-form input,
+.create-user-form select {
+  padding: 0.8rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+}
+
+.create-user-form button {
+  margin-top: 1rem;
+  align-self: center;
+}

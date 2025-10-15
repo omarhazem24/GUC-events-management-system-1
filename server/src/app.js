@@ -3,54 +3,87 @@ import express from "express";
 import morgan from "morgan";
 
 import { getAllUsers, sendEmail } from "../controllers/admin.js";
+import { boom, meow, verifyEmail } from "../controllers/userAuth.js";
 import {
-  boom,
-  fetch,
-  fetchByToken,
-  login,
-  logout,
-  meow,
-  register,
-  verifyEmail,
-} from "../controllers/userAuth.js";
-import {
+  acceptWorkshop,
   createWorkShop,
   getAllProfessors,
+  getAllWorkshops,
   getProfessorWorkShops,
   getWorkShop,
+  rejectWorkshop,
+  requestWorkshopEdits,
   updateWorkShop,
+  deleteWorkshop
 } from "../controllers/workShop.js";
+
+import adminRouter from "../routes/adminRouter.js";
 import bazaarRouter from "../routes/bazaarRouter.js";
+import conferenceRoutes from "../routes/conferenceRoutes.js";
+import courtsRouter from "../routes/courtsRouter.js";
 import gymSessionRouter from "../routes/gymSessionRouter.js";
 import tripRouter from "../routes/tripRouter.js";
+import userRouter from "../routes/userRouter.js";
 
 const app = express();
 app.use(express.json());
 app.use(morgan("dev"));
 app.use(cors({ origin: "http://localhost:5173", credentials: false }));
 
+// --- ROUTES --- //
 app.use("/bazaars", bazaarRouter);
 app.use("/trips", tripRouter);
 app.use("/gymSessions", gymSessionRouter);
-app.use(express.json());
+app.use("/conferences", conferenceRoutes);
+app.use("/admin", adminRouter);
+app.use("/user", userRouter);
 
+// Base test routes
 app.get("/", meow);
 app.get("/boom", boom);
+
+// --- ADMIN --- //
 app.post("/verify-account", sendEmail);
 app.get("/verify/:token", verifyEmail);
-app.get("/getAllUsers", getAllUsers);
+app.get("/admin/getAllUsers", getAllUsers);
+
+// --- WORKSHOPS --- //
+app.use("/courts", courtsRouter);
+
 app.post("/createWorkShop", createWorkShop);
 app.post("/getProfessorWorkShops", getProfessorWorkShops);
 app.post("/getAllProfessors", getAllProfessors);
 app.post("/updateWorkShop/:id", updateWorkShop);
 app.post("/getWorkShop/:id", getWorkShop);
+app.post("/getAllWorkshops", getAllWorkshops);
+app.post("/acceptWorkshop/:id", acceptWorkshop);
+app.post("/rejectWorkshop/:id", rejectWorkshop);
+app.post("/requestWorkshopEdits/:id", requestWorkshopEdits);
+app.delete("/workShops/:id", deleteWorkshop);
 
-app.get("/", meow);
-app.get("/boom", boom);
-app.post("/fetch/:id", fetch);
-app.post("/fetchByToken/:token", fetchByToken);
-app.post("/register", register);
-app.post("/login", login);
-app.post("/logout", logout);
+// Error-handling middleware (must be last)
+app.use((err, req, res, next) => {
+  // Handle Mongoose validation errors
+  if (err.name === "ValidationError") {
+    const messages = Object.values(err.errors).map((e) => e.message);
+    return res.status(400).json({
+      error: "Validation failed",
+      details: messages,
+    });
+  }
+
+  // Handle cast errors (invalid ObjectId, etc.)
+  if (err.name === "CastError") {
+    return res.status(400).json({
+      error: "Invalid ID format",
+    });
+  }
+
+  // Generic fallback for other unexpected errors
+  console.error(err);
+  res.status(500).json({
+    error: "Internal Server Error",
+  });
+});
 
 export default app;

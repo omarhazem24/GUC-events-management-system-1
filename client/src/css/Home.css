@@ -1,34 +1,36 @@
 body {
   margin: 0;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  background: radial-gradient(1200px 800px at 10% -10%, rgba(91,140,255,0.12), transparent 60%),
+              radial-gradient(1000px 700px at 100% 0, rgba(14,181,163,0.12), transparent 60%),
+              var(--bg);
+  color: var(--text);
 }
 
 .container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: linear-gradient(135deg, #6a11cb, #2575fc);
-  color: white;
+  background: transparent;
+  color: var(--text);
 }
 
 .navbar {
   display: flex;
   justify-content: space-between;
   padding: 1rem 2rem;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
+  background: transparent;
+  border-bottom: 1px solid var(--border);
 }
 
 .navbar nav a {
   margin-left: 1rem;
-  color: white;
+  color: var(--text);
   text-decoration: none;
-  transition: color 0.3s;
+  transition: color 0.2s;
 }
 
-.navbar nav a:hover {
-  color: #ffd700;
-}
+.navbar nav a:hover { color: var(--accent); }
 
 .hero {
   flex: 1;
@@ -40,10 +42,7 @@ body {
   padding: 2rem;
 }
 
-.hero h2 {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
+.hero h2 { font-size: 3rem; margin-bottom: 1rem; }
 
 .hero p {
   font-size: 1.2rem;
@@ -57,28 +56,23 @@ body {
 }
 
 button {
-  padding: 0.8rem 2rem;
-  border: none;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
   cursor: pointer;
-  font-weight: bold;
-  border-radius: 30px;
-  transition: all 0.3s ease;
+  font-weight: 600;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  transition: transform .08s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
-button.primary {
-  background-color: #ffd700;
-  color: black;
-}
+button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; }
 
 button.primary:hover {
   background-color: #ffea00;
 }
 
-button.secondary {
-  background-color: transparent;
-  color: white;
-  border: 2px solid white;
-}
+button.secondary { background: transparent; color: var(--text); border: 1px dashed var(--border); }
 
 button.secondary:hover {
   background-color: white;
@@ -105,15 +99,26 @@ footer {
 }
 
 .register-button {
-  padding: 0.6rem 1.5rem;
-  background-color: #ffd700;
-  color: black;
-  font-weight: bold;
-  border-radius: 20px;
+  padding: 10px 14px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid var(--border);
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: transform .08s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
-.register-button:hover {
-  background-color: #ffea00;
+.register-button:hover { background: var(--card-hover); }
+
+.admin-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  padding: 2rem;
+  border-radius: 20px;
+  width: 250px;
+  color: white;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s, background 0.3s;
 }

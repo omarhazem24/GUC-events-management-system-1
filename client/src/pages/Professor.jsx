@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { fetchByToken, getProfessorWorkShops, logoutUser } from "../api";
 import "../css/Professor.css";
+import "../css/Trips.css"
+import useAuth from "../hooks/useAuth";
 
 const Professor = () => {
+  const { user, setUser, setToken } = useAuth();
   const [professor, setProfessor] = useState(null);
   const [workshops, setWorkshops] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,19 +14,18 @@ const Professor = () => {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    const token = localStorage.getItem("token");
     localStorage.removeItem("token");
-    const record = await fetchByToken(token);
-    const email = record.data.user.email;
-    await logoutUser({ email });
-    navigate("/"); // redirect to login after logout
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
   };
 
   const goHome = () => {
     navigate("/");
   };
 
-  // Fetch professor data and workshops
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -62,44 +64,53 @@ const Professor = () => {
     return <div className="text-center mt-10 text-red-500">{error}</div>;
 
   return (
-    <div className="professor-page">
-      <header className="professor-header">
+    <div className="trips">
+      <header className="trips-header">
         <h1>Welcome, Professor {professor?.first_name || "User"}</h1>
-        <div className="header-buttons">
-          <button onClick={goHome} className="logout-button">
-            Home
-          </button>
-          <button onClick={handleLogout} className="logout-button">
-            Logout
-          </button>
-        </div>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+        </nav>
       </header>
 
-      <section className="professor-container">
-        <h2>My Workshops</h2>
-        <Link to="/CreateWorkShop" className="details-button">
-          New
-        </Link>
-        <div className="workshop-cards">
+      {/* Quick actions section */}
+      <section className="trips-list">
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Explore workshops, trips, bazaars, and more across the campus.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate('/CreateWorkShop')} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Create New Workshop</h4>
+          <p>Start a new workshop and publish details for attendees.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate('/viewGymSessions')} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Gym Sessions</h4>
+          <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
+        </article>
+      </section>
+
+      {/* My workshops listing section */}
+      <section style={{ marginTop: 16 }}>
+        <h2 style={{ margin: '0 0 12px 0' }}>My Workshops</h2>
+        <div className="trips-list">
           {workshops.length > 0 ? (
             workshops.map((ws, index) => (
-              <div key={index} className="workshop-card">
-                <h3>{ws.name}</h3>
+              <article key={index} className="trip-details">
+                <h4 style={{ margin: 0 }}>{ws.name}</h4>
                 <p>📍 {ws.location}</p>
-                <p>
-                  🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}
-                </p>
+                <p>🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}</p>
                 <p>💰 Budget: ${ws.budget}</p>
-                <button
-                  className="details-button"
-                  onClick={() => navigate(`/workshop/${ws._id}`)}
-                >
-                  View Details
-                </button>
-              </div>
+                <div className="trip-actions">
+                  <button className="trips-btn primary" onClick={() => navigate(`/workshop/${ws._id}`)}>
+                    View Details
+                  </button>
+                </div>
+              </article>
             ))
           ) : (
-            <p>No workshops found.</p>
+            <div className="trips-alert">No workshops found.</div>
           )}
         </div>
       </section>

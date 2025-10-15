@@ -21,6 +21,12 @@
   z-index: 10;
 }
 
+.admin-header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
 .nav-button {
   margin-left: 1rem;
   padding: 0.6rem 1.5rem;
@@ -29,6 +35,8 @@
   font-weight: bold;
   border-radius: 20px;
   text-decoration: none;
+  border: none;
+  cursor: pointer;
   transition: all 0.3s ease;
 }
 
@@ -40,14 +48,6 @@
   margin-top: 3rem;
   text-align: center;
   color: white;
-}
-
-.admin-cards {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-top: 2rem;
 }
 
 .admin-card {
@@ -74,4 +74,21 @@
 
 .admin-card p {
   font-size: 1rem;
+}
+
+.admin-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 3rem;
+}
+
+.admin-cards {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 2rem;
+  max-width: 1000px;
 }

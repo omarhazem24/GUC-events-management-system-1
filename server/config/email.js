@@ -1,5 +1,4 @@
 import dotenv from "dotenv"
-import bcrypt from 'bcryptjs';
 import { verifying_token } from "../models/verifyingToken.js";
 import nodemailer from "nodemailer"
 
@@ -15,20 +14,17 @@ const transporter = mailer.createTransport({
   },
 });
 
-async function sendVerificationEmail(email){
+async function sendVerificationEmail(email, token){
     try {
-        const token = await bcrypt.hash(email, 10)
-        const new_verifying_token = await verifying_token.create({email: email, token: token})
         const info = await transporter.sendMail({
         from: process.env.VERIFYING_EMAIL,
         to: email,
         subject: "Verify Event Management Account", // Subject line
-        text: "Please press the following link to verify your account: http://localhost:5000/verify/" + token
+        text: "Please press the following link to verify your account: http://localhost:5173/verify-account/?token=" + token
     });
-    return "Sent verification email successfully"
+    return { "success": "Sent verification email successfully" }
   } catch (err) {
-    console.error("Error while sending verification email", err);
-    return err
+    return { "error": "An error occurred while sending verification email, please contact an admin" }
   }
 }
 

@@ -1,0 +1,59 @@
+import { useNavigate } from "react-router-dom";
+import { logoutUser } from "../api";
+import useAuth from "../hooks/useAuth";
+import "../css/Trips.css";
+
+export default function StudentDashboard() {
+  const { user, token, setUser, setToken } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
+  };
+
+  const goHome = () => {
+    navigate("/");
+  };
+
+  const goToCourts = () => {
+    navigate("/courts");
+  };
+
+  return (
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Student Dashboard</h1>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
+        </nav>
+      </header>
+
+      <main className="trips-list">
+        <article className="trip-details" onClick={goToCourts} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Book a Court</h4>
+          <p>Reserve sports courts with real-time availability and instant confirmation.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/viewGymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Gym Sessions</h4>
+          <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Explore workshops, trips, bazaars, and more across the campus.</p>
+        </article>
+      </main>
+    </div>
+  );
+}

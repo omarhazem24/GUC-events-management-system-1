@@ -1,0 +1,50 @@
+import { useNavigate } from "react-router-dom";
+import { logoutUser } from "../api";
+import "../css/Trips.css";
+import useAuth from "../hooks/useAuth";
+
+export default function TADashboard() {
+  const { user, setUser, setToken } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
+  };
+
+  const goHome = () => {
+    navigate("/");
+  };
+
+  return (
+    <div className="trips">
+      <header className="trips-header">
+        <h1>TA Dashboard</h1>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
+        </nav>
+      </header>
+
+      <main className="trips-list">
+        <article className="trip-details" onClick={() => navigate("/viewGymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Gym Sessions</h4>
+          <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Explore workshops, trips, bazaars, and more across the campus.</p>
+        </article>
+      </main>
+    </div>
+  );
+}

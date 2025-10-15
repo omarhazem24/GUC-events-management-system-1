@@ -1,0 +1,94 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { fetchByToken, logoutUser } from "../api";
+import "../css/Trips.css";
+import useAuth from "../hooks/useAuth";
+
+const EventOfficeDashboard = () => {
+  const { user, setUser, setToken } = useAuth();
+  const [eventOffice, setEventOffice] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    await logoutUser({ email: user.email });
+    setToken(null);
+    setUser(null);
+    navigate("/");
+  };
+
+  const goHome = () => {
+    navigate("/");
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const record = await fetchByToken(localStorage.getItem("token"));
+        setEventOffice(record.data.user);
+        setLoading(false);
+      } catch (err) {
+        console.error(err);
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading)
+    return <div className="text-center mt-10 text-lg">Loading...</div>;
+
+  return (
+    <div className="trips">
+      <header className="trips-header">
+        <h1>Welcome, {eventOffice?.first_name || "Event Office"}</h1>
+        <nav>
+          <button onClick={goHome} className="trips-btn ghost">Home</button>
+          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+        </nav>
+      </header>
+
+      <main className="trips-list">
+        <article className="trip-details" onClick={() => navigate("/conferences")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Conferences</h4>
+          <p>Plan and oversee academic conferences.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/getAllWorkshops")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Workshops</h4>
+          <p>Plan and oversee academic Workshops.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/Applications")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Applications</h4>
+          <p>Plan and oversee bazaar Applications.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/gymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Gym Sessions</h4>
+          <p>View and manage gym sessions.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/trips")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Trips</h4>
+          <p>View and manage trips.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/bazaar")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Manage Bazaars</h4>
+          <p>Create, edit, and oversee all bazaar events.</p>
+        </article>
+
+        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>View Events</h4>
+          <p>Browse all events</p>
+        </article>
+      </main>
+    </div>
+  );
+};
+
+export default EventOfficeDashboard;

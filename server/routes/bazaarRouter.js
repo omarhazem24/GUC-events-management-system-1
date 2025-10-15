@@ -1,11 +1,41 @@
 import { Router } from "express";
-import { viewBazaar, viewBazaars, createBazaar, updateBazaar, deleteBazaar } from "../controllers/bazaarController.js";
+import {
+  acceptApplication,
+  applyBazaar,
+  applyPlatformBooth,
+  createBazaar,
+  deleteBazaar,
+  getAllApplications,
+  handleVendorRequest,
+  rejectApplication,
+  requestVendorParticipation,
+  updateBazaar,
+  viewApplications,
+  viewBazaar,
+  viewBazaars,
+  viewParticipatingBazaars,
+  viewPlatformApplications,
+  viewVendorRequests,
+} from "../controllers/bazaarController.js";
+
 const router = Router();
 
-router.get("/:id", viewBazaar);
 router.get("/", viewBazaars);
+router.get("/:id", viewBazaar);
+router.post("/:id/request", requestVendorParticipation);
+
 router.post("/", createBazaar);
 router.put("/:id", updateBazaar);
 router.delete("/:id", deleteBazaar);
+router.post("/:id/apply", applyBazaar);
+router.get("/:id/applications", viewApplications);
+router.get("/:id/participating", viewParticipatingBazaars);
+router.post("/:id/platform/apply", applyPlatformBooth);
+router.get("/:id/vendors", viewVendorRequests);
+router.put("/:bazaarId/vendors/:vendorId", handleVendorRequest);
+router.get("/:id/platform/applications", viewPlatformApplications);
+router.post("/getAllApplications", getAllApplications);
+router.post("/acceptApplication/:id", acceptApplication);
+router.post("/rejectApplication/:id", rejectApplication);
 
 export default router;

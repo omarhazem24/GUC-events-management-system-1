@@ -1,28 +1,79 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000", // backend
+  baseURL: "http://localhost:5000", // backend base URL
 });
 
-// Example endpoints
-export const registerUser = (data) => API.post("/register", data);
-export const loginUser = (data) => API.post("/login", data);
-export const logoutUser = (data) => API.post("/logout", data);
-export const fetchUser = (id) => API.post(`/fetch/${id}`);
-export const fetchByToken = (id) => API.post(`/fetchByToken/${id}`);
-export const getAllUsers = () => API.get("/getAllUsers");
+export const registerUser = (data) => API.post("/user/register", data);
+export const loginUser = (data) => API.post("/user/login", data);
+export const logoutUser = (data) => API.post("/user/logout", data);
+export const fetchByToken = (token) => API.post(`/user/fetchByToken/${token}`);
+export const fetchUser = (id) => API.post(`/user/fetch/${id}`);
+export const getAllUsers = () => API.get("/admin/getAllUsers");
 export const getAllProfessors = () => API.post("/getAllProfessors");
 export const createWorkShop = (data) => API.post("/createWorkShop", data);
 export const getWorkShop = (id) => API.post(`/getWorkShop/${id}`);
 export const updateWorkShop = (id, data) =>
   API.post(`/updateWorkShop/${id}`, data);
+export const deleteWorkShop = (id) => API.delete(`/workShops/${id}`);
 export const getProfessorWorkShops = (data) =>
   API.post("/getProfessorWorkShops", data);
+export const getAllWorkshops = () => API.post("/getAllWorkshops");
+export const acceptWorkshop = (id) => API.post(`/acceptWorkshop/${id}`);
+export const rejectWorkshop = (id) => API.post(`/rejectWorkshop/${id}`);
+export const requestWorkshopEdits = (id, data) =>
+  API.post(`/requestWorkshopEdits/${id}`, data);
 
+export const approveWorkShop = (id) => API.post(`/approveWorkShop/${id}`);
+export const rejectWorkShop = (id) => API.post(`/rejectWorkShop/${id}`);
+export const requestEditWorkShop = (id, data) =>
+  API.post(`/requestEditWorkShop/${id}`, data);
 export const getBazaars = () => API.get("/bazaars");
 export const getBazaar = (id) => API.get(`/bazaars/${id}`);
 export const createBazaar = (data) => API.post("/bazaars", data);
 export const updateBazaar = (id, data) => API.put(`/bazaars/${id}`, data);
+export const getAllApplications = () => API.post("/bazaars/getAllApplications");
+export const acceptApplication = (id) =>
+  API.post(`/bazaars/acceptApplication/${id}`);
+export const rejectApplication = (id) =>
+  API.post(`/bazaars/rejectApplication/${id}`);
+
 export const deleteBazaar = (id) => API.delete(`/bazaars/${id}`);
+export const getTrips = () => API.get("/trips");
+export const getTrip = (id) => API.get(`/trips/${id}`);
+export const createTrip = (data) => API.post("/trips", data);
+export const updateTrip = (id, data) => API.put(`/trips/${id}`, data);
+export const deleteTrip = (id) => API.delete(`/trips/${id}`);
+export const getConferences = () => API.get("/conferences");
+export const getConference = (id) => API.get(`/conferences/${id}`);
+export const createConference = (data) => API.post("/conferences", data);
+export const updateConference = (id, data) =>
+  API.put(`/conferences/${id}`, data);
+export const deleteConference = (id) => API.delete(`/conferences/${id}`);
+export const getGymSessions = () => API.get("/gymSessions");
+export const getGymSession = (id) => API.get(`/gymSessions/${id}`);
+export const createGymSession = (data) => API.post("/gymSessions", data);
+export const updateGymSession = (id, data) =>
+  API.put(`/gymSessions/${id}`, data);
+export const deleteGymSession = (id) => API.delete(`/gymSessions/${id}`);
+export const viewBazaars = () => API.get("/bazaars");
+export const viewBazaar = (id) => API.get(`/bazaars/${id}`);
+export const applyBazaar = (id, data) => API.post(`/bazaars/${id}/apply`, data);
+export const viewApplications = (id) => API.get(`/bazaars/${id}/applications`);
+export const viewParticipatingBazaars = (id) => API.get(`/bazaars/${id}/participating`);
+export const applyPlatformBooth = (id, data) => API.post(`/bazaars/${id}/platform/apply`, data);
+export const viewPlatformApplications = (id) => API.get(`/bazaars/${id}/platform/applications`);
+export const getUnverifiedStaff = () => API.get(`/admin/getStaff`);
+export const updateStaffRole = (data) => API.patch(`/admin/setRole`, data);
+export const verifyStaffMember = (data) => API.post(`/admin/verify-account`, data);
+export const verifyEmail = (token) => API.get(`/user/verify/${token}`);
+export const getSuperUsers = (data) => API.post(`/admin/getSuperUsers`, data);
+export const deleteSuperUser = (email) => API.post(`/admin/delete-superuser`, email);
+export const createSuperUser = (data) => API.post(`/admin/create-superuser`, data);
+export const getAllEvents = (upcoming) => API.post("/user/events", upcoming);
+export const searchEvents = (data) => API.post("/user/search-events", data);
+export const participateTrip = (data) => API.patch("/user/joinOrLeaveTrip", data);
+export const attendWorkshop = (data) => API.patch("/user/joinOrLeaveWorkshop", data);
+export const myEvents = (id) => API.post("/user/my-registered-events", id);
 
 export default API;

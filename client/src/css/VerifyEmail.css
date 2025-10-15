@@ -1,0 +1,60 @@
+.verify-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.verify-card {
+  background: linear-gradient(135deg, #2575fc, #6a11cb);;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  padding: 40px 60px;
+  text-align: center;
+  max-width: 420px;
+}
+
+.verify-card h2 {
+  font-size: 1.8rem;
+  margin-bottom: 12px;
+}
+
+.verify-card .success {
+  color: #28a745;
+}
+
+.verify-card .error {
+  color: #dc3545;
+}
+
+.verify-message {
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.redirect-text {
+  color: #777;
+  font-size: 0.95rem;
+}
+
+/* Spinner while loading */
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e0e0e0;
+  border-top: 4px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 40px auto;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

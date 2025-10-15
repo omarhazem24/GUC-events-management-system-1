@@ -1,10 +1,39 @@
 import { user } from "../models/user.js";
 import { workShop } from "../models/workShop.js";
+import mongoose from "mongoose";
 
 export async function createWorkShop(req, res, next) {
   try {
-    const obj = await workShop.create(req.body);
-    res.status(201).json({ workShop: obj });
+    const professors = req.body.professors;
+
+    if (!professors || professors.length === 0) {
+      return res
+        .status(400)
+        .json({ message: "At least one professor is required." });
+    }
+
+    const emails = professors.map((p) => p.email);
+    const validProfessors = await user.find({
+      email: { $in: emails },
+      role: "Professor",
+    });
+
+    if (validProfessors.length !== professors.length) {
+      return res.status(403).json({
+        message: "Workshop creation rejected: all creators must be Professors.",
+      });
+    }
+
+    const obj = await workShop.create({
+      ...req.body,
+      status: "Pending",
+    });
+
+    res.status(201).json({
+      message:
+        "Workshop created successfully and is pending Events Office approval.",
+      workShop: obj,
+    });
   } catch (err) {
     next(err);
   }
@@ -13,7 +42,31 @@ export async function createWorkShop(req, res, next) {
 export async function getWorkShop(req, res, next) {
   try {
     const obj = await workShop.findById(req.params.id);
-    res.status(201).json({ workShop: obj });
+    if (!obj) return res.status(404).json({ message: "Workshop not found" });
+    res.status(200).json({ workShop: obj });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteWorkshop(req, res, next) {
+  try {
+    const { id } = req.params;
+    
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ error: 'Invalid workshop ID' });
+    }
+    
+    const obj = await workShop.findByIdAndDelete(id);
+    
+    if (!obj) {
+      return res.status(404).json({ error: 'No such workshop found' });
+    }
+    
+    res.status(200).json({ 
+      message: 'Workshop deleted successfully',
+      deletedWorkshop: obj 
+    });
   } catch (err) {
     next(err);
   }
@@ -22,8 +75,11 @@ export async function getWorkShop(req, res, next) {
 export async function updateWorkShop(req, res, next) {
   try {
     const { id } = req.params;
-    const obj = await workShop.findOneAndUpdate({ _id: id }, req.body);
-    res.status(201).json({ workShop: obj });
+    const obj = await workShop.findOneAndUpdate({ _id: id }, req.body, {
+      new: true,
+    });
+    if (!obj) return res.status(404).json({ message: "Workshop not found" });
+    res.status(200).json({ workShop: obj });
   } catch (err) {
     next(err);
   }
@@ -43,6 +99,53 @@ export async function getProfessorWorkShops(req, res, next) {
     const records = await workShop.find({ createdBy: req.body.email });
     console.log(records);
     res.status(201).json({ workShop: records });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getAllWorkshops(req, res, next) {
+  try {
+    const records = await workShop.find();
+    // console.log(records);
+    res.status(200).json({ workShops: records });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function acceptWorkshop(req, res, next) {
+  try {
+    const records = await workShop.findByIdAndUpdate(req.params.id, {
+      status: "Published",
+    });
+    // console.log(records);
+    res.status(200).json({ workShops: records });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function rejectWorkshop(req, res, next) {
+  try {
+    const records = await workShop.findByIdAndUpdate(req.params.id, {
+      status: "Rejected",
+    });
+    // console.log(records);
+    res.status(200).json({ workShops: records });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function requestWorkshopEdits(req, res, next) {
+  try {
+    const records = await workShop.findByIdAndUpdate(req.params.id, {
+      status: "Needs Edits",
+      editRequest: req.body.editRequest,
+    });
+    // console.log(records);
+    res.status(200).json({ workShops: records });
   } catch (err) {
     next(err);
   }
