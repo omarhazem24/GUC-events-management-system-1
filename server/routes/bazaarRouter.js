@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   acceptApplication,
+  acceptBoothApplication,
   applyBazaar,
   applyPlatformBooth,
   createBazaar,
@@ -8,6 +9,7 @@ import {
   getAllApplications,
   handleVendorRequest,
   rejectApplication,
+  rejectBoothApplication,
   requestVendorParticipation,
   updateBazaar,
   viewApplications,
@@ -37,5 +39,7 @@ router.get("/:id/platform/applications", viewPlatformApplications);
 router.post("/getAllApplications", getAllApplications);
 router.post("/acceptApplication/:id", acceptApplication);
 router.post("/rejectApplication/:id", rejectApplication);
+router.post("/acceptBoothApplication/:id", acceptBoothApplication);
+router.post("/rejectBoothApplication/:id", rejectBoothApplication);
 
 export default router;

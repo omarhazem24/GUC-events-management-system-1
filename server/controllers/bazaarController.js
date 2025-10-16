@@ -241,9 +241,12 @@ export async function handleVendorRequest(req, res, next) {
 
 export async function getAllApplications(req, res, next) {
   try {
-    const records = await Application.find();
-    console.log(records);
-    res.status(200).json(records);
+    const bazaar_records = await Application.find();
+    const booth_records = await PlatformApplication.find();
+    const all_records = [...bazaar_records, ...booth_records];
+    console.log(bazaar_records);
+    console.log(booth_records);
+    res.status(200).json(all_records);
   } catch (err) {
     next(err);
   }
@@ -261,9 +264,33 @@ export async function acceptApplication(req, res, next) {
   }
 }
 
+export async function acceptBoothApplication(req, res, next) {
+  try {
+    const records = await PlatformApplication.findByIdAndUpdate(req.params.id, {
+      status: "approved",
+    });
+    console.log(records);
+    res.status(200).json(records);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function rejectApplication(req, res, next) {
   try {
     const records = await Application.findByIdAndUpdate(req.params.id, {
+      status: "rejected",
+    });
+    console.log(records);
+    res.status(200).json(records);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function rejectBoothApplication(req, res, next) {
+  try {
+    const records = await PlatformApplication.findByIdAndUpdate(req.params.id, {
       status: "rejected",
     });
     console.log(records);
