@@ -60,8 +60,11 @@ const Applications = () => {
           {applications.map((app) => (
             <article key={app._id} className="trip-details">
               <p>
-                <strong>Bazaar:</strong>{" "}
+                <strong>Bazaar ID:</strong>{" "}
                 {app.bazaar?._id || app.bazaar || "N/A"}
+              </p>
+              <p>
+                <strong>Bazaar Name:</strong> {app.bazaar_name || "N/A"}
               </p>
               <p>
                 <strong>Vendor:</strong> {app.vendor_id || "N/A"}

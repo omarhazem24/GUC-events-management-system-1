@@ -11,7 +11,7 @@ const getDefaultVendorId = () => {
 
 const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
   const [vendor_id, setVendorId] = useState(vendorId ?? getDefaultVendorId());
-  const [booth_size, setBoothSize] = useState("Small");
+  const [booth_size, setBoothSize] = useState("2x2");
 
   const [participants, setParticipants] = useState([{ name: "", email: "" }]);
   const [submitting, setSubmitting] = useState(false);
@@ -59,11 +59,11 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
     setError(null);
     const msg = validate();
     if (msg) { setError(msg); return; }
-
     setSubmitting(true);
     try {
       const payload = {
         vendor_id,
+        bazaar_name: bazaar.name,
         booth_size,
         names,
         emails,
@@ -103,9 +103,8 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
           <label className="bzr-field">
             <span>Booth size</span>
             <select value={booth_size} onChange={(e) => setBoothSize(e.target.value)}>
-              <option>Small</option>
-              <option>Medium</option>
-              <option>Large</option>
+              <option>2x2</option>
+              <option>4x4</option>
             </select>
           </label>
 

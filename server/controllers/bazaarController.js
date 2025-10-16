@@ -93,6 +93,7 @@ export async function applyBazaar(req, res, next) {
 
     const application = await Application.create({
       bazaar: bazaar._id,
+      bazaar_name: bazaar.name,
       vendor_id: req.body.vendor_id,
       booth_size: req.body.booth_size,
       names: req.body.names,

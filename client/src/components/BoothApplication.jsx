@@ -12,7 +12,7 @@ const getDefaultVendorId = () => {
 const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
   const [name, setName] = useState("");                    
   const [vendor_id, setVendorId] = useState(vendorId ?? getDefaultVendorId());
-  const [booth_size, setBoothSize] = useState("Small");
+  const [booth_size, setBoothSize] = useState("2x2");
 
   const [participants, setParticipants] = useState([{ name: "", email: "" }]);
   const canAddParticipant = participants.length < 5;
@@ -152,9 +152,8 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
           <label className="bzr-field">
             <span>Booth size</span>
             <select value={booth_size} onChange={(e) => setBoothSize(e.target.value)}>
-              <option>Small</option>
-              <option>Medium</option>
-              <option>Large</option>
+              <option>2x2</option>
+              <option>4x4</option>
             </select>
           </label>
 
