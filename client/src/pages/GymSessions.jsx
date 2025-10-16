@@ -41,7 +41,7 @@ const GymSessions = () => {
     }
 
     fetchGymSessions()
-  }, [dispatch])
+  }, [dispatch, user])
 
   const openEdit = (gymSession) => {
     setEditId(gymSession._id)
