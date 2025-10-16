@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { createConference, getConference, updateConference } from "../api.js";
 import "../css/Trips.css";
+import useAuth from "../hooks/useAuth.js";
 
 export default function ConferenceForm() {
   const { id } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
@@ -21,10 +23,15 @@ export default function ConferenceForm() {
   });
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     if (id) {
       getConference(id).then((res) => setFormData(res.data.conference));
     }
-  }, [id]);
+  }, [id, user]);
 
   function handleChange(e) {
     setFormData({ ...formData, [e.target.name]: e.target.value });

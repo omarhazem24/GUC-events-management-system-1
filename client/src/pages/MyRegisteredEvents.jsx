@@ -12,6 +12,10 @@ export default function MyRegisteredEvents() {
 
   useEffect(() => {
     if (!user) return;
+    if(!["Staff", "TA", "Professor", "Student"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     async function fetchRegisteredEvents() {
       try {
         const response = await myEvents({ user_id: user.id });

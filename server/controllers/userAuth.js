@@ -123,7 +123,9 @@ export async function login(req, res, next) {
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: existingUser._id, role: existingUser.role },
+      { id: existingUser._id, role: existingUser.role, first_name: existingUser.first_name, last_name: existingUser.last_name, 
+        company_name: existingUser.company_name, reg_id: existingUser.reg_id
+       },
       JWT_SECRET,
       { expiresIn: "1d" } // token valid for 1 day
     );
@@ -209,10 +211,6 @@ async function getUpcomingEvents(){
 }
 
 export async function searchEvents(req, res, next){
-  console.log(req.body)
-  console.log(req.body.upcoming)
-  console.log(req.body.name)
-  console.log(req.body.types)
   try{
     const upcoming = req.body.upcoming;
     const matches = upcoming ? await searchUpcomingEvents(req.body.name, req.body.types) : await searchAllEvents(req.body.name, req.body.types);
@@ -237,7 +235,7 @@ async function searchAllEvents(name, types){
       }
     const matches = {
                       "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name }) : [],
-                      "gym_sessions": types.includes('Gym Sessions') ? await GymSession.find({}) : [],
+                      "gym_sessions": types.includes('Gym Session') ? await GymSession.find({}) : [],
                       "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name }) : [],
                       "trips": types.includes('Trips') ? await Trip.find({ name: event_name }, "-__v -participants.email " + 
                             "-participants.password -participants.__v " + "-participants.verified -participants.state " +
@@ -278,7 +276,7 @@ async function searchUpcomingEvents(name, types){
       }
     const matches = {
                       "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name, end_date: {$gte: now }}) : [],
-                      "gym_sessions": types.includes('Gym Sessions') ? await GymSession.find({dateTime: {$gte: now}}) : [],
+                      "gym_sessions": types.includes('Gym Session') ? await GymSession.find({dateTime: {$gte: now}}) : [],
                       "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name, end_date: {$gte: now} }) : [],
                       "trips": types.includes('Trips') ? await Trip.find({ name: event_name, endTime: {$gte: now} },
                               "-__v -participants.email " + 

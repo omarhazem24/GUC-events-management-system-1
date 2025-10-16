@@ -27,6 +27,15 @@ export default function UnverifiedUsers() {
   const maxPerPage = 5;
   const totalPages = Math.ceil(users.length / maxPerPage);
 
+  useEffect(() => {
+    if(!user) return;
+    if(!["Admin"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+  }, [user])
+
+
   async function fetchUnverifiedUsers() {
     const res = await getUnverifiedStaff();
     setUsers(res.data.users || []);

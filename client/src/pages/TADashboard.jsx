@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
+import { useEffect } from "react";
 
 export default function TADashboard() {
   const { user, setUser, setToken } = useAuth();
@@ -15,6 +16,15 @@ export default function TADashboard() {
     setUser(null);
     navigate("/");
   };
+
+  useEffect(() => {
+    if(!user) return;
+    if(!["TA"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+  }, [user])
+
 
   const goHome = () => {
     navigate("/");

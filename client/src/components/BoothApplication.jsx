@@ -145,6 +145,7 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
               value={vendor_id}
               onChange={(e) => setVendorId(e.target.value)}
               placeholder="Your vendor ID"
+              readOnly={true}
             />
           </label>
 

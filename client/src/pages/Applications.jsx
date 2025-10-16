@@ -7,13 +7,20 @@ import {
 } from "../api";
 import "../css/Trips.css";
 import "../css/Workshops.css"; // Reuse your existing card styles
+import useAuth from "../hooks/useAuth";
 
 const Applications = () => {
+  const { user } = useAuth();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office", "Admin"].includes(user.role)) {
+      navigate("/");
+      return;
+    }
     const fetchApplications = async () => {
       try {
         const data = await getAllApplications();
@@ -26,7 +33,7 @@ const Applications = () => {
       }
     };
     fetchApplications();
-  }, []);
+  }, [user]);
 
   return (
     <div className="trips">

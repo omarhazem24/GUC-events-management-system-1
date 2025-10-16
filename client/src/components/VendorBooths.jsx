@@ -3,17 +3,17 @@ import { viewPlatformApplications } from "../api";
 import BoothApplication from "./BoothApplication";
 import "../css/Bazaars.css";
 
-const getDefaultVendorId = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem("user"));
-    return stored?.vendor_id || stored?._id || stored?.id || "";
-  } catch {
-    return "";
-  }
-};
+// const getDefaultVendorId = () => {
+//   try {
+//     const stored = JSON.parse(localStorage.getItem("user"));
+//     return stored?.vendor_id || stored?._id || stored?.id || "";
+//   } catch {
+//     return "";
+//   }
+// };
 
 const VendorBooths = ({ vendorId }) => {
-  const [vendor_id] = useState(vendorId ?? getDefaultVendorId());
+  // const [vendor_id] = useState(vendorId ?? getDefaultVendorId());
   const [apps, setApps] = useState([]);
   const [showBoothApp, setShowBoothApp] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,7 @@ const VendorBooths = ({ vendorId }) => {
     setLoading(true);
     setError(null);
     try {
-      const { data } = await viewPlatformApplications(vendor_id);
+      const { data } = await viewPlatformApplications(vendorId);
       const list =
         data?.applications ||
         data?.platformApplications ||
@@ -39,8 +39,8 @@ const VendorBooths = ({ vendorId }) => {
   };
 
   useEffect(() => {
-    if (vendor_id) fetchApps();
-  }, [vendor_id]);
+    if (vendorId) fetchApps();
+  }, [vendorId]);
 
   const skeletons = Array.from({ length: 6 }).map((_, i) => (
     <article className="bzr-card skeleton" key={`sk-${i}`}>
@@ -77,7 +77,7 @@ const VendorBooths = ({ vendorId }) => {
       </div>
 
       {error && <div className="bzr-alert">{error}</div>}
-      {!vendor_id && <div className="bzr-alert">Sign in to view your applications.</div>}
+      {!vendorId && <div className="bzr-alert">Sign in to view your applications.</div>}
 
       <main className="bzr-grid">
         {loading
@@ -126,7 +126,7 @@ const VendorBooths = ({ vendorId }) => {
 
       {showBoothApp && (
         <BoothApplication
-          vendorId={vendor_id}
+          vendorId={vendorId}
           onClose={() => setShowBoothApp(false)}
           onSuccess={() => {
             setShowBoothApp(false);

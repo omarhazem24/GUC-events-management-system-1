@@ -4,6 +4,7 @@ import { fetchByToken } from "../api";
 import { useGymSessionsContext } from "../hooks/useGymSessionsContext";
 import GymSessionsDetailsReadOnly from "../components/GymSessionsDetailsReadOnly";
 import "../css/Trips.css";
+import useAuth from "../hooks/useAuth.js";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -11,6 +12,7 @@ const MONTHS = [
 ];
 
 export default function ViewGymSessions() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState("");
   const { gymSessions, dispatch } = useGymSessionsContext();
@@ -19,6 +21,12 @@ export default function ViewGymSessions() {
 
 
   useEffect(() => {
+    if(!user) return;
+    if(["Vendor", "Admin"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+
     const fetchGymSessions = async () => {
       const response = await fetch("http://localhost:5000/gymSessions");
       const json = await response.json();
@@ -27,7 +35,7 @@ export default function ViewGymSessions() {
       }
     };
     fetchGymSessions();
-  }, [dispatch]);
+  }, [dispatch, user]);
 
   useEffect(() => {
     const fetchRole = async () => {

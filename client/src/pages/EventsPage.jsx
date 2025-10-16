@@ -137,11 +137,16 @@ export default function EventsPage() {
   // - when not searching: toggling upcomingOnly should auto-refetch all events with that param
   // - when searching: toggling only changes state to be included in payload when Confirm Search is clicked
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office", "Admin", "Staff", "TA", "Professor", "Student"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     if (isSearching) return;
     // auto fetch
     loadAllEvents(upcomingOnly);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upcomingOnly, isSearching]);
+  }, [upcomingOnly, isSearching, user]);
 
   // ---------------------------
   // Handlers
@@ -320,7 +325,7 @@ export default function EventsPage() {
                   >
                     <div className="title-type">
                       <h3>{ev.name || ev.title}</h3>
-                      <span className="bzr-badge">{ev.type}</span>
+                      <span className="bzr-badge">{ev.event_type}</span>
                     </div>
                     <div className="date-loc">
                       <div className="date">{ev.startDate ? (new Date(ev.startDate)).toLocaleDateString() : (ev.date || "")}</div>

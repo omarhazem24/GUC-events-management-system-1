@@ -15,10 +15,6 @@ const VendorPage = () => {
 
     const { loading, error } = useBazaars();
 
-    const [vendor_name, setVendorName] = useState("");
-    const [vendor_id, setVendorID] = useState("");
-    const [vendor_company, setVendorCompany] = useState("");
-
     const handleLogout = async () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
@@ -30,13 +26,10 @@ const VendorPage = () => {
 
     useEffect(() => {
         if(!user) return;
-        const name =
-            user.first_name;
-
-        setVendorName(name || "");
-        setVendorID(user.id || "");
-        setVendorCompany(user.company_name || user.company || "");
-        console.log("VendorPage userID changed:", vendor_id);
+        if(!["Vendor"].includes(user.role)){
+        navigate("/");
+        return;
+        }
     }, [user]);
 
     return (
@@ -48,9 +41,9 @@ const VendorPage = () => {
                 </div>
                 <div className="bzr-actions">
                     <div className="bzr-title" style={{ textAlign: 'right' }}>
-                        <strong>{vendor_name || "Unnamed Vendor"}</strong>
+                        <strong>{user?.first_name || "Unnamed Vendor"}</strong>
                         <br />
-                        <span>{vendor_company || "No company"} Representative</span>
+                        <span>{user?.company_name || "No company"} Representative</span>
                     </div>
                     <button onClick={handleLogout} className="bzr-btn danger">
                         Logout
@@ -61,17 +54,17 @@ const VendorPage = () => {
             <div className="bzr-list">
                 {loading && <p>Loading bazaars…</p>}
                 {error && <p className="err">{error}</p>}
-                <BazaarList vendorId={vendor_id} />
+                <BazaarList vendorId={user?.id} />
             </div>
 
-            <BazaarModal vendorId={vendor_id} />
+            <BazaarModal vendorId={user?.id} />
 
-            <AcceptedBazaars vendorId={vendor_id} />
+            <AcceptedBazaars vendorId={user?.id} />
 
             <div className="bzr-list">
                 {loading && <p>Loading your booths…</p>}
                 {error && <p className="err">{error}</p>}
-                <VendorBooths vendorId={vendor_id} />
+                <VendorBooths vendorId={user?.id} />
             </div>
         </div>
     );

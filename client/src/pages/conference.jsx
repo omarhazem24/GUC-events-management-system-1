@@ -3,13 +3,20 @@ import { useNavigate } from "react-router-dom";
 import { deleteConference, getConferences } from "../api.js";
 import "../css/Trips.css";
 import "../css/conference.css";
+import useAuth from "../hooks/useAuth.js";
 
 export default function ConferenceList() {
+  const { user } = useAuth();
   const [conferences, setConferences] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     const fetchConferences = async () => {
       try {
         const res = await getConferences();
@@ -21,7 +28,7 @@ export default function ConferenceList() {
       }
     };
     fetchConferences();
-  }, []);
+  }, [user]);
 
   const handleDelete = async (id) => {
     const confirmed = window.confirm(

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useGymSessionsContext } from "../hooks/useGymSessionsContext"
 import "../css/Trips.css"
+import useAuth from "../hooks/useAuth.js";
 
 import GymSessionsDetails from "../components/GymSessionsDetails"
 import GymSessionsForm from "../components/GymSessionsForm"
@@ -16,6 +17,7 @@ const initialForm = {
 
 const GymSessions = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { gymSessions, dispatch } = useGymSessionsContext()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editId, setEditId] = useState(null)
@@ -24,6 +26,11 @@ const GymSessions = () => {
   const [error, setError] = useState(null)
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     const fetchGymSessions = async () => {
       const response = await fetch('http://localhost:5000/gymSessions')
       const json = await response.json()
@@ -87,7 +94,7 @@ const GymSessions = () => {
         </div>
       </div>
   <button className="trips-btn ghost" style={{marginBottom: 16}} onClick={() => navigate("/event-office-dashboard")}>Back to Events Dashboard</button>
-      <GymSessionsForm />
+      {user?.role == 'Events Office' && <GymSessionsForm />} 
       <div className="trips-list">
         {gymSessions && gymSessions.length > 0 ? (
           gymSessions.map(gs => (

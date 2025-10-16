@@ -21,6 +21,12 @@ export default function Users() {
   };
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Admin"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+
     const fetchUsers = async () => {
       try {
         const res = await getAllUsers();
@@ -31,7 +37,7 @@ export default function Users() {
     };
 
     fetchUsers();
-  }, []);
+  }, [user]);
 
   return (
     <div className="trips">
@@ -71,21 +77,21 @@ export default function Users() {
                   <>
                     <td>{u.first_name || "-"}</td>
                     <td>{u.last_name || "-"}</td>
-                    <td>{u.role}</td>
+                    <td>{u.role || "-"}</td>
                     <td>{u.reg_id || "-"}</td>
                     <td>-</td> {/* company_name hidden */}
-                    <td>{u.state}</td>
-                    <td>{u.verified}</td>
+                    <td>{u.state || "-"}</td>
+                    <td>{u.verified || "-"}</td>
                   </>
                 ) : (
                   <>
                     <td>-</td>
                     <td>-</td>
-                    <td>{u.role}</td>
+                    <td>{u.role|| "-"}</td>
                     <td>-</td>
                     <td>{u.company_name || "-"}</td>
-                    <td>{u.state}</td>
-                    <td>{u.verified}</td>
+                    <td>{u.state|| "-"}</td>
+                    <td>{u.verified|| "-"}</td>
                   </>
                 )}
               </tr>

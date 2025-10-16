@@ -12,9 +12,11 @@ import {
 } from "../api";
 import "../css/Trips.css";
 import "../css/EventsManagement.css";
+import useAuth from "../hooks/useAuth.js";
 
 const EventsManagement = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [events, setEvents] = useState({
     workshops: [],
     conferences: [],
@@ -31,6 +33,11 @@ const EventsManagement = () => {
 
   // Fetch all events data
   useEffect(() => {
+    if(!user) return;
+    if(!["Admin"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     const fetchAllEvents = async () => {
       try {
         // Fetch workshops
@@ -98,7 +105,7 @@ const EventsManagement = () => {
     };
 
     fetchAllEvents();
-  }, []);
+  }, [user]);
 
   const handleDelete = async (id, type) => {
     const confirmed = window.confirm(

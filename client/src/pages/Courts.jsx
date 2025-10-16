@@ -2,11 +2,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../css/Courts.css";
-
+import useAuth from "../hooks/useAuth.js";
 
 
 export default function Courts() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [courtTypes, setCourtTypes] = useState([]);
   const [selectedType, setSelectedType] = useState("");
   const [courtNumbers, setCourtNumbers] = useState([]);
@@ -19,6 +20,11 @@ export default function Courts() {
 
   // Fetch all courts on mount to get available types
   useEffect(() => {
+    if(!user) return;
+    if(!["Student"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     setLoading(true);
     fetch("http://localhost:5000/courts")
       .then((res) => res.json())
@@ -29,7 +35,7 @@ export default function Courts() {
       })
       .catch(() => setError("Failed to fetch court types."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [user]);
 
   // Fetch court numbers for selected type
   useEffect(() => {

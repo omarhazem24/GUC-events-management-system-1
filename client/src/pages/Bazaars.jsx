@@ -7,6 +7,7 @@ import {
 } from "../api";
 import "../css/Bazaars.css";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth.js";
 
 const initialForm = {
   name: "",
@@ -19,6 +20,7 @@ const initialForm = {
 
 const BazaarsPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [bazaars, setBazaars] = useState([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -48,8 +50,13 @@ const BazaarsPage = () => {
   };
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office"].includes(user.role)) {
+      navigate("/");
+      return;
+    }
     fetchBazaars();
-  }, []);
+  }, [user]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
