@@ -10,6 +10,10 @@ export default function MyRegisteredEvents() {
   const [events, setEvents] = useState({ trips: [], workshops: [] });
   const [expandedId, setExpandedId] = useState(null);
 
+  // ✅ New state for checkboxes
+  const [showUpcoming, setShowUpcoming] = useState(false);
+  const [showPast, setShowPast] = useState(false);
+
   useEffect(() => {
     if (!user) return;
     if(!["Staff", "TA", "Professor", "Student"].includes(user.role)){
@@ -59,6 +63,18 @@ export default function MyRegisteredEvents() {
     navigate("/");
   };
 
+  // ✅ Helper: filter based on checkbox state
+  const filterEvents = (list, type) => {
+    const now = new Date();
+    return list.filter((event) => {
+      const end = new Date(event.endTime || event.endDate);
+      if (showUpcoming && end > now) return true;
+      if (showPast && end < now) return true;
+      if (!showUpcoming && !showPast) return true;
+      return false;
+    });
+  };
+
   return (
     <div className="trips">
       <header className="trips-header">
@@ -70,19 +86,54 @@ export default function MyRegisteredEvents() {
         </nav>
       </header>
 
+      {/* ✅ Checkbox filters */}
+      <div className="filters-row">
+        <label className={`filter-pill ${showUpcoming ? "active" : ""}`}>
+          <input
+            type="checkbox"
+            checked={showUpcoming}
+            onChange={(e) => setShowUpcoming(e.target.checked)}
+          />
+          <span className="filter-label">Upcoming</span>
+        </label>
+        <label className={`filter-pill ${showPast ? "active" : ""}`}>
+          <input
+            type="checkbox"
+            checked={showPast}
+            onChange={(e) => setShowPast(e.target.checked)}
+          />
+          <span className="filter-label">Past</span>
+        </label>
+      </div>
+
       {events.trips.length === 0 && events.workshops.length === 0 ? (
         <div className="trips-empty"><h3>You have not registered for any events</h3></div>
       ) : (
         <section className="trips-list">
-          {Object.entries(events).map(([type, list]) =>
-            list.length ? (
+          {Object.entries(events).map(([type, list]) => {
+            const filtered = filterEvents(list, type);
+            return filtered.length ? (
               <React.Fragment key={type}>
-                {list.map((event) => (
+                {filtered.map((event) => (
                   <article key={event._id} className="trip-details">
                     <h4 style={{ margin: 0 }}>{event.name}</h4>
                     <p className="event-type">{event.event_type}</p>
-                    <p>Start: {event.startTime ? new Date(event.startTime).toLocaleString() : event.startDate ? new Date(event.startDate).toLocaleString() : "-"}</p>
-                    <p>End: {event.endTime ? new Date(event.endTime).toLocaleString() : event.endDate ? new Date(event.endDate).toLocaleString() : "-"}</p>
+                    <p>
+                      Start:{" "}
+                      {event.startTime
+                        ? new Date(event.startTime).toLocaleString()
+                        : event.startDate
+                        ? new Date(event.startDate).toLocaleString()
+                        : "-"}
+                    </p>
+                    <p>
+                      End:{" "}
+                      {event.endTime
+                        ? new Date(event.endTime).toLocaleString()
+                        : event.endDate
+                        ? new Date(event.endDate).toLocaleString()
+                        : "-"}
+                    </p>
                     {expandedId === event._id && (
                       <div className="bzr-desc">
                         <p>Location: {event.location}</p>
@@ -97,7 +148,9 @@ export default function MyRegisteredEvents() {
                           <div>
                             <p>Professors:</p>
                             {event.professors.map((prof) => (
-                              <p key={prof.email}>{prof.first_name} {prof.last_name} {prof.email}</p>
+                              <p key={prof.email}>
+                                {prof.first_name} {prof.last_name} {prof.email}
+                              </p>
                             ))}
                           </div>
                         ) : null}
@@ -113,15 +166,18 @@ export default function MyRegisteredEvents() {
                       <button className="trips-btn" onClick={() => toggleExpand(event._id)}>
                         {expandedId === event._id ? "Hide Details" : "View Details"}
                       </button>
-                      <button className="trips-btn danger" onClick={() => handleUnregister(event.event_type, event._id)}>
+                      <button
+                        className="trips-btn danger"
+                        onClick={() => handleUnregister(event.event_type, event._id)}
+                      >
                         Unregister
                       </button>
                     </div>
                   </article>
                 ))}
               </React.Fragment>
-            ) : null
-          )}
+            ) : null;
+          })}
         </section>
       )}
     </div>
