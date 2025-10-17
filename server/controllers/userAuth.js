@@ -74,6 +74,10 @@ export async function register(req, res, next) {
       company_name,
     } = req.body;
 
+    if(!email.endsWith("guc.edu.eg") && role !== "Vendor"){
+      return res.status(403).json({ message: "if you are not a vendor you must register with your GUC email" });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await user.create({
@@ -85,7 +89,11 @@ export async function register(req, res, next) {
       role: email.endsWith("@student.guc.edu.eg") ? "Student" : role,
       company_name: company_name,
     });
+
   }catch(db_err){
+    if(db_err.code === 11000){
+      return res.status(409).json({ message: "email address already registered" });
+    }
     next(db_err);
     return;
   }
@@ -95,7 +103,7 @@ export async function register(req, res, next) {
       if(!email.endsWith("@guc.edu.eg")){
         const result = await sendVerificationEmail(email);
         if(result.success){
-          return res.status(200).json({message: "registered successfully"});
+          return res.status(200).json({message: "registered successfully, verification email sent" });
         }else{
           return res.status(400).json(result);
         }

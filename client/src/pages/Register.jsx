@@ -23,7 +23,11 @@ export default function Register() {
       const res = await registerUser(form);
       setMessage(res.data.message);
     } catch (err) {
-      setMessage("Error creating user");
+      if(err.response){
+        setMessage(err.response.data.message);
+      }else{
+        setMessage("error creating user");
+      }
     }
   };
 

@@ -17,7 +17,7 @@ async function sendVerificationEmail(email){
         });
     return { "success": "Sent verification email successfully" }
   } catch (err) {
-    return { "error": "An error occurred while sending verification email, please contact an admin" }
+    return { message : "An error occurred while sending verification email, please contact an admin" }
   }
 }
 
