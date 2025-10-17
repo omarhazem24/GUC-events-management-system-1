@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useBazaars } from "../context/BazaarContext";
 import {
   getBazaars,
   createBazaar,
@@ -8,6 +9,7 @@ import {
 import "../css/Bazaars.css";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
+import ElevatedBazaarModal from "../components/ElevatedBazaarModal.jsx";
 
 const initialForm = {
   name: "",
@@ -21,6 +23,7 @@ const initialForm = {
 const BazaarsPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { selectBazaar, fetchBazaarById } = useBazaars();
   const [bazaars, setBazaars] = useState([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -47,6 +50,11 @@ const BazaarsPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+    const handleOpen = async (bazaar) => {
+    selectBazaar(bazaar);
+    await fetchBazaarById(bazaar._id);
   };
 
   useEffect(() => {
@@ -259,7 +267,7 @@ const BazaarsPage = () => {
             </div>
           )
           : filtered.map((bazaar) => (
-              <article className="bzr-card" key={bazaar._id}>
+              <article className="bzr-card" key={bazaar._id} onClick={() => handleOpen(bazaar)} onKeyDown={(e) => e.key === "Enter" && handleOpen(bazaar)}>
                 <div className="bzr-card-head">
                   <h2>{bazaar.name || "Untitled Bazaar"}</h2>
                   <span className="bzr-badge">
@@ -321,17 +329,21 @@ const BazaarsPage = () => {
                   <button className="bzr-btn" onClick={() => openEdit(bazaar)}>
                     Edit
                   </button>
-                  <button
-                    className="bzr-btn danger"
-                    onClick={() => handleDelete(bazaar._id)}
-                    disabled={deletingId === bazaar._id}
-                  >
-                    {deletingId === bazaar._id ? "Deleting…" : "Delete"}
-                  </button>
+                  {bazaar.attendee_count === 0 && (
+                    <button
+                      className="bzr-btn danger"
+                      onClick={() => handleDelete(bazaar._id)}
+                      disabled={deletingId === bazaar._id}
+                    >
+                      {deletingId === bazaar._id ? "Deleting…" : "Delete"}
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
       </main>
+
+      <ElevatedBazaarModal />
 
       {isModalOpen && (
         <div className="bzr-modal-overlay" role="dialog" aria-modal="true">

@@ -611,3 +611,100 @@ body {
   from { transform: translateY(6px) scale(.98); opacity: .6; }
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
+
+/* Grid of vendor cards */
+.bzr-meta-mod {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 18px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* Card */
+.bzr-meta-mod li {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.bzr-meta-mod li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Header row: title left, status pill right */
+.bzr-meta-mod li .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.bzr-meta-mod li .title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  margin: 0;
+  display: inline-block;
+}
+
+/* Subtext under title */
+.bzr-meta-mod li .sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Status pill */
+.bzr-meta-mod li .status {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.3px;
+  background: rgba(0, 255, 180, 0.08);
+  color: #00ffb4;
+}
+.bzr-meta-mod li .status.pending {
+  background: rgba(255, 200, 50, 0.08);
+  color: #ffc833;
+}
+.bzr-meta-mod li .status.rejected {
+  background: rgba(255, 75, 75, 0.08);
+  color: #ff5e5e;
+}
+
+/* Actions (e.g., View button) */
+.bzr-meta-mod li .actions {
+  margin-top: 12px;
+}
+.bzr-btn.small {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.bzr-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.bzr-btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Responsive tweak */
+@media (max-width: 560px) {
+  .bzr-meta-mod {
+    grid-template-columns: 1fr;
+  }
+}
