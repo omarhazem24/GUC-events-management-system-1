@@ -69,7 +69,7 @@ export async function getSuperUsers(req, res, next) {
 
 export async function getUnverifiedStaff(req, res, next) {
   try {
-    const records = await user.find({ email:  /@guc\.edu\.eg$/i,   verified: false } , "-password");
+    const records = await user.find({ role: { $in: ["Staff", "Professor", "TA"] } , verified: false } , "-password");
     res.status(200).json({ users: records });
   } catch (err) {
     next(err);

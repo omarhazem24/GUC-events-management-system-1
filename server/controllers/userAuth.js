@@ -114,13 +114,17 @@ export async function login(req, res, next) {
     // Find the user by email
     const existingUser = await user.findOne({ email });
     if (!existingUser) {
-      return res.status(400).json({ message: "Invalid email" });
+      return res.status(400).json({ message: "Invalid email/password" });
+    }
+
+    if(existingUser.verified === "false"){
+      return res.status(400).json({ message: "unverified account" });
     }
 
     // Compare password
     const isMatch = await bcrypt.compare(password, existingUser.password);
     if (!isMatch) {
-      return res.status(400).json({ message: "Invalid password" });
+      return res.status(400).json({ message: "Invalid email/password" });
     }
 
     // Generate JWT token
