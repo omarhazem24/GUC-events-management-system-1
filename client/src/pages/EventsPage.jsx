@@ -249,7 +249,7 @@ export default function EventsPage() {
       <header className="trips-header">
         <h1>Events</h1>
         <nav>
-          <button className="trips-btn" onClick={() => navigate("/my-registered-events")}>My Registered Events</button>
+          {!["Admin", "Events Office", "Vendor"].includes(user?.role) && <button className="trips-btn" onClick={() => navigate("/my-registered-events")}>My Registered Events</button>}
           <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
           <button onClick={() => navigate("/")} className="trips-btn">Home</button>
           <button onClick={handleLogout} className="trips-btn danger">Logout</button>
@@ -431,7 +431,7 @@ function EventDetails({ event }) {
         <p><strong>Dates:</strong> {event.start_date ? new Date(event.start_date).toLocaleDateString() : "-"} → {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}</p>
         <p><strong>Location:</strong> {event.location}</p>
         <p><strong>Description:</strong> {event.description || "-"}</p>
-        <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name)}</p>
+        <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name + ", ")}</p>
       </>
     );
   } else if (t.includes("conference")) {

@@ -129,7 +129,7 @@ export async function login(req, res, next) {
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: existingUser._id, role: existingUser.role, first_name: existingUser.first_name, last_name: existingUser.last_name, 
+      { id: existingUser._id, email: existingUser.email, role: existingUser.role, first_name: existingUser.first_name, last_name: existingUser.last_name, 
         company_name: existingUser.company_name, reg_id: existingUser.reg_id
        },
       JWT_SECRET,

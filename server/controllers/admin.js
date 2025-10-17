@@ -23,9 +23,10 @@ export async function setRole(req, res, next) {
 
 export async function createAdminOrEventOfficeAccount(req, res, next) {
   const { email, password, first_name, last_name, role } = req.body;
+  const hashed = await bcrypt.hash(password, 10);
   try{
     const super_user = await user.create({
-                      email: email, password: password,
+                      email: email, password: hashed,
                       first_name: first_name, last_name: last_name, role: role, verified: true
                       });
     res.status(200).json({ user : super_user });

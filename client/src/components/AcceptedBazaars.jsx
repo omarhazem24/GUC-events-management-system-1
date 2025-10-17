@@ -187,7 +187,7 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
             : apps.map((app) => {
                 const bazaar = app?.bazaar?.name ? app.bazaar : app?.bazaar;
                 const title =
-                  bazaar.name || app?.name || "Bazaar Application";
+                  bazaar.name || app?.bazaar_name || "Bazaar Application";
                 const loc =
                   bazaar?.location || app?.location || "—";
                 return (

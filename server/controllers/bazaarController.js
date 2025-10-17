@@ -105,17 +105,24 @@ export async function applyBazaar(req, res, next) {
 
     const cname = vendor.company_name || "";
 
-    const application = await Application.create({
-      bazaar: bazaar._id,
-      bazaar_name: bazaar.name,
-      vendor_id: vendorId,
-      company_name: cname,
-      booth_size: req.body.booth_size,
-      names: req.body.names,
-      emails: req.body.emails,
-    });
-
-    res.status(201).json({ message: "Application submitted", application });
+    try{
+        const application = await Application.create({
+          bazaar: bazaar._id,
+          bazaar_name: bazaar.name,
+          vendor_id: vendorId,
+          company_name: cname,
+          booth_size: req.body.booth_size,
+          names: req.body.names,
+          emails: req.body.emails,
+        });
+        res.status(201).json({ message: "Application submitted", application });
+        return;
+    }catch(error){
+      if(error.code === 11000){
+        res.status(409).json({ message: "You already applied for this bazaar" });
+        return
+      }
+    }
   } catch (err) {
     next(err);
   }
