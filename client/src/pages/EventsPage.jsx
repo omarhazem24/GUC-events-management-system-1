@@ -12,7 +12,7 @@ const EVENT_TYPE_KEYS = [
   "Bazaars",
   "Platform Booths",
   "Conferences",
-  "Gym Session",
+  //"Gym Session",
 ];
 
 export default function EventsPage() {
@@ -86,8 +86,8 @@ export default function EventsPage() {
 
   function excludedFromRegister(role) {
     if (!role) return true;
-    const normalized = String(role).toLowerCase();
-    if( role === "admin" || role === "events office" || role === "vendor" )
+    // const normalized = String(role).toLowerCase();
+    if( role === "Admin" || role === "Events Office" || role === "Vendor" )
       return true;
   }
 
@@ -261,7 +261,7 @@ export default function EventsPage() {
         <section className="create">
           <input
             className="search-input"
-            placeholder="Search events by name, location, description..."
+            placeholder="Search events by name or professor name..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />

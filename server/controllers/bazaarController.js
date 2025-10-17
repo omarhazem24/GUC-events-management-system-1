@@ -160,9 +160,13 @@ export async function applyPlatformBooth(req, res, next) {
     ) {
       return res.status(400).json({ message: "Invalid names or emails" });
     }
+
+    const vendor = await user.findById(req.body.vendor_id);
+
     const application = await PlatformApplication.create({
       name: req.body.name,
       vendor_id: req.body.vendor_id,
+      company_name: vendor.company_name,
       booth_size: req.body.booth_size,
       names: req.body.names,
       emails: req.body.emails,

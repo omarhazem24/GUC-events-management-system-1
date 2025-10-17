@@ -4,6 +4,7 @@ const platform_application = new mongoose.Schema({
   name: { type: String, required: true},
   event_type: { type: String, required: true, default: "Platform Booth"},
   vendor_id: { type: String, required: true },
+  company_name: { type: String, required: true },
   booth_size: { type: String, enum: ["2x2", "4x4"], required: true },
 
   names: {

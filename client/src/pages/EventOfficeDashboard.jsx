@@ -60,8 +60,13 @@ const EventOfficeDashboard = () => {
           </article>
 
           <article className="trip-details" onClick={() => navigate("/gymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
-            <h4>Manage Gym Sessions</h4>
+            <h4>Create Gym Sessions</h4>
             <p>View and manage gym sessions.</p>
+          </article>
+
+          <article className="trip-details" onClick={() => navigate("/viewGymSessions")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+            <h4>View Gym Sessions</h4>
+            <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
           </article>
 
           <article className="trip-details" onClick={() => navigate("/trips")} role="button" tabIndex={0} style={{ textAlign: "center" }}>

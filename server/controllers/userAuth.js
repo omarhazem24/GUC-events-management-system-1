@@ -181,11 +181,11 @@ async function getAllEvents(){
   try{
     const events = {
                     "bazaars": await Bazaar.find({}),
-                    "gym_sessions": await GymSession.find({}),
-                    "platform_booths": await PlatformApplication.find({}),
+                    //"gym_sessions": await GymSession.find({}),
+                    "platform_booths": await PlatformApplication.find({status: "approved"}),
                     "trips": await Trip.find({}, "-__v -participants.email -participants.password -participants.__v " + 
                             "-participants.verified -participants.state -participants.token -participants.company_name"),
-                    "workshops": await workShop.find({}, "-professors.password -__v -attendees.email " + 
+                    "workshops": await workShop.find({status: "Published"}, "-professors.password -__v -attendees.email " + 
                               "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
                               "-attendees.token -attendees.company_name"),
                     "conferences": await conference.find({})
@@ -201,11 +201,11 @@ async function getUpcomingEvents(){
     const now = new Date()
     const events = {
                     "bazaars": await Bazaar.find({end_date: {$gte: now}}),
-                    "gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
-                    "platform_booths": await PlatformApplication.find({end_date: {$gte: now}}),
+                    //"gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
+                    "platform_booths": await PlatformApplication.find({ status: "approved", end_date: {$gte: now}}),
                     "trips": await Trip.find({endTime: {$gte: now}}, "-__v -participants.email -participants.password -participants.__v " + 
                             "-participants.verified -participants.state -participants.token -participants.company_name"),
-                    "workshops": await workShop.find({endDate: {$gte: now}}, "-professors.password -__v -attendees.email " + 
+                    "workshops": await workShop.find({ status: "Published", endDate: {$gte: now}}, "-professors.password -__v -attendees.email " + 
                               "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
                               "-attendees.token -attendees.company_name"),
                     "conferences": await conference.find({endDate: {$gte: now}})
@@ -241,12 +241,12 @@ async function searchAllEvents(name, types){
       }
     const matches = {
                       "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name }) : [],
-                      "gym_sessions": types.includes('Gym Session') ? await GymSession.find({}) : [],
-                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name }) : [],
+                      //"gym_sessions": types.includes('Gym Session') ? await GymSession.find({}) : [],
+                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ status: "approved", name: event_name }) : [],
                       "trips": types.includes('Trips') ? await Trip.find({ name: event_name }, "-__v -participants.email " + 
                             "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                             "-participants.token -participants.company_name") : [],
-                      "workshops": types.includes('Workshops') ? await workShop.find({
+                      "workshops": types.includes('Workshops') ? await workShop.find({ status: "Published",
                         $or: [
                               { name: name },
                               {
@@ -282,14 +282,14 @@ async function searchUpcomingEvents(name, types){
       }
     const matches = {
                       "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name, end_date: {$gte: now }}) : [],
-                      "gym_sessions": types.includes('Gym Session') ? await GymSession.find({dateTime: {$gte: now}}) : [],
-                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name, end_date: {$gte: now} }) : [],
+                      //"gym_sessions": types.includes('Gym Session') ? await GymSession.find({dateTime: {$gte: now}}) : [],
+                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ status: "approved", name: event_name, end_date: {$gte: now} }) : [],
                       "trips": types.includes('Trips') ? await Trip.find({ name: event_name, endTime: {$gte: now} },
                               "-__v -participants.email " + 
                               "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                               "-participants.token -participants.company_name"
                             ) : [],
-                      "workshops": types.includes('Workshops') ? await workShop.find({ endDate: {$gte: now},
+                      "workshops": types.includes('Workshops') ? await workShop.find({ status: "Published", endDate: {$gte: now},
                         $or: [
                               { name: name },
                               {

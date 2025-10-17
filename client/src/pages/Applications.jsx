@@ -59,15 +59,24 @@ const Applications = () => {
         <section className="trips-list">
           {applications.map((app) => (
             <article key={app._id} className="trip-details">
+              {/* { app.bazaar_name &&
               <p>
                 <strong>Bazaar ID:</strong>{" "}
                 {app.bazaar?._id || app.bazaar || "N/A"}
               </p>
+              } */}
+              { app.event_type === "Platform Booth" &&
+                <p>
+                  <strong>Platform Booth Name:</strong> {app.name|| "N/A"}
+                </p>
+              }
+              { app.bazaar_name &&
+                <p>
+                  <strong>Bazaar Name:</strong> {app.bazaar_name || "N/A"}
+                </p>
+              }
               <p>
-                <strong>Bazaar Name:</strong> {app.bazaar_name || "N/A"}
-              </p>
-              <p>
-                <strong>Vendor:</strong> {app.vendor_id || "N/A"}
+                <strong>Vendor:</strong> {app.company_name || "N/A"}
               </p>
               <p>
                 <strong>Booth Size:</strong> {app.booth_size || "N/A"}
