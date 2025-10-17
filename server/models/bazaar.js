@@ -5,7 +5,7 @@ const attendee_schema = new mongoose.Schema({
   company_name: { type: String },
   booth_size: {
     type: String,
-    enum: ["Small", "Medium", "Large"],
+    enum: ["2x2", "4x4"],
     required: true,
   },
   names: {

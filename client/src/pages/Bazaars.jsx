@@ -300,6 +300,23 @@ const BazaarsPage = () => {
                   </li>
                 </ul>
 
+                {Array.isArray(bazaar.attendees) && bazaar.attendees.length > 0 && (
+                  <div className="bzr-attendees" style={{ marginTop: "0.5rem" }}>
+                    <ul className="bzr-meta">
+                      {bazaar.attendees.map((a, i) => {
+                        const company = a?.company_name?.trim() || "Unnamed company";
+                        const count = Array.isArray(a?.names) ? a.names.length : 0;
+                        return (
+                          <li key={a?.vendor_id || i}>
+                            <span>{company}</span>
+                            <strong>{count} {count === 1 ? "participant" : "participants"}</strong>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="bzr-card-actions">
                   <button className="bzr-btn" onClick={() => openEdit(bazaar)}>
                     Edit

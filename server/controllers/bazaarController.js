@@ -2,6 +2,8 @@ import { Application } from "../models/application.js";
 import { Bazaar } from "../models/bazaar.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 
+const { user } = await import("../models/user.js");
+
 export async function createBazaar(req, res, next) {
   try {
     const bazaar = await Bazaar.create(req.body);
@@ -91,10 +93,23 @@ export async function applyBazaar(req, res, next) {
       return res.status(400).json({ message: "Invalid names or emails" });
     }
 
+    const vendorId = req.body.vendor_id;
+    if (!vendorId) {
+      return res.status(400).json({ message: "vendor_id is required" });
+    }
+
+    const vendor = await user.findById(vendorId).lean();
+    if (!vendor) {
+      return res.status(404).json({ message: "Vendor not found" });
+    }
+
+    const cname = vendor.company_name || "";
+
     const application = await Application.create({
       bazaar: bazaar._id,
       bazaar_name: bazaar.name,
-      vendor_id: req.body.vendor_id,
+      vendor_id: vendorId,
+      company_name: cname,
       booth_size: req.body.booth_size,
       names: req.body.names,
       emails: req.body.emails,
@@ -245,8 +260,6 @@ export async function getAllApplications(req, res, next) {
     const bazaar_records = await Application.find();
     const booth_records = await PlatformApplication.find();
     const all_records = [...bazaar_records, ...booth_records];
-    console.log(bazaar_records);
-    console.log(booth_records);
     res.status(200).json(all_records);
   } catch (err) {
     next(err);
@@ -255,11 +268,38 @@ export async function getAllApplications(req, res, next) {
 
 export async function acceptApplication(req, res, next) {
   try {
-    const records = await Application.findByIdAndUpdate(req.params.id, {
-      status: "approved",
+    const app = await Application.findByIdAndUpdate(
+      req.params.id,
+      { status: "approved" },
+      { new: true }
+    );
+    if (!app) return res.status(404).json({ message: "Application not found" });
+
+    const bazaar = await Bazaar.findById(app.bazaar);
+    if (!bazaar) return res.status(404).json({ message: "Bazaar not found" });
+
+    if (!Array.isArray(bazaar.attendees)) bazaar.attendees = [];
+
+    if (bazaar.attendees.some(a => a.vendor_id === app.vendor_id)) {
+      return res.status(409).json({ message: "Vendor already added to attendees" });
+    }
+    console.log("testing AAAAAAAAAAAAAAAAAAAAAAAAAAA:", app);
+
+    bazaar.attendees.push({
+      vendor_id: app.vendor_id,
+      company_name: app.company_name, 
+      booth_size: app.booth_size,
+      names: app.names,
+      emails: app.emails,
+      status: "Accepted",
+      requestDate: app.submitted_at,
     });
-    console.log(records);
-    res.status(200).json(records);
+
+    bazaar.attendee_count = bazaar.attendees.length;
+
+    await bazaar.save();
+
+    return res.status(200).json(app);
   } catch (err) {
     next(err);
   }
@@ -270,7 +310,6 @@ export async function acceptBoothApplication(req, res, next) {
     const records = await PlatformApplication.findByIdAndUpdate(req.params.id, {
       status: "approved",
     });
-    console.log(records);
     res.status(200).json(records);
   } catch (err) {
     next(err);
@@ -282,7 +321,6 @@ export async function rejectApplication(req, res, next) {
     const records = await Application.findByIdAndUpdate(req.params.id, {
       status: "rejected",
     });
-    console.log(records);
     res.status(200).json(records);
   } catch (err) {
     next(err);
@@ -294,7 +332,6 @@ export async function rejectBoothApplication(req, res, next) {
     const records = await PlatformApplication.findByIdAndUpdate(req.params.id, {
       status: "rejected",
     });
-    console.log(records);
     res.status(200).json(records);
   } catch (err) {
     next(err);
