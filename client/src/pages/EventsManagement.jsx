@@ -73,9 +73,16 @@ const EventsManagement = () => {
         // Fetch bazaars
         try {
           const bazaarsData = await getBazaars();
+          const allBazaars = bazaarsData.data?.bazaars || [];
+          const bazaarsWithNoAttendees = allBazaars.filter((b) => {
+            const inferredCount = typeof b.attendee_count === "number"
+              ? b.attendee_count
+              : (Array.isArray(b.attendees) ? b.attendees.length : 0);
+            return inferredCount === 0;
+          });
           setEvents(prev => ({ 
             ...prev, 
-            bazaars: bazaarsData.data?.bazaars || [] 
+            bazaars: bazaarsWithNoAttendees 
           }));
         } catch (err) {
           console.error("Error fetching bazaars:", err);
