@@ -8,7 +8,7 @@ import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
 import { workShop } from "../models/workShop.js";
 import { conference } from "../models/conference.js";
-import { sendEmail } from "./admin.js";
+import sendVerificationEmail from "../utility.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -76,33 +76,35 @@ export async function register(req, res, next) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    if(email.endsWith("@student.guc.edu.eg")){
-      role = "Student";
-    }
-
     await user.create({
       email: email,
       password: hashedPassword,
       reg_id: reg_id,
       first_name: first_name,
       last_name: last_name,
-      role: role,
+      role: email.endsWith("@student.guc.edu.eg") ? "Student" : role,
       company_name: company_name,
     });
   }catch(db_err){
     next(db_err);
+    return;
   }
   
   try{
+      const { email } = req.body;
       if(!email.endsWith("@guc.edu.eg")){
-        await sendEmail(req, res, next);
-        return;
+        const result = await sendVerificationEmail(email);
+        if(result.success){
+          return res.status(200).json({message: "registered successfully"});
+        }else{
+          return res.status(400).json(result);
+        }
+      }else{
+        return res.status(200).json({ message: "registered successfully, await verification email from admin" });
       }
   }catch(mail_err){
-    res.status(200).json({ message: "registered successfully" });
+    next(mail_err);
   }
-
-  res.status(200).json({ message: "registered successfully, await verification email from admin" });
 }
 
 export async function login(req, res, next) {

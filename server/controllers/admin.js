@@ -1,14 +1,11 @@
-import sendVerificationEmail from "../config/email.js";
+import sendVerificationEmail from "../utility.js";
 import bcrypt from "bcryptjs";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 
 export async function sendEmail(req, res, next) {
   const { email } = req.body;
-  const token = await bcrypt.hash(email, 10);
-  const safe_token = token.replaceAll("/", "").replaceAll(".", "");
-  await verifying_token.create({email: email, token: safe_token})
-  const result = await sendVerificationEmail(email, safe_token);
+  const result = await sendVerificationEmail(email);
   result.success ? res.status(200).json(result) : res.status(400).json({ message: result })
   next();
 }
