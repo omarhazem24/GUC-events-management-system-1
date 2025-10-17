@@ -127,7 +127,7 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
                   />
                   <div className="bzr-row-actions">
                     <button type="button" className="btn secondary" onClick={() => removeRow(i)} disabled={!canRemove}>−</button>
-                    <button type="button" className="btn" onClick={addRow} disabled={!canAdd}>＋</button>
+                    <button type="button" className="btn secondary" onClick={addRow} disabled={!canAdd}>＋</button>
                   </div>
                 </div>
               ))}
@@ -138,7 +138,7 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
             <button type="button" className="btn secondary" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn" disabled={submitting}>
+            <button type="submit" className="bzr-btn primary" disabled={submitting}>
               {submitting ? "Submitting…" : "Submit application"}
               
             </button>

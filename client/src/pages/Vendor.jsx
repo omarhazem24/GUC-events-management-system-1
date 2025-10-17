@@ -41,9 +41,7 @@ const VendorPage = () => {
                 </div>
                 <div className="bzr-actions">
                     <div className="bzr-title" style={{ textAlign: 'right' }}>
-                        <strong>{user?.first_name || "Unnamed Vendor"}</strong>
-                        <br />
-                        <span>{user?.company_name || "No company"} Representative</span>
+                        <strong>{user?.company_name || "No company"} Representative</strong>
                     </div>
                     <button onClick={handleLogout} className="bzr-btn danger">
                         Logout

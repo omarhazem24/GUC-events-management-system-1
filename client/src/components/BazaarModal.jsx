@@ -47,7 +47,7 @@ const BazaarModal = ({vendorId}) => {
                         {error && <div className="bzr-alert">{error}</div>}
                         <footer className="bzr-actions">
                             <button className="btn secondary" onClick={clearSelectedBazaar}>Close</button>
-                            <button className="btn" onClick={() => setShowForm(true)}>Apply</button>
+                            <button className="bzr-btn primary" onClick={() => setShowForm(true)}>Apply</button>
                         </footer>
                     </div>
                 </div>

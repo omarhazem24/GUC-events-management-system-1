@@ -242,7 +242,7 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                       >−</button>
                       <button
                         type="button"
-                        className="btn"
+                        className="btn secondary"
                         onClick={addParticipant}
                         disabled={!canAddParticipant}
                         title="Add participant"
@@ -275,7 +275,7 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
 
             <div className="bzr-actions">
               <button type="button" className="btn secondary" onClick={onClose}>Cancel</button>
-              <button type="submit" className="btn" disabled={submitting}>
+              <button type="submit" className="bzr-btn primary" disabled={submitting}>
                 {submitting ? "Submitting…" : "Submit platform request"}
               </button>
             </div>
