@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useBazaars } from "../context/BazaarContext";
 import {
   getBazaars,
   createBazaar,
@@ -7,6 +8,8 @@ import {
 } from "../api";
 import "../css/Bazaars.css";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth.js";
+import ElevatedBazaarModal from "../components/ElevatedBazaarModal.jsx";
 
 const initialForm = {
   name: "",
@@ -19,6 +22,8 @@ const initialForm = {
 
 const BazaarsPage = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { selectBazaar, fetchBazaarById } = useBazaars();
   const [bazaars, setBazaars] = useState([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -47,9 +52,19 @@ const BazaarsPage = () => {
     }
   };
 
+    const handleOpen = async (bazaar) => {
+    selectBazaar(bazaar);
+    await fetchBazaarById(bazaar._id);
+  };
+
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office"].includes(user.role)) {
+      navigate("/");
+      return;
+    }
     fetchBazaars();
-  }, []);
+  }, [user]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -252,7 +267,7 @@ const BazaarsPage = () => {
             </div>
           )
           : filtered.map((bazaar) => (
-              <article className="bzr-card" key={bazaar._id}>
+              <article className="bzr-card" key={bazaar._id} onClick={() => handleOpen(bazaar)} onKeyDown={(e) => e.key === "Enter" && handleOpen(bazaar)}>
                 <div className="bzr-card-head">
                   <h2>{bazaar.name || "Untitled Bazaar"}</h2>
                   <span className="bzr-badge">
@@ -293,21 +308,42 @@ const BazaarsPage = () => {
                   </li>
                 </ul>
 
+                {Array.isArray(bazaar.attendees) && bazaar.attendees.length > 0 && (
+                  <div className="bzr-attendees" style={{ marginTop: "0.5rem" }}>
+                    <ul className="bzr-meta">
+                      {bazaar.attendees.map((a, i) => {
+                        const company = a?.company_name?.trim() || "Unnamed company";
+                        const count = Array.isArray(a?.names) ? a.names.length : 0;
+                        return (
+                          <li key={a?.vendor_id || i}>
+                            <span>{company}</span>
+                            <strong>{count} {count === 1 ? "participant" : "participants"}</strong>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="bzr-card-actions">
                   <button className="bzr-btn" onClick={() => openEdit(bazaar)}>
                     Edit
                   </button>
-                  <button
-                    className="bzr-btn danger"
-                    onClick={() => handleDelete(bazaar._id)}
-                    disabled={deletingId === bazaar._id}
-                  >
-                    {deletingId === bazaar._id ? "Deleting…" : "Delete"}
-                  </button>
+                  {bazaar.attendee_count === 0 && (
+                    <button
+                      className="bzr-btn danger"
+                      onClick={() => handleDelete(bazaar._id)}
+                      disabled={deletingId === bazaar._id}
+                    >
+                      {deletingId === bazaar._id ? "Deleting…" : "Delete"}
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
       </main>
+
+      <ElevatedBazaarModal />
 
       {isModalOpen && (
         <div className="bzr-modal-overlay" role="dialog" aria-modal="true">

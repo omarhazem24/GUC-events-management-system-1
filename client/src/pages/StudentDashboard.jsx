@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../api";
 import useAuth from "../hooks/useAuth";
 import "../css/Trips.css";
+import { useEffect } from "react";
 
 export default function StudentDashboard() {
   const { user, token, setUser, setToken } = useAuth();
@@ -15,6 +16,14 @@ export default function StudentDashboard() {
     setUser(null);
     navigate("/");
   };
+
+  useEffect(() => {
+    if(!user) return;
+    if(!["Student"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+  }, [user])
 
   const goHome = () => {
     navigate("/");

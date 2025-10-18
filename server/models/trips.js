@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import { userSchema, user } from "./user.js";
 // import enforceValidation from "./validationPlugin.js";
 
+const participantSchema = new mongoose.Schema(userSchema.obj);
+
 const tripSchema = new mongoose.Schema({
     name: { type: String, required: true, unique: true },
     event_type: { type: String, required: true, default: "Trip"},
@@ -11,7 +13,7 @@ const tripSchema = new mongoose.Schema({
     endTime: { type: Date, required: true },
     shortDesc: { type: String, required: true },
     capacity: { type: Number, required: true },
-    participants: { type: [userSchema], default: [],
+    participants: { type: [participantSchema], default: [],
         
     // WORK IN PROGRESS DATA VALIDATION REVISIT OR REMOVE LATER
 
@@ -40,7 +42,7 @@ const tripSchema = new mongoose.Schema({
                 // ]
                 },
     registrationDeadline: { type: Date, required: true }
-},{timestamps: true });
+},{timestamps: true, autoIndex: false });
 
 // WORK IN PROGRESS DATA VALIDATION REVISIT OR REMOVE LATER
 

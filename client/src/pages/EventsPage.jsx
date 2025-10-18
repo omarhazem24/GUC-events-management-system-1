@@ -12,7 +12,7 @@ const EVENT_TYPE_KEYS = [
   "Bazaars",
   "Platform Booths",
   "Conferences",
-  "Gym Session",
+  //"Gym Session",
 ];
 
 export default function EventsPage() {
@@ -86,8 +86,8 @@ export default function EventsPage() {
 
   function excludedFromRegister(role) {
     if (!role) return true;
-    const normalized = String(role).toLowerCase();
-    if( role === "admin" || role === "events office" || role === "vendor" )
+    // const normalized = String(role).toLowerCase();
+    if( role === "Admin" || role === "Events Office" || role === "Vendor" )
       return true;
   }
 
@@ -137,11 +137,16 @@ export default function EventsPage() {
   // - when not searching: toggling upcomingOnly should auto-refetch all events with that param
   // - when searching: toggling only changes state to be included in payload when Confirm Search is clicked
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office", "Admin", "Staff", "TA", "Professor", "Student"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     if (isSearching) return;
     // auto fetch
     loadAllEvents(upcomingOnly);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upcomingOnly, isSearching]);
+  }, [upcomingOnly, isSearching, user]);
 
   // ---------------------------
   // Handlers
@@ -244,7 +249,7 @@ export default function EventsPage() {
       <header className="trips-header">
         <h1>Events</h1>
         <nav>
-          <button className="trips-btn" onClick={() => navigate("/my-registered-events")}>My Registered Events</button>
+          {!["Admin", "Events Office", "Vendor"].includes(user?.role) && <button className="trips-btn" onClick={() => navigate("/my-registered-events")}>My Registered Events</button>}
           <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
           <button onClick={() => navigate("/")} className="trips-btn">Home</button>
           <button onClick={handleLogout} className="trips-btn danger">Logout</button>
@@ -256,7 +261,7 @@ export default function EventsPage() {
         <section className="create">
           <input
             className="search-input"
-            placeholder="Search events by name, location, description..."
+            placeholder="Search events by name or professor name..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
@@ -320,7 +325,7 @@ export default function EventsPage() {
                   >
                     <div className="title-type">
                       <h3>{ev.name || ev.title}</h3>
-                      <span className="bzr-badge">{ev.type}</span>
+                      <span className="bzr-badge">{ev.event_type}</span>
                     </div>
                     <div className="date-loc">
                       <div className="date">{ev.startDate ? (new Date(ev.startDate)).toLocaleDateString() : (ev.date || "")}</div>
@@ -426,7 +431,7 @@ function EventDetails({ event }) {
         <p><strong>Dates:</strong> {event.start_date ? new Date(event.start_date).toLocaleDateString() : "-"} → {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}</p>
         <p><strong>Location:</strong> {event.location}</p>
         <p><strong>Description:</strong> {event.description || "-"}</p>
-        <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name)}</p>
+        <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name + ", ")}</p>
       </>
     );
   } else if (t.includes("conference")) {

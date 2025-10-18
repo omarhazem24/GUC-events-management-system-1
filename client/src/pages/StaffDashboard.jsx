@@ -2,10 +2,19 @@ import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
+import { useEffect } from "react";
 
 export default function StaffDashboard() {
   const navigate = useNavigate();
   const { user, setUser, setToken } = useAuth();
+
+  useEffect(() => {
+    if(!user) return;
+    if(!["Staff"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+  }, [user])
 
   const handleLogout = async () => {
     localStorage.removeItem("token");

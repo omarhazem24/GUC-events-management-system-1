@@ -1,11 +1,20 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import { logoutUser } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 
 export default function AdminLanding() {
   const navigate = useNavigate();
-  const { user, setUser, setToken } = useAuth();
+  const { user, setUser, setToken } = useAuth()
+
+  useEffect(() => {
+    if(!user) return; 
+    if (user.role !== 'Admin'){
+      navigate('/');
+      return;
+    }
+  }, [user])
 
   const handleLogout = async () => {
     localStorage.removeItem("token");

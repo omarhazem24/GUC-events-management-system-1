@@ -27,6 +27,11 @@ const Professor = () => {
   };
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Professor"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     const fetchData = async () => {
       try {
         const record = await fetchByToken(localStorage.getItem("token"));
@@ -47,7 +52,7 @@ const Professor = () => {
     };
 
     fetchData();
-  }, []);
+  }, [user]);
 
   const formatDate = (dateString) => {
     if (!dateString) return "";
@@ -102,6 +107,15 @@ const Professor = () => {
                 <p>📍 {ws.location}</p>
                 <p>🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}</p>
                 <p>💰 Budget: ${ws.budget}</p>
+                <p>
+                  <span className={`bzr-status ${(
+                    (ws.status || "").toLowerCase() === "published"
+                      ? "approved"
+                      : (ws.status || "").toLowerCase()
+                  )}`}>
+                    {ws.status}
+                  </span>
+                </p>
                 <div className="trip-actions">
                   <button className="trips-btn primary" onClick={() => navigate(`/workshop/${ws._id}`)}>
                     View Details

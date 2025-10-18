@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { createWorkShop, fetchByToken, getAllProfessors } from "../api";
 import "../css/Trips.css";
 import "../css/CreateWorkShop.css";
+import useAuth from "../hooks/useAuth.js";
 
 const CreateWorkShop = () => {
+  const { user } = useAuth();
   const [professors, setProfessors] = useState([]);
   const [selectedProfessors, setSelectedProfessors] = useState([]);
   const [formData, setFormData] = useState({
@@ -26,6 +28,11 @@ const CreateWorkShop = () => {
 
   // Fetch professors
   useEffect(() => {
+    if(!user) return;
+    if(!["Professor"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     const fetchProfessors = async () => {
       try {
         const res = await getAllProfessors();
@@ -35,7 +42,7 @@ const CreateWorkShop = () => {
       }
     };
     fetchProfessors();
-  }, []);
+  }, [user]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

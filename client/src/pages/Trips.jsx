@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTripsContext } from "../hooks/useTripsContext"
 import "../css/Trips.css"
-
+import useAuth from "../hooks/useAuth"
 import TripDetails from "../components/TripDetails"
 import TripForm from "../components/TripForm"
 
@@ -19,6 +19,7 @@ const initialForm = {
 
 const Trips = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { trips, dispatch } = useTripsContext()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editId, setEditId] = useState(null)
@@ -27,6 +28,12 @@ const Trips = () => {
   const [error, setError] = useState(null)
 
   useEffect(() => {
+      if(!user) return;
+      if(!["Events Office"].includes(user.role)){
+        navigate("/");
+        return;
+      }
+
     const fetchTrips = async () => {
       const response = await fetch('http://localhost:5000/trips')
       const json = await response.json()
@@ -37,7 +44,7 @@ const Trips = () => {
     }
 
     fetchTrips()
-  }, [dispatch])
+  }, [dispatch, user])
 
   const openEdit = (trip) => {
     setEditId(trip._id)

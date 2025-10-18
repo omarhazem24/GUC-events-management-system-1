@@ -35,6 +35,10 @@ const SuperUsers = () => {
   // Fetch super users from backend
   useEffect(() => {
     if(!user) return;
+    if(!["Admin"].includes(user.role)){
+      navigate("/");
+      return;
+    }
 
     async function getData(email){
         const superUsers = await getSuperUsers({email: email});

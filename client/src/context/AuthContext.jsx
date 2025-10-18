@@ -1,3 +1,4 @@
+import { jwtDecode } from "jwt-decode";
 import { createContext, useState, useEffect } from "react";
 
 export const AuthContext = createContext();
@@ -8,13 +9,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
   const storedToken = localStorage.getItem("token");
-  const storedUser = localStorage.getItem("user");
-
-  if (storedToken && storedUser) {
+  if (storedToken) {
     setToken(storedToken);
-    setUser(JSON.parse(storedUser));
+    setUser(jwtDecode(storedToken));
   }
-
+  
   }, []);
 
   return (

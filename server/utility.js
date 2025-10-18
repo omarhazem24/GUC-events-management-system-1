@@ -1,0 +1,24 @@
+import transporter from "./config/email.js";
+import dotenv from "dotenv"
+import bcrypt from "bcryptjs";
+import { verifying_token } from "./models/verifyingToken.js";
+
+async function sendVerificationEmail(email){
+    try {
+        const token = await bcrypt.hash(email, 10);
+        const safe_token = token.replaceAll("/", "").replaceAll(".", "");
+        await verifying_token.create({email: email, token: safe_token});
+
+        await transporter.sendMail({
+            from: process.env.VERIFYING_EMAIL,
+            to: email,
+            subject: "Verify GUC Event Management Account",
+            text: "Please press the following link to verify your account: http://localhost:5173/verify-account/?token=" + safe_token
+        });
+    return { "success": "Sent verification email successfully" }
+  } catch (err) {
+    return { message : "An error occurred while sending verification email, please contact an admin" }
+  }
+}
+
+export default sendVerificationEmail;

@@ -8,7 +8,7 @@ import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
 import { workShop } from "../models/workShop.js";
 import { conference } from "../models/conference.js";
-import { sendEmail } from "./admin.js";
+import sendVerificationEmail from "../utility.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -74,11 +74,11 @@ export async function register(req, res, next) {
       company_name,
     } = req.body;
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    if(email.endsWith("@student.guc.edu.eg")){
-      role = "Student";
+    if(!email.endsWith("guc.edu.eg") && role !== "Vendor"){
+      return res.status(403).json({ message: "if you are not a vendor you must register with your GUC email" });
     }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     await user.create({
       email: email,
@@ -86,23 +86,33 @@ export async function register(req, res, next) {
       reg_id: reg_id,
       first_name: first_name,
       last_name: last_name,
-      role: role,
+      role: email.endsWith("@student.guc.edu.eg") ? "Student" : role,
       company_name: company_name,
     });
+
   }catch(db_err){
+    if(db_err.code === 11000){
+      return res.status(409).json({ message: "email address already registered" });
+    }
     next(db_err);
+    return;
   }
   
   try{
+      const { email } = req.body;
       if(!email.endsWith("@guc.edu.eg")){
-        await sendEmail(req, res, next);
-        return;
+        const result = await sendVerificationEmail(email);
+        if(result.success){
+          return res.status(200).json({message: "registered successfully, verification email sent" });
+        }else{
+          return res.status(400).json(result);
+        }
+      }else{
+        return res.status(200).json({ message: "registered successfully, await verification email from admin" });
       }
   }catch(mail_err){
-    res.status(200).json({ message: "registered successfully" });
+    next(mail_err);
   }
-
-  res.status(200).json({ message: "registered successfully, await verification email from admin" });
 }
 
 export async function login(req, res, next) {
@@ -112,18 +122,24 @@ export async function login(req, res, next) {
     // Find the user by email
     const existingUser = await user.findOne({ email });
     if (!existingUser) {
-      return res.status(400).json({ message: "Invalid email" });
+      return res.status(400).json({ message: "Invalid email/password" });
+    }
+
+    if(existingUser.verified === "false"){
+      return res.status(400).json({ message: "unverified account" });
     }
 
     // Compare password
     const isMatch = await bcrypt.compare(password, existingUser.password);
     if (!isMatch) {
-      return res.status(400).json({ message: "Invalid password" });
+      return res.status(400).json({ message: "Invalid email/password" });
     }
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: existingUser._id, role: existingUser.role },
+      { id: existingUser._id, email: existingUser.email, role: existingUser.role, first_name: existingUser.first_name, last_name: existingUser.last_name, 
+        company_name: existingUser.company_name, reg_id: existingUser.reg_id
+       },
       JWT_SECRET,
       { expiresIn: "1d" } // token valid for 1 day
     );
@@ -173,11 +189,11 @@ async function getAllEvents(){
   try{
     const events = {
                     "bazaars": await Bazaar.find({}),
-                    "gym_sessions": await GymSession.find({}),
-                    "platform_booths": await PlatformApplication.find({}),
+                    //"gym_sessions": await GymSession.find({}),
+                    "platform_booths": await PlatformApplication.find({status: "approved"}),
                     "trips": await Trip.find({}, "-__v -participants.email -participants.password -participants.__v " + 
                             "-participants.verified -participants.state -participants.token -participants.company_name"),
-                    "workshops": await workShop.find({}, "-professors.password -__v -attendees.email " + 
+                    "workshops": await workShop.find({status: "Published"}, "-professors.password -__v -attendees.email " + 
                               "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
                               "-attendees.token -attendees.company_name"),
                     "conferences": await conference.find({})
@@ -193,11 +209,11 @@ async function getUpcomingEvents(){
     const now = new Date()
     const events = {
                     "bazaars": await Bazaar.find({end_date: {$gte: now}}),
-                    "gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
-                    "platform_booths": await PlatformApplication.find({end_date: {$gte: now}}),
+                    //"gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
+                    "platform_booths": await PlatformApplication.find({ status: "approved", end_date: {$gte: now}}),
                     "trips": await Trip.find({endTime: {$gte: now}}, "-__v -participants.email -participants.password -participants.__v " + 
                             "-participants.verified -participants.state -participants.token -participants.company_name"),
-                    "workshops": await workShop.find({endDate: {$gte: now}}, "-professors.password -__v -attendees.email " + 
+                    "workshops": await workShop.find({ status: "Published", endDate: {$gte: now}}, "-professors.password -__v -attendees.email " + 
                               "-attendees.password -attendees.__v " + "-attendees.verified -attendees.state " +
                               "-attendees.token -attendees.company_name"),
                     "conferences": await conference.find({endDate: {$gte: now}})
@@ -209,10 +225,6 @@ async function getUpcomingEvents(){
 }
 
 export async function searchEvents(req, res, next){
-  console.log(req.body)
-  console.log(req.body.upcoming)
-  console.log(req.body.name)
-  console.log(req.body.types)
   try{
     const upcoming = req.body.upcoming;
     const matches = upcoming ? await searchUpcomingEvents(req.body.name, req.body.types) : await searchAllEvents(req.body.name, req.body.types);
@@ -237,12 +249,12 @@ async function searchAllEvents(name, types){
       }
     const matches = {
                       "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name }) : [],
-                      "gym_sessions": types.includes('Gym Sessions') ? await GymSession.find({}) : [],
-                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name }) : [],
+                      //"gym_sessions": types.includes('Gym Session') ? await GymSession.find({}) : [],
+                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ status: "approved", name: event_name }) : [],
                       "trips": types.includes('Trips') ? await Trip.find({ name: event_name }, "-__v -participants.email " + 
                             "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                             "-participants.token -participants.company_name") : [],
-                      "workshops": types.includes('Workshops') ? await workShop.find({
+                      "workshops": types.includes('Workshops') ? await workShop.find({ status: "Published",
                         $or: [
                               { name: name },
                               {
@@ -278,14 +290,14 @@ async function searchUpcomingEvents(name, types){
       }
     const matches = {
                       "bazaars": types.includes('Bazaars') ? await Bazaar.find({ name: event_name, end_date: {$gte: now }}) : [],
-                      "gym_sessions": types.includes('Gym Sessions') ? await GymSession.find({dateTime: {$gte: now}}) : [],
-                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ name: event_name, end_date: {$gte: now} }) : [],
+                      //"gym_sessions": types.includes('Gym Session') ? await GymSession.find({dateTime: {$gte: now}}) : [],
+                      "platform_booths": types.includes('Platform Booths') ? await PlatformApplication.find({ status: "approved", name: event_name, end_date: {$gte: now} }) : [],
                       "trips": types.includes('Trips') ? await Trip.find({ name: event_name, endTime: {$gte: now} },
                               "-__v -participants.email " + 
                               "-participants.password -participants.__v " + "-participants.verified -participants.state " +
                               "-participants.token -participants.company_name"
                             ) : [],
-                      "workshops": types.includes('Workshops') ? await workShop.find({ endDate: {$gte: now},
+                      "workshops": types.includes('Workshops') ? await workShop.find({ status: "Published", endDate: {$gte: now},
                         $or: [
                               { name: name },
                               {

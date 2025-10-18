@@ -9,8 +9,10 @@ import {
 } from "../api";
 import "../css/Trips.css";
 import "../css/Workshops.css";
+import useAuth from "../hooks/useAuth.js";
 
 const GetAllWorkshops = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [workshops, setWorkshops] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,6 +20,12 @@ const GetAllWorkshops = () => {
   const [editText, setEditText] = useState("");
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Events Office"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+
     const fetchData = async () => {
       try {
         const data = await getAllWorkshops();
@@ -34,7 +42,7 @@ const GetAllWorkshops = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [user]);
 
   const handleAccept = async (id) => {
     await acceptWorkshop(id);

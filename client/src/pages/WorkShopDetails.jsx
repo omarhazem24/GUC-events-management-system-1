@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllProfessors, getWorkShop, updateWorkShop } from "../api";
 import "../css/CreateWorkShop.css";
+import useAuth from "../hooks/useAuth.js";
 
 function WorkshopDetails() {
+  const { user } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
   const [workshop, setWorkshop] = useState(null);
@@ -12,6 +14,12 @@ function WorkshopDetails() {
   const [selectedProfessors, setSelectedProfessors] = useState([]);
 
   useEffect(() => {
+    if(!user) return;
+    if(!["Professor"].includes(user.role)){
+      navigate("/");
+      return;
+    }
+
     const fetchData = async () => {
       try {
         const [workshopRes, professorsRes] = await Promise.all([
@@ -38,7 +46,7 @@ function WorkshopDetails() {
       }
     };
     fetchData();
-  }, [id]);
+  }, [id, user]);
 
   const handleProfessorSelect = (email) => {
     setSelectedProfessors((prev) =>

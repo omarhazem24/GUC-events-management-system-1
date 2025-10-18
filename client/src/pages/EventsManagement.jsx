@@ -12,9 +12,11 @@ import {
 } from "../api";
 import "../css/Trips.css";
 import "../css/EventsManagement.css";
+import useAuth from "../hooks/useAuth.js";
 
 const EventsManagement = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [events, setEvents] = useState({
     workshops: [],
     conferences: [],
@@ -31,6 +33,11 @@ const EventsManagement = () => {
 
   // Fetch all events data
   useEffect(() => {
+    if(!user) return;
+    if(!["Admin"].includes(user.role)){
+      navigate("/");
+      return;
+    }
     const fetchAllEvents = async () => {
       try {
         // Fetch workshops
@@ -66,9 +73,16 @@ const EventsManagement = () => {
         // Fetch bazaars
         try {
           const bazaarsData = await getBazaars();
+          const allBazaars = bazaarsData.data?.bazaars || [];
+          const bazaarsWithNoAttendees = allBazaars.filter((b) => {
+            const inferredCount = typeof b.attendee_count === "number"
+              ? b.attendee_count
+              : (Array.isArray(b.attendees) ? b.attendees.length : 0);
+            return inferredCount === 0;
+          });
           setEvents(prev => ({ 
             ...prev, 
-            bazaars: bazaarsData.data?.bazaars || [] 
+            bazaars: bazaarsWithNoAttendees 
           }));
         } catch (err) {
           console.error("Error fetching bazaars:", err);
@@ -98,7 +112,7 @@ const EventsManagement = () => {
     };
 
     fetchAllEvents();
-  }, []);
+  }, [user]);
 
   const handleDelete = async (id, type) => {
     const confirmed = window.confirm(

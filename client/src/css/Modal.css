@@ -50,3 +50,7 @@
 .confirm-btn:hover {
   background-color: #ffea00;
 }
+
+.reg-confirm {
+  color: white;
+}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../api";
 import "../css/Register.css";
 import useAuth from "../hooks/useAuth.js";
+import { jwtDecode } from "jwt-decode";
 
 export default function Login() {
   const { setUser, setToken } = useAuth();
@@ -30,11 +31,10 @@ export default function Login() {
 
       // ✅ Store token
       localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
 
       // ✅ Store user in global state
-      setUser(res.data.user);
       setToken(res.data.token);
+      setUser(jwtDecode(res.data.token));
 
       setMessage(res.data.message || "Login successful");
 

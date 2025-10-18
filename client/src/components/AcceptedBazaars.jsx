@@ -92,16 +92,6 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
         return () => { cancelled = true; };
     }, [vendorId]);
 
-  const handleOpenAccepted = async (item) => {
-    const bazaar =
-      item?.bazaar?.name ? item.bazaar : item;
-    const bazaarId = bazaar?._id || item?.bazaar?._id || item?.bazaar || item?._id;
-    if (!bazaarId) return;
-
-    selectBazaar(bazaar);
-    await fetchBazaarById(bazaarId);
-  };
-
   const skeletons = Array.from({ length: 6 }).map((_, i) => (
     <article className="bzr-card skeleton" key={`sk-${i}`}>
       <div className="sk-line sk-title" />
@@ -197,7 +187,7 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
             : apps.map((app) => {
                 const bazaar = app?.bazaar?.name ? app.bazaar : app?.bazaar;
                 const title =
-                  bazaar.name || app?.name || "Bazaar Application";
+                  bazaar.name || app?.bazaar_name || "Bazaar Application";
                 const loc =
                   bazaar?.location || app?.location || "—";
                 return (
