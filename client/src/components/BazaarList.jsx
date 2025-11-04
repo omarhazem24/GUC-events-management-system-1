@@ -1,10 +1,26 @@
 import { useBazaars } from "../context/BazaarContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
+import { viewBazaars } from "../api";
 import "../css/Bazaars.css";
 
 const BazaarList = () => {
-  const { bazaars = [], loading, error, selectBazaar, fetchBazaarById } = useBazaars();
+  const { bazaars = [], loading, error, selectBazaar, fetchBazaarById, setBazaars, setLoading, setError } = useBazaars();
   const [vendorId, setVendorId] = useState("");
+
+  const fetchBazaars = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await viewBazaars();
+      setBazaars(res?.data?.bazaars || []);
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || "Failed to fetch bazaars");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchBazaars(); }, []);
 
   const handleOpen = async (bazaar) => {
     selectBazaar(bazaar);
