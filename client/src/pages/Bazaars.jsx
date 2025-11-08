@@ -59,10 +59,6 @@ const BazaarsPage = () => {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office"].includes(user.role)) {
-      navigate("/");
-      return;
-    }
     fetchBazaars();
   }, [user]);
 

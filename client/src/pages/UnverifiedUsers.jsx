@@ -29,10 +29,6 @@ export default function UnverifiedUsers() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Admin"].includes(user.role)){
-      navigate("/");
-      return;
-    }
   }, [user])
 
 

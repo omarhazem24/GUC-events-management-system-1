@@ -21,10 +21,6 @@ const GetAllWorkshops = () => {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office"].includes(user.role)){
-      navigate("/");
-      return;
-    }
 
     const fetchData = async () => {
       try {

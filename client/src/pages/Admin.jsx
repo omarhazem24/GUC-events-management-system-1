@@ -9,11 +9,7 @@ export default function AdminLanding() {
   const { user, setUser, setToken } = useAuth()
 
   useEffect(() => {
-    if(!user) return; 
-    if (user.role !== 'Admin'){
-      navigate('/');
-      return;
-    }
+    if(!user) return;
   }, [user])
 
   const handleLogout = async () => {
@@ -55,10 +51,11 @@ export default function AdminLanding() {
           <p>Comprehensive overview of all events across the platform.</p>
         </article>
 
-        <article className="trip-details" onClick={() => navigate("/getAllWorkshops")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+        {/*appears to be incorrectly added to admin dashboard*/}
+        {/* <article className="trip-details" onClick={() => navigate("/getAllWorkshops")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
           <h4>All Workshops</h4>
           <p>View and manage all Workshop requests.</p>
-        </article>
+        </article> */}
 
         <article className="trip-details" onClick={() => navigate("/Applications")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
           <h4>All Applications</h4>

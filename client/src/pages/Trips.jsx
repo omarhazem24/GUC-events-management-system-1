@@ -29,10 +29,6 @@ const Trips = () => {
 
   useEffect(() => {
       if(!user) return;
-      if(!["Events Office"].includes(user.role)){
-        navigate("/");
-        return;
-      }
 
     const fetchTrips = async () => {
       const response = await fetch('http://localhost:5000/trips')

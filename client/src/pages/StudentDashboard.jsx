@@ -19,10 +19,6 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Student"].includes(user.role)){
-      navigate("/");
-      return;
-    }
   }, [user])
 
   const goHome = () => {

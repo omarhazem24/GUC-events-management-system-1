@@ -34,10 +34,6 @@ const EventsManagement = () => {
   // Fetch all events data
   useEffect(() => {
     if(!user) return;
-    if(!["Admin"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     const fetchAllEvents = async () => {
       try {
         // Fetch workshops

@@ -11,7 +11,6 @@ import Courts from "./pages/Courts";
 import ConferenceForm from "./pages/CreateConference";
 import CreateWorkShop from "./pages/CreateWorkShop";
 import EventOfficeDashboard from "./pages/EventOfficeDashboard";
-import FetchUser from "./pages/FetchUser";
 import GymSessions from "./pages/GymSessions";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -32,119 +31,241 @@ import SuperUsers from "./pages/SuperUsers";
 import UnverifiedUsers from "./pages/UnverifiedUsers";
 import EventsPage from "./pages/EventsPage";
 import MyRegisteredEvents from "./pages/MyRegisteredEvents";
-
-// console.log("Home:", Home);
-// console.log("Register:", Register);
-// console.log("FetchUser:", FetchUser);
-// console.log("AuthProvider:", AuthProvider);
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Home />,
-  },
-    {
-    path: "/verify-account/token?",
-    element: <VerifyEmail/>,
-  },
-  {
-    path: "/register",
-    element: <Register />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: "/fetch",
-    element: <FetchUser />,
-  },
-  {
+  // Public routes
+  { path: "/", element: <Home /> },
+  { path: "/verify-account/token?", element: <VerifyEmail /> },
+  { path: "/register", element: <Register /> },
+  { path: "/login", element: <Login /> },
+
+  // ---- Protected Routes ----
+
+  { 
     path: "/bazaar",
-    element: <Bazaars />,
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <Bazaars />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/admin",
-    element: <Admin />,
+    element: (
+      <ProtectedRoute allowedRoles={["Admin"]}>
+        <Admin />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/getAllUsers",
-    element: <Users />,
+    element: (
+      <ProtectedRoute allowedRoles={["Admin"]}>
+        <Users />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/unverified-users",
-    element: <UnverifiedUsers />,
+    element: (
+      <ProtectedRoute allowedRoles={["Admin"]}>
+        <UnverifiedUsers />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/super-users",
-    element: <SuperUsers />,
+    element: (
+      <ProtectedRoute allowedRoles={["Admin"]}>
+        <SuperUsers />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/professor",
-    element: <Professor />,
+    element: (
+      <ProtectedRoute allowedRoles={["Professor"]}>
+        <Professor />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/createWorkShop",
-    element: <CreateWorkShop />,
+    element: (
+      <ProtectedRoute allowedRoles={["Professor"]}>
+        <CreateWorkShop />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/workshop/:id",
-    element: <WorkshopDetails />,
+    element: (
+      <ProtectedRoute allowedRoles={["Professor"]}>
+        <WorkshopDetails />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/trips",
-    element: <Trips />,
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <Trips />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/vendor",
-    element: <Vendor />,
+    element: (
+      <ProtectedRoute allowedRoles={["Vendor"]}>
+        <Vendor />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/gymSessions",
-    element: <GymSessions />,
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <GymSessions />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/courts",
-    element: <Courts />,
+    element: (
+      <ProtectedRoute allowedRoles={["Student"]}>
+        <Courts />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/viewGymSessions",
-    element: <ViewGymSessions />,
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office","Staff","TA","Professor","Student"]}>
+        <ViewGymSessions />
+      </ProtectedRoute>
+    ),
   },
+
   { 
-    path: "/conferences", 
-    element: <Conference /> 
+    path: "/conferences",
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <Conference />
+      </ProtectedRoute>
+    ),
   },
+
   { 
-    path: "/conference/new", 
-    element: <ConferenceForm /> 
+    path: "/conference/new",
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <ConferenceForm />
+      </ProtectedRoute>
+    ),
   },
-  {
+
+  { 
     path: "/conference/:id/edit",
-    element: <ConferenceForm />
-  },  
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <ConferenceForm />
+      </ProtectedRoute>
+    ),
+  },
+
   { 
     path: "/event-office-dashboard",
-    element: <EventOfficeDashboard /> 
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <EventOfficeDashboard />
+      </ProtectedRoute>
+    ),
   },
+
   { 
     path: "/events",
-    element: <EventsPage />,
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office","Admin","Staff","TA","Professor","Student"]}>
+        <EventsPage />
+      </ProtectedRoute>
+    ),
   },
-  { 
-    path: "/events",
-    element: <EventsPage />,
-  },
+
   { 
     path: "/my-registered-events",
-    element: <MyRegisteredEvents />,
+    element: (
+      <ProtectedRoute allowedRoles={["Student","TA","Staff","Professor"]}>
+        <MyRegisteredEvents />
+      </ProtectedRoute>
+    ),
   },
-  { path: "/events-management", element: <EventsManagement /> },
-  { path: "/getAllWorkshops", element: <Workshops /> },
-  { path: "/Applications", element: <Applications /> },
-  { path: "/student-dashboard", element: <StudentDashboard />,},
-  { path: "/TADashboard", element: <TADashboard />,},
-  { path: "/StaffDashboard", element: <StaffDashboard />},
+
+  { 
+    path: "/events-management",
+    element: (
+      <ProtectedRoute allowedRoles={["Admin"]}>
+        <EventsManagement />
+      </ProtectedRoute>
+    ),
+  },
+
+  { 
+    path: "/getAllWorkshops",
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office"]}>
+        <Workshops />
+      </ProtectedRoute>
+    ),
+  },
+
+  { 
+    path: "/Applications",
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office","Admin"]}>
+        <Applications />
+      </ProtectedRoute>
+    ),
+  },
+
+  { 
+    path: "/student-dashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["Student"]}>
+        <StudentDashboard />
+      </ProtectedRoute>
+    ),
+  },
+
+  { 
+    path: "/TADashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["TA"]}>
+        <TADashboard />
+      </ProtectedRoute>
+    ),
+  },
+
+  { 
+    path: "/StaffDashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["Staff"]}>
+        <StaffDashboard />
+      </ProtectedRoute>
+    ),
+  },
 ]);
 
 export default function App() {

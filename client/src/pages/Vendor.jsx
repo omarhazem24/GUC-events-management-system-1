@@ -26,10 +26,6 @@ const VendorPage = () => {
 
     useEffect(() => {
         if(!user) return;
-        if(!["Vendor"].includes(user.role)){
-        navigate("/");
-        return;
-        }
     }, [user]);
 
     return (

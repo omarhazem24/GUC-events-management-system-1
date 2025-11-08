@@ -22,10 +22,6 @@ export default function ViewGymSessions() {
 
   useEffect(() => {
     if(!user) return;
-    if(["Vendor", "Admin"].includes(user.role)){
-      navigate("/");
-      return;
-    }
 
     const fetchGymSessions = async () => {
       const response = await fetch("http://localhost:5000/gymSessions");
@@ -85,13 +81,7 @@ export default function ViewGymSessions() {
       <button
         className="trips-btn ghost"
         style={{ marginBottom: 16, marginLeft: 8 }}
-        onClick={() => {
-          if (role === "Student") navigate("/student-dashboard");
-          else if (role === "TA") navigate("/TADashboard");
-          else if (role === "Staff") navigate("/StaffDashboard");
-          else if (role === "Professor") navigate("/professor");
-          else navigate("/");
-        }}
+        onClick={() => {navigate(-1)}}
       >
         Back to Dashboard
       </button>

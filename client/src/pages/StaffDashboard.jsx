@@ -10,10 +10,6 @@ export default function StaffDashboard() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Staff"].includes(user.role)){
-      navigate("/");
-      return;
-    }
   }, [user])
 
   const handleLogout = async () => {

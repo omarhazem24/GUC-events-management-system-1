@@ -138,10 +138,6 @@ export default function EventsPage() {
   // - when searching: toggling only changes state to be included in payload when Confirm Search is clicked
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office", "Admin", "Staff", "TA", "Professor", "Student"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     if (isSearching) return;
     // auto fetch
     loadAllEvents(upcomingOnly);

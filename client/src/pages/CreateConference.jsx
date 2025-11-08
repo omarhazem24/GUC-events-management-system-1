@@ -24,10 +24,6 @@ export default function ConferenceForm() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     if (id) {
       getConference(id).then((res) => setFormData(res.data.conference));
     }

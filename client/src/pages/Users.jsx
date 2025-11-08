@@ -22,11 +22,6 @@ export default function Users() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Admin"].includes(user.role)){
-      navigate("/");
-      return;
-    }
-
     const fetchUsers = async () => {
       try {
         const res = await getAllUsers();

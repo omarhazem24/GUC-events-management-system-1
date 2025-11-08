@@ -19,10 +19,6 @@ const Applications = () => {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office", "Admin"].includes(user.role)) {
-      navigate("/");
-      return;
-    }
     const fetchApplications = async () => {
       try {
         const data = await getAllApplications();

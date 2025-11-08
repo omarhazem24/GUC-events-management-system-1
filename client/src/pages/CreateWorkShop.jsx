@@ -29,10 +29,6 @@ const CreateWorkShop = () => {
   // Fetch professors
   useEffect(() => {
     if(!user) return;
-    if(!["Professor"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     const fetchProfessors = async () => {
       try {
         const res = await getAllProfessors();

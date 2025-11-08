@@ -24,10 +24,6 @@ const EventOfficeDashboard = () => {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     setLoading(false);
   }, [user]);
 

@@ -21,10 +21,6 @@ export default function Courts() {
   // Fetch all courts on mount to get available types
   useEffect(() => {
     if(!user) return;
-    if(!["Student"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     setLoading(true);
     fetch("http://localhost:5000/courts")
       .then((res) => res.json())

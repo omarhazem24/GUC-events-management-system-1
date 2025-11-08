@@ -13,10 +13,6 @@ export default function ConferenceList() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     const fetchConferences = async () => {
       try {
         const res = await getConferences();

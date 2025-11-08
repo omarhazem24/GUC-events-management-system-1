@@ -28,10 +28,6 @@ const Professor = () => {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Professor"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     const fetchData = async () => {
       try {
         const record = await fetchByToken(localStorage.getItem("token"));

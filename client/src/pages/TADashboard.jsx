@@ -19,10 +19,6 @@ export default function TADashboard() {
 
   useEffect(() => {
     if(!user) return;
-    if(!["TA"].includes(user.role)){
-      navigate("/");
-      return;
-    }
   }, [user])
 
 

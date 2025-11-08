@@ -12,6 +12,8 @@ export function AuthProvider({ children }) {
   if (storedToken) {
     setToken(storedToken);
     setUser(jwtDecode(storedToken));
+  }else{
+    setUser({role: "unauthenticated"})
   }
   
   }, []);
