@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { fetchByToken, getProfessorWorkShops, logoutUser } from "../api";
 import "../css/Professor.css";
-import "../css/Trips.css"
+import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 
 const Professor = () => {
@@ -27,7 +27,7 @@ const Professor = () => {
   };
 
   useEffect(() => {
-    if(!user) return;
+    if (!user) return;
     const fetchData = async () => {
       try {
         const record = await fetchByToken(localStorage.getItem("token"));
@@ -69,24 +69,46 @@ const Professor = () => {
       <header className="trips-header">
         <h1>Welcome, Professor {professor?.first_name || "User"}</h1>
         <nav>
-          <button onClick={goHome} className="trips-btn ghost">Home</button>
-          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+          <button onClick={goHome} className="trips-btn ghost">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
         </nav>
       </header>
 
       {/* Quick actions section */}
       <section className="trips-list">
-        <article className="trip-details" onClick={() => navigate("/events")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+        <article
+          className="trip-details"
+          onClick={() => navigate("/events")}
+          role="button"
+          tabIndex={0}
+          style={{ textAlign: "center" }}
+        >
           <h4>View Events</h4>
           <p>Explore workshops, trips, bazaars, and more across the campus.</p>
         </article>
 
-        <article className="trip-details" onClick={() => navigate('/CreateWorkShop')} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+        <article
+          className="trip-details"
+          onClick={() => navigate("/CreateWorkShop")}
+          role="button"
+          tabIndex={0}
+          style={{ textAlign: "center" }}
+        >
           <h4>Create New Workshop</h4>
           <p>Start a new workshop and publish details for attendees.</p>
         </article>
 
-        <article className="trip-details" onClick={() => navigate('/viewGymSessions')} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+        <article
+          className="trip-details"
+          onClick={() => navigate("/viewGymSessions")}
+          role="button"
+          tabIndex={0}
+          style={{ textAlign: "center" }}
+        >
           <h4>View Gym Sessions</h4>
           <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
         </article>
@@ -94,26 +116,41 @@ const Professor = () => {
 
       {/* My workshops listing section */}
       <section style={{ marginTop: 16 }}>
-        <h2 style={{ margin: '0 0 12px 0' }}>My Workshops</h2>
+        <h2 style={{ margin: "0 0 12px 0" }}>My Workshops</h2>
         <div className="trips-list">
           {workshops.length > 0 ? (
             workshops.map((ws, index) => (
               <article key={index} className="trip-details">
                 <h4 style={{ margin: 0 }}>{ws.name}</h4>
                 <p>📍 {ws.location}</p>
-                <p>🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}</p>
+                <p>
+                  🗓️ {formatDate(ws.startDate)} – {formatDate(ws.endDate)}
+                </p>
                 <p>💰 Budget: ${ws.budget}</p>
                 <p>
-                  <span className={`bzr-status ${(
-                    (ws.status || "").toLowerCase() === "published"
-                      ? "approved"
-                      : (ws.status || "").toLowerCase()
-                  )}`}>
+                  <span
+                    className={`bzr-status ${
+                      (ws.status || "").toLowerCase() === "published"
+                        ? "approved"
+                        : (ws.status || "").toLowerCase()
+                    }`}
+                  >
                     {ws.status}
                   </span>
+                  {ws.status == "Needs Edits" ? (
+                    <>
+                      <br />
+                      <span>{ws.editRequest}</span>
+                    </>
+                  ) : (
+                    ""
+                  )}
                 </p>
                 <div className="trip-actions">
-                  <button className="trips-btn primary" onClick={() => navigate(`/workshop/${ws._id}`)}>
+                  <button
+                    className="trips-btn primary"
+                    onClick={() => navigate(`/workshop/${ws._id}`)}
+                  >
                     View Details
                   </button>
                 </div>
