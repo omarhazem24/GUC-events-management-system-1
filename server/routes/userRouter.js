@@ -1,5 +1,21 @@
-import { Router } from "express"
-import { meow, boom, verifyEmail, fetch, fetchByToken, register, login, logout, getEvents, searchEvents, joinOrLeaveTrip, joinOrLeaveWorkshop,joinOrLeaveGymSession, viewMyRegisteredEvents } from "../controllers/userAuth.js"
+import { Router } from "express";
+import {
+  blockUser,
+  boom,
+  fetch,
+  fetchByToken,
+  getEvents,
+  joinOrLeaveGymSession,
+  joinOrLeaveTrip,
+  joinOrLeaveWorkshop,
+  login,
+  logout,
+  meow,
+  register,
+  searchEvents,
+  verifyEmail,
+  viewMyRegisteredEvents,
+} from "../controllers/userAuth.js";
 
 const router = Router();
 
