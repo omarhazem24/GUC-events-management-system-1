@@ -21,6 +21,7 @@ export default function EventsPage() {
   const [events, setEvents] = useState([]); // flattened array of events
   const [rawGroupedEvents, setRawGroupedEvents] = useState({}); // backend returned grouping
   const [loading, setLoading] = useState(false);
+  const [sortAscending, setSortAscending] = useState(true);
 
   // search / filter state
   const [searchText, setSearchText] = useState("");
@@ -34,6 +35,13 @@ export default function EventsPage() {
   const [RegisterModalEvent, setRegisterModalEvent] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState("");
+
+  // Sort events by start date (or date fallback)
+  const sortedEvents = [...events].sort((a, b) => {
+    const dateA = new Date(a.start_date || a.startDate || a.startTime || 0).getTime();
+    const dateB = new Date(b.start_date || b.startDate || b.startTime || 0).getTime();
+    return sortAscending ? dateA - dateB : dateB - dateA;
+  });
 
   // ---------------------------
   // Utilities
@@ -289,6 +297,12 @@ export default function EventsPage() {
                 />
                 <span className="filter-label">Upcoming only</span>
               </label>
+              <button
+                className="trips-btn"
+                onClick={() => setSortAscending(v => !v)}
+              >
+                Sorting by Date: {sortAscending ? "Ascending" : "Descending"}
+              </button>
             </div>
 
             <div className="buttons-row">
@@ -307,7 +321,7 @@ export default function EventsPage() {
           ) : events.length === 0 ? (
             <div className="trips-empty"><h3>No events found.</h3></div>
           ) : (
-            events.map((ev) => {
+            sortedEvents.map((ev) => {
               const expanded = expandedId === ev._id;
               const full = eventIsFull(ev);
               const registered = userIsRegistered(ev);
