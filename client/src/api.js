@@ -60,6 +60,12 @@ export const createGymSession = (data) => API.post("/gymSessions", data);
 export const updateGymSession = (id, data) =>
   API.put(`/gymSessions/${id}`, data);
 export const deleteGymSession = (id) => API.delete(`/gymSessions/${id}`);
+export const getAllCourts = () => API.get("/courts");
+export const getCourtsByType = (type) => API.get(`/courts/type/${type}`);
+export const getCourt = (id) => API.get(`/courts/${id}`);
+export const createCourt = (data) => API.post(`/courts`, data);
+export const bookCourt = (id, data) => API.patch(`/courts/${id}/book`, data);
+export const deleteCourt = (id) => API.delete(`/courts/${id}`);
 export const viewBazaars = () => API.get("/bazaars");
 export const viewBazaar = (id) => API.get(`/bazaars/${id}`);
 export const applyBazaar = (id, data) => API.post(`/bazaars/${id}/apply`, data);

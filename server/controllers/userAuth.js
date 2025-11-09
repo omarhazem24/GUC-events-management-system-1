@@ -9,11 +9,8 @@ import { Trip } from "../models/trips.js";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 import { workShop } from "../models/workShop.js";
-import {
-  sendCancellationEmail,
-  sendEditEmail,
-  sendVerificationEmail,
-} from "../utility.js";
+import { sendVerificationEmail, sendCancellationEmail, sendEditEmail } from "../utility.js";
+import { court } from "../models/courts.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 

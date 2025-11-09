@@ -60,8 +60,8 @@
   background: var(--card);
   border-radius: 18px;
   box-shadow: var(--shadow);
-  padding: 32px 36px;
-  min-width: 220px;
+  padding: 34px 44px;
+  min-width: 260px;
   text-align: center;
   color: var(--text);
   border: 1.5px solid var(--border);
@@ -86,7 +86,7 @@
   background: var(--card);
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  padding: 16px 24px;
+  padding: 18px 28px;
   color: var(--text);
   font-size: 1rem;
   cursor: pointer;
@@ -118,13 +118,28 @@
   border: 1px solid var(--border);
 }
 
+.courts-times button {
+  padding: 10px 18px;
+  min-width: 100px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+.courts-times button[disabled] {
+  background: #e6e9ef;
+  color: #666;
+  cursor: default;
+}
+
 .courts-back-btn {
   margin-top: 24px;
   background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
-  padding: 10px 22px;
+  padding: 12px 26px;
   font-size: 1rem;
   cursor: pointer;
   transition: background 0.2s;

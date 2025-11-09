@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../css/Courts.css";
 import useAuth from "../hooks/useAuth.js";
+import { getAllCourts, getCourtsByType, bookCourt } from "../api";
 
 
 export default function Courts() {
@@ -22,10 +23,9 @@ export default function Courts() {
   useEffect(() => {
     if(!user) return;
     setLoading(true);
-    fetch("http://localhost:5000/courts")
-      .then((res) => res.json())
-      .then((data) => {
-        // Get unique types from courts
+    getAllCourts()
+      .then((res) => {
+        const data = res.data || [];
         const types = [...new Set(data.map((c) => c.type))];
         setCourtTypes(types);
       })
@@ -44,10 +44,9 @@ export default function Courts() {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:5000/courts/type/${selectedType}`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Get unique court numbers for this type
+    getCourtsByType(selectedType)
+      .then((res) => {
+        const data = res.data || [];
         const numbers = [...new Set(data.map((c) => c.courtNumber))];
         setCourtNumbers(numbers);
       })
@@ -64,12 +63,10 @@ export default function Courts() {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:5000/courts/type/${selectedType}`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Filter by court number
+    getCourtsByType(selectedType)
+      .then((res) => {
+        const data = res.data || [];
         const filtered = data.filter((c) => c.courtNumber === selectedNumber);
-        // Get unique dates (YYYY-MM-DD)
         const dateList = [...new Set(filtered.map((c) => new Date(c.availability).toISOString().slice(0, 10)))];
         setDates(dateList);
       })
@@ -84,21 +81,44 @@ export default function Courts() {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:5000/courts/type/${selectedType}`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Filter by court number and date
+    getCourtsByType(selectedType)
+      .then((res) => {
+        const data = res.data || [];
         const filtered = data.filter((c) =>
           c.courtNumber === selectedNumber &&
           new Date(c.availability).toISOString().slice(0, 10) === selectedDate
         );
-        // Get available times (HH:mm)
-        const timeList = filtered.map((c) => new Date(c.availability).toISOString().slice(11, 16));
-        setTimes(timeList);
+        // keep full court objects so we can book by id
+        setTimes(filtered);
       })
       .catch(() => setError("Failed to fetch times."))
       .finally(() => setLoading(false));
   }, [selectedType, selectedNumber, selectedDate]);
+
+  async function handleBook(court) {
+    if (!user) {
+      setError('You must be logged in to book a court');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await bookCourt(court._id, { email: user.email });
+      // refresh available times (remove booked slot)
+      const refreshed = await getCourtsByType(selectedType);
+      const data = refreshed.data || [];
+      const filtered = data.filter((c) =>
+        c.courtNumber === selectedNumber &&
+        new Date(c.availability).toISOString().slice(0, 10) === selectedDate
+      );
+      setTimes(filtered);
+      setError(res.data?.message || 'Court booked');
+    } catch (err) {
+      console.error(err);
+      setError('Failed to book court');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="courts">
@@ -169,9 +189,20 @@ export default function Courts() {
               {loading ? <p>Loading...</p> :
                 times.length > 0 ? (
                   <ul>
-                    {times.map((time, idx) => (
-                      <li key={time + idx}>{time}</li>
-                    ))}
+                    {times.map((courtObj, idx) => {
+                      const time = new Date(courtObj.availability).toISOString().slice(11, 16);
+                      const isBooked = Boolean(courtObj.booked);
+                      return (
+                        <li key={courtObj._id || (time + idx)} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <span>{time}</span>
+                          {isBooked ? (
+                            <span style={{ color: '#888' }}>Booked</span>
+                          ) : (
+                            <button onClick={() => handleBook(courtObj)} disabled={!user || loading}>Book</button>
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
                 ) : <p>No available times for this day.</p>
               }
