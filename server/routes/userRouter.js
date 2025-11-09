@@ -1,5 +1,20 @@
-import { Router } from "express"
-import { meow, boom, verifyEmail, fetch, fetchByToken, register, login, logout, getEvents, searchEvents, joinOrLeaveTrip, joinOrLeaveWorkshop, viewMyRegisteredEvents } from "../controllers/userAuth.js"
+import { Router } from "express";
+import {
+  boom,
+  fetch,
+  fetchByToken,
+  getEvents,
+  getUserNotifications,
+  joinOrLeaveTrip,
+  joinOrLeaveWorkshop,
+  login,
+  logout,
+  meow,
+  register,
+  searchEvents,
+  verifyEmail,
+  viewMyRegisteredEvents,
+} from "../controllers/userAuth.js";
 
 const router = Router();
 
@@ -16,5 +31,6 @@ router.post("/search-events", searchEvents);
 router.patch("/joinOrLeaveTrip", joinOrLeaveTrip);
 router.patch("/joinOrLeaveWorkshop", joinOrLeaveWorkshop);
 router.post("/my-registered-events", viewMyRegisteredEvents);
+router.post("/getUserNotifications", getUserNotifications);
 
 export default router;

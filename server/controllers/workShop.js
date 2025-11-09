@@ -1,6 +1,7 @@
+import mongoose from "mongoose";
+import { notification } from "../models/notifications.js";
 import { user } from "../models/user.js";
 import { workShop } from "../models/workShop.js";
-import mongoose from "mongoose";
 
 export async function createWorkShop(req, res, next) {
   try {
@@ -52,20 +53,20 @@ export async function getWorkShop(req, res, next) {
 export async function deleteWorkshop(req, res, next) {
   try {
     const { id } = req.params;
-    
+
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ error: 'Invalid workshop ID' });
+      return res.status(400).json({ error: "Invalid workshop ID" });
     }
-    
+
     const obj = await workShop.findByIdAndDelete(id);
-    
+
     if (!obj) {
-      return res.status(404).json({ error: 'No such workshop found' });
+      return res.status(404).json({ error: "No such workshop found" });
     }
-    
-    res.status(200).json({ 
-      message: 'Workshop deleted successfully',
-      deletedWorkshop: obj 
+
+    res.status(200).json({
+      message: "Workshop deleted successfully",
+      deletedWorkshop: obj,
     });
   } catch (err) {
     next(err);
@@ -119,6 +120,13 @@ export async function acceptWorkshop(req, res, next) {
     const records = await workShop.findByIdAndUpdate(req.params.id, {
       status: "Published",
     });
+
+    const notifications = await notification.create({
+      email: records.createdBy,
+      title: "WorkShop Accepted",
+      message: `The WorkShop you have created (${records.name}) has been accepted`,
+    });
+
     // console.log(records);
     res.status(200).json({ workShops: records });
   } catch (err) {
@@ -130,6 +138,12 @@ export async function rejectWorkshop(req, res, next) {
   try {
     const records = await workShop.findByIdAndUpdate(req.params.id, {
       status: "Rejected",
+    });
+
+    const notifications = await notification.create({
+      email: records.createdBy,
+      title: "WorkShop Rejected",
+      message: `The WorkShop you have created (${records.name}) has been Rejected`,
     });
     // console.log(records);
     res.status(200).json({ workShops: records });

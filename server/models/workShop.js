@@ -3,7 +3,7 @@ import { userSchema } from "./user.js";
 
 const workShopSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
-  event_type: { type: String, required: true, default: "Workshop"},
+  event_type: { type: String, required: true, default: "Workshop" },
   location: {
     type: String,
     enum: ["GUC Cairo", "GUC Berlin"],

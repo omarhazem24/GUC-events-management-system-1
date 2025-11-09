@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { BazaarContextProvider } from "./context/BazaarContext";
 import { GymSessionsContextProvider } from "./context/GymSessionsContext";
@@ -11,27 +12,27 @@ import Courts from "./pages/Courts";
 import ConferenceForm from "./pages/CreateConference";
 import CreateWorkShop from "./pages/CreateWorkShop";
 import EventOfficeDashboard from "./pages/EventOfficeDashboard";
+import EventsManagement from "./pages/EventsManagement";
+import EventsPage from "./pages/EventsPage";
 import GymSessions from "./pages/GymSessions";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import MyRegisteredEvents from "./pages/MyRegisteredEvents";
+import Notifications from "./pages/Notifications";
 import Professor from "./pages/Professor";
 import Register from "./pages/Register";
+import StaffDashboard from "./pages/StaffDashboard";
 import StudentDashboard from "./pages/StudentDashboard";
+import SuperUsers from "./pages/SuperUsers";
+import TADashboard from "./pages/TADashboard";
 import Trips from "./pages/Trips";
+import UnverifiedUsers from "./pages/UnverifiedUsers";
 import Users from "./pages/Users";
 import Vendor from "./pages/Vendor";
+import VerifyEmail from "./pages/VerifyEmail";
 import ViewGymSessions from "./pages/ViewGymSessions";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Workshops from "./pages/Workshops";
-import TADashboard from "./pages/TADashboard";
-import StaffDashboard from "./pages/StaffDashboard";
-import EventsManagement from "./pages/EventsManagement";
-import VerifyEmail from "./pages/VerifyEmail";
-import SuperUsers from "./pages/SuperUsers";
-import UnverifiedUsers from "./pages/UnverifiedUsers";
-import EventsPage from "./pages/EventsPage";
-import MyRegisteredEvents from "./pages/MyRegisteredEvents";
-import ProtectedRoute from "./components/ProtectedRoute";
 
 const router = createBrowserRouter([
   // Public routes
@@ -42,7 +43,7 @@ const router = createBrowserRouter([
 
   // ---- Protected Routes ----
 
-  { 
+  {
     path: "/bazaar",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -51,7 +52,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/admin",
     element: (
       <ProtectedRoute allowedRoles={["Admin"]}>
@@ -60,7 +61,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/getAllUsers",
     element: (
       <ProtectedRoute allowedRoles={["Admin"]}>
@@ -69,7 +70,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/unverified-users",
     element: (
       <ProtectedRoute allowedRoles={["Admin"]}>
@@ -78,7 +79,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/super-users",
     element: (
       <ProtectedRoute allowedRoles={["Admin"]}>
@@ -87,7 +88,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/professor",
     element: (
       <ProtectedRoute allowedRoles={["Professor"]}>
@@ -96,7 +97,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/createWorkShop",
     element: (
       <ProtectedRoute allowedRoles={["Professor"]}>
@@ -105,7 +106,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/workshop/:id",
     element: (
       <ProtectedRoute allowedRoles={["Professor"]}>
@@ -114,7 +115,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/trips",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -123,7 +124,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/vendor",
     element: (
       <ProtectedRoute allowedRoles={["Vendor"]}>
@@ -132,7 +133,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/gymSessions",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -141,7 +142,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/courts",
     element: (
       <ProtectedRoute allowedRoles={["Student"]}>
@@ -150,16 +151,18 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/viewGymSessions",
     element: (
-      <ProtectedRoute allowedRoles={["Events Office","Staff","TA","Professor","Student"]}>
+      <ProtectedRoute
+        allowedRoles={["Events Office", "Staff", "TA", "Professor", "Student"]}
+      >
         <ViewGymSessions />
       </ProtectedRoute>
     ),
   },
 
-  { 
+  {
     path: "/conferences",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -168,7 +171,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/conference/new",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -177,7 +180,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/conference/:id/edit",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -186,7 +189,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/event-office-dashboard",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -195,25 +198,34 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/events",
     element: (
-      <ProtectedRoute allowedRoles={["Events Office","Admin","Staff","TA","Professor","Student"]}>
+      <ProtectedRoute
+        allowedRoles={[
+          "Events Office",
+          "Admin",
+          "Staff",
+          "TA",
+          "Professor",
+          "Student",
+        ]}
+      >
         <EventsPage />
       </ProtectedRoute>
     ),
   },
 
-  { 
+  {
     path: "/my-registered-events",
     element: (
-      <ProtectedRoute allowedRoles={["Student","TA","Staff","Professor"]}>
+      <ProtectedRoute allowedRoles={["Student", "TA", "Staff", "Professor"]}>
         <MyRegisteredEvents />
       </ProtectedRoute>
     ),
   },
 
-  { 
+  {
     path: "/events-management",
     element: (
       <ProtectedRoute allowedRoles={["Admin"]}>
@@ -222,7 +234,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/getAllWorkshops",
     element: (
       <ProtectedRoute allowedRoles={["Events Office"]}>
@@ -231,16 +243,16 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/Applications",
     element: (
-      <ProtectedRoute allowedRoles={["Events Office","Admin"]}>
+      <ProtectedRoute allowedRoles={["Events Office", "Admin"]}>
         <Applications />
       </ProtectedRoute>
     ),
   },
 
-  { 
+  {
     path: "/student-dashboard",
     element: (
       <ProtectedRoute allowedRoles={["Student"]}>
@@ -249,7 +261,7 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/TADashboard",
     element: (
       <ProtectedRoute allowedRoles={["TA"]}>
@@ -258,13 +270,27 @@ const router = createBrowserRouter([
     ),
   },
 
-  { 
+  {
     path: "/StaffDashboard",
     element: (
       <ProtectedRoute allowedRoles={["Staff"]}>
         <StaffDashboard />
       </ProtectedRoute>
     ),
+  },
+
+  {
+    path: "/professor",
+    element: (
+      <ProtectedRoute allowedRoles={["Professor"]}>
+        <Professor />
+      </ProtectedRoute>
+    ),
+  },
+
+  {
+    path: "/getUserNotifications",
+    element: <Notifications />,
   },
 ]);
 
