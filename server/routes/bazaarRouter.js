@@ -18,6 +18,7 @@ import {
   viewParticipatingBazaars,
   viewPlatformApplications,
   viewVendorRequests,
+  cancelParticipationRequest,
 } from "../controllers/bazaarController.js";
 
 const router = Router();
@@ -41,5 +42,6 @@ router.post("/acceptApplication/:id", acceptApplication);
 router.post("/rejectApplication/:id", rejectApplication);
 router.post("/acceptBoothApplication/:id", acceptBoothApplication);
 router.post("/rejectBoothApplication/:id", rejectBoothApplication);
+router.delete("/:bazaarId/cancelRequest/:vendorId", cancelParticipationRequest);
 
 export default router;

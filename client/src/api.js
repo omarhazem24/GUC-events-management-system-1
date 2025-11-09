@@ -41,6 +41,8 @@ export const acceptBoothApplication = (id) =>
   API.post(`/bazaars/acceptBoothApplication/${id}`);
 export const rejectBoothApplication = (id) =>
   API.post(`/bazaars/rejectBoothApplication/${id}`);
+export const cancelParticipationRequest = (bazaarId, vendorId) =>
+  API.delete(`/bazaars/${bazaarId}/cancelRequest/${vendorId}`);
 
 export const deleteBazaar = (id) => API.delete(`/bazaars/${id}`);
 export const getTrips = () => API.get("/trips");

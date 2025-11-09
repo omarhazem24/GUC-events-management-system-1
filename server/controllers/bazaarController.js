@@ -181,6 +181,31 @@ export async function applyPlatformBooth(req, res, next) {
   }
 }
 
+export async function cancelParticipationRequest(req, res, next) {
+  try {
+    const { vendorId, bazaarId } = req.params;
+    const applicationRecord = await Application.findOne({ bazaar: bazaarId, vendor_id: vendorId });
+    if(!applicationRecord){
+      return res.status(404).json({ message: "Application not found" });
+    }
+    const bazaar = await Bazaar.findById(bazaarId);
+    if(!bazaar){
+      return res.status(404).json({ message: "Bazaar not found" });
+    }
+
+    if (applicationRecord.status !== "pending") {
+      return res.status(400).json({ message: "Only pending requests can be cancelled" });
+    }
+
+    await Application.findByIdAndDelete(applicationRecord._id);
+    return res.status(200).json({ message: "Participation request cancelled successfully" });
+
+  } catch(err){
+    return next(err);
+  }
+}
+
+
 export async function requestVendorParticipation(req, res, next) {
   try {
     const { id } = req.params;

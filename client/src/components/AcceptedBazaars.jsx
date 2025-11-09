@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useBazaars } from "../context/BazaarContext";
 import { viewParticipatingBazaars, viewApplications } from "../api";
+import ApplicationDetails from "./ApplicationDetails";
 import "../css/Bazaars.css";
 
 const StatusBadge = ({ status = "pending" }) => (
@@ -9,6 +10,7 @@ const StatusBadge = ({ status = "pending" }) => (
 
 const AcceptedBazaars = ({ vendorId = "" }) => {
     const { selectBazaar, fetchBazaarById } = useBazaars();
+    const [ selectedApp, setSelectedApp ] = useState(null);
 
     const vendor_id = vendorId ?? "";
     const [accepted, setAccepted] = useState([]);     
@@ -17,11 +19,14 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
     const [error, setError] = useState(null);
   
 
+  const printapplicationtoconsole = (app) => {
+    console.log("Application details:", app);
+  }
+  
   const fetchBoth = async () => {
     setLoading(true);
     setError(null);
     try {
-        console.log("AcceptedBazaars fetching for vendorID:", vendor_id);
       const [pRes, aRes] = await Promise.all([
         viewParticipatingBazaars(vendor_id),
         viewApplications(vendor_id),
@@ -132,10 +137,6 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
                 <article
                   className="bzr-card"
                   key={bazaar._id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleOpenAccepted(bazaar)}
-                  onKeyDown={(e) => e.key === "Enter" && handleOpenAccepted(bazaar)}
                 >
                   <div className="bzr-card-head">
                     <h2>{bazaar.name || "Untitled Bazaar"}</h2>
@@ -191,7 +192,17 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
                 const loc =
                   bazaar?.location || app?.location || "—";
                 return (
-                  <article className="bzr-card" key={app._id}>
+                  <article className="bzr-card" 
+                    key={app._id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      setSelectedApp(app);
+                    }}
+                    onKeyDown={(e) => e.key === "Enter" && (
+                      setSelectedApp(app)
+                    )}
+                    >
                     <div className="bzr-card-head">
                       <h2>{title}</h2>
                       <StatusBadge status={app.status} />
@@ -216,6 +227,12 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
                   </article>
                 );
               })}
+              {selectedApp && (
+              <ApplicationDetails
+                  application={selectedApp}
+                  onClose={() => setSelectedApp(null)}
+                />
+              )}
         </main>
       </section>
     </div>
