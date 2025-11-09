@@ -34,6 +34,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import ViewGymSessions from "./pages/ViewGymSessions";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Workshops from "./pages/Workshops";
+import FeedbackPage from "./pages/Feedback";
 
 const router = createBrowserRouter([
   // Public routes
@@ -297,6 +298,14 @@ const router = createBrowserRouter([
   {
     path: "/professor/:workshop_id/attendees",
     element: <Attendees />,
+  },
+  {
+    path: "/feedback",
+    element: (
+      <ProtectedRoute allowedRoles={["Student", "TA", "Staff", "Professor", "Events Office", "Admin"]}>
+        <FeedbackPage />
+      </ProtectedRoute>
+    ),
   },
 ]);
 
