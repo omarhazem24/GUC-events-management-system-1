@@ -86,6 +86,8 @@ export const participateTrip = (data) =>
   API.patch("/user/joinOrLeaveTrip", data);
 export const attendWorkshop = (data) =>
   API.patch("/user/joinOrLeaveWorkshop", data);
+export const attendGymSession = (data) =>
+  API.patch("/user/joinOrLeaveGymSession", data);
 export const myEvents = (id) => API.post("/user/my-registered-events", id);
 export const getUserNotifications = (data) =>
   API.post("/user/getUserNotifications", data);

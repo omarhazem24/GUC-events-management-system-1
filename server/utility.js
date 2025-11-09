@@ -1,4 +1,4 @@
-import transporter from "./config/email.js";
+import { transporter , transporter2 } from "./config/email.js";
 import dotenv from "dotenv"
 import bcrypt from "bcryptjs";
 import { verifying_token } from "./models/verifyingToken.js";
@@ -21,4 +21,18 @@ async function sendVerificationEmail(email){
   }
 }
 
-export default sendVerificationEmail;
+async function sendCancellationEmail(email){
+    try {
+      await transporter2.sendMail({
+            from: process.env.EMAIL,
+            to: email,
+            subject: "Gym Session Cancellation",
+            text: "A gym session you signed up for has been canceled."
+        });
+    } catch (err) {
+        return { message : "An error occurred while sending cancellation email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail };
+export default { sendVerificationEmail, sendCancellationEmail };

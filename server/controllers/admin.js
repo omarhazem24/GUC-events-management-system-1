@@ -1,4 +1,4 @@
-import sendVerificationEmail from "../utility.js";
+import { sendVerificationEmail, sendCancellationEmail } from "../utility.js";
 import bcrypt from "bcryptjs";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";

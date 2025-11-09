@@ -8,7 +8,8 @@ import { Trip } from "../models/trips.js";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 import { workShop } from "../models/workShop.js";
-import sendVerificationEmail from "../utility.js";
+import { conference } from "../models/conference.js";
+import { sendVerificationEmail, sendCancellationEmail } from "../utility.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -423,25 +424,33 @@ export async function joinOrLeaveTrip(req, res, next) {
 
 export async function joinOrLeaveWorkshop(req, res, next) {
   const { workshop_id, action, user_id } = req.body;
-  try {
-    if (action === "add") {
-      const user_to_add = await user.findById({ _id: user_id });
-      await workShop.findByIdAndUpdate(
-        { _id: workshop_id },
-        { $addToSet: { attendees: user_to_add } }
-      );
-      res.status(200).json({ message: "registered for workshop successfully" });
-    } else {
-      await workShop.findByIdAndUpdate(
-        { _id: workshop_id },
-        { $pull: { attendees: { _id: user_id } } }
-      );
-      res
-        .status(200)
-        .json({ message: "unregistered for workshop successfully" });
-    }
-    next();
-  } catch (err) {
+  try{
+      if(action === "add"){
+        const user_to_add = await user.findById({_id: user_id});
+        await workShop.findByIdAndUpdate({_id: workshop_id}, { $addToSet: { attendees: user_to_add } });
+        res.status(200).json( {message: "registered for workshop successfully"} );
+      }else{
+        await workShop.findByIdAndUpdate({_id: workshop_id}, { $pull: { attendees: {_id: user_id } } });
+        res.status(200).json( {message: "unregistered for workshop successfully"} );
+      }
+      next()
+  }catch(err){
+    next(err);
+  }
+}
+export async function joinOrLeaveGymSession(req, res, next){
+  const { gym_session_id, action, user_id } = req.body;
+  try{
+      if(action === "add"){
+        const user_to_add = await user.findById({_id: user_id});
+        await GymSession.findByIdAndUpdate({_id: gym_session_id}, { $addToSet: { participants: user_to_add } });
+        res.status(200).json( {message: "Registered to gym session successfully"} );
+      }else{
+        await GymSession.findByIdAndUpdate({_id: gym_session_id}, { $pull: { participants: {_id: user_id } } });
+        res.status(200).json( {message: "Unregistered from gym session successfully"} );
+      }
+      next()
+  }catch(err){
     next(err);
   }
 }

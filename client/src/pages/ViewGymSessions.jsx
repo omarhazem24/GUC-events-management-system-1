@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { fetchByToken } from "../api";
+import { fetchByToken, attendGymSession, getGymSessions } from "../api";
 import { useGymSessionsContext } from "../hooks/useGymSessionsContext";
 import GymSessionsDetailsReadOnly from "../components/GymSessionsDetailsReadOnly";
 import "../css/Trips.css";
@@ -18,6 +18,7 @@ export default function ViewGymSessions() {
   const { gymSessions, dispatch } = useGymSessionsContext();
   const [selectedMonth, setSelectedMonth] = useState("");
   const [filteredSessions, setFilteredSessions] = useState([]);
+  const [notification, setNotification] = useState(null); // { message, type }
 
 
   useEffect(() => {
@@ -32,6 +33,48 @@ export default function ViewGymSessions() {
     };
     fetchGymSessions();
   }, [dispatch, user]);
+
+  async function handleJoinLeave(session) {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    const isRegistered = (session.participants || []).some(p => (p._id && String(p._id) === String(user.id)) || (p.id && String(p.id) === String(user.id)));
+    const action = isRegistered ? 'remove' : 'add';
+
+    try {
+      const res = await attendGymSession({ gym_session_id: session._id, action, user_id: user.id });
+      if (res?.data?.message) {
+        showNotification(res.data.message, 'success');
+      }
+      // refresh sessions from server
+      const updated = await getGymSessions();
+      if (updated?.data) {
+        dispatch({ type: "SET_GYMSESSIONS", payload: updated.data });
+        // if a month is selected, update filtered view
+        if (selectedMonth) {
+          const monthIndex = MONTHS.indexOf(selectedMonth);
+          const filtered = (updated.data || []).filter((gs) => {
+            if (!gs.dateTime) return false;
+            const date = new Date(gs.dateTime);
+            return date.getMonth() === monthIndex;
+          });
+          setFilteredSessions(filtered);
+        }
+      }
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(err);
+      showNotification('An error occurred while updating registration', 'error');
+    }
+  }
+
+  function showNotification(message, type = 'info') {
+    setNotification({ message, type });
+    // auto-hide after 4s
+    setTimeout(() => setNotification(null), 4000);
+  }
 
   useEffect(() => {
     const fetchRole = async () => {
@@ -85,11 +128,37 @@ export default function ViewGymSessions() {
       >
         Back to Dashboard
       </button>
+      {/* notification */}
+      {notification && (
+        <div
+          role="status"
+          style={{
+            marginTop: 12,
+            marginBottom: 12,
+            padding: '10px 14px',
+            borderRadius: 6,
+            color: '#fff',
+            backgroundColor: notification.type === 'success' ? '#28a745' : notification.type === 'error' ? '#dc3545' : '#007bff',
+            maxWidth: 640
+          }}
+        >
+          {notification.message}
+        </div>
+      )}
       <div className="trips-list">
         {selectedMonth && filteredSessions.length > 0 ? (
-          filteredSessions.map(gs => (
-            <GymSessionsDetailsReadOnly gymSession={gs} key={gs._id} />
-          ))
+          filteredSessions.map(gs => {
+            const isRegistered = (gs.participants || []).some(p => (p._id && String(p._id) === String(user?.id)) || (p.id && String(p.id) === String(user?.id)));
+            return (
+              <GymSessionsDetailsReadOnly
+                gymSession={gs}
+                key={gs._id}
+                onJoinLeave={handleJoinLeave}
+                isRegistered={isRegistered}
+                buttonDisabled={!user}
+              />
+            )
+          })
         ) : selectedMonth ? (
           <div className="trips-empty">
             <h3>No gym sessions for {selectedMonth}</h3>
