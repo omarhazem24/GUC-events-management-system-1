@@ -16,7 +16,7 @@ import {
   register,
   searchEvents,
   verifyEmail,
-  viewMyRegisteredEvents, cancellationEmail, updateEmail,getUserNotifications,
+  viewMyRegisteredEvents, cancellationEmail, updateEmail,
 } from "../controllers/userAuth.js";
 
 const router = Router();
