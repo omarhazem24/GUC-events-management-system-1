@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { fetchByToken, getProfessorWorkShops, logoutUser } from "../api";
+import { getProfessorWorkShops, logoutUser } from "../api";
 import "../css/Professor.css";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
@@ -30,9 +30,9 @@ const Professor = () => {
     if (!user) return;
     const fetchData = async () => {
       try {
-        const record = await fetchByToken(localStorage.getItem("token"));
-        const professorEmail = record.data.user.email;
-        setProfessor(record.data.user);
+        // const record = await fetchByToken(localStorage.getItem("token"));
+        const professorEmail = user.email;
+        setProfessor(user);
 
         const workShops = await getProfessorWorkShops({
           email: professorEmail,
@@ -153,6 +153,12 @@ const Professor = () => {
                   )}
                 </p>
                 <div className="trip-actions">
+                  <button
+                    className="trips-btn primary"
+                    onClick={() => navigate(`/professor/${ws._id}/attendees`)}
+                  >
+                    Attendees
+                  </button>
                   <button
                     className="trips-btn primary"
                     onClick={() => navigate(`/workshop/${ws._id}`)}

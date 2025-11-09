@@ -30,6 +30,24 @@ export async function createWorkShop(req, res, next) {
       status: "Pending",
     });
 
+    const eventOffices = await user.find({
+      role: "Events Office",
+    });
+
+    console.log(eventOffices);
+
+    for (const office of eventOffices) {
+      console.log(`EMAIL: ${office.email}`);
+      console.log(`CREATED BY: ${obj.createdBy}`);
+      console.log(`NAME: ${obj.name}`);
+
+      await notification.create({
+        email: office.email,
+        title: "WorkShop Created",
+        message: `Professor ${obj.createdBy} has created a new workshop (${obj.name}).`,
+      });
+    }
+
     res.status(201).json({
       message:
         "Workshop created successfully and is pending Events Office approval.",

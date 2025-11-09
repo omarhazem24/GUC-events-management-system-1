@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createWorkShop, fetchByToken, getAllProfessors } from "../api";
-import "../css/Trips.css";
+import { createWorkShop, getAllProfessors } from "../api";
 import "../css/CreateWorkShop.css";
+import "../css/Trips.css";
 import useAuth from "../hooks/useAuth.js";
 
 const CreateWorkShop = () => {
@@ -28,7 +28,7 @@ const CreateWorkShop = () => {
 
   // Fetch professors
   useEffect(() => {
-    if(!user) return;
+    if (!user) return;
     const fetchProfessors = async () => {
       try {
         const res = await getAllProfessors();
@@ -59,8 +59,8 @@ const CreateWorkShop = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const record = await fetchByToken(token);
-      const email = record.data.user.email;
+      // const record = await fetchByToken(token);
+      const email = user.email;
       const data = {
         ...formData,
         professors: professors.filter((p) =>
@@ -81,8 +81,12 @@ const CreateWorkShop = () => {
       <header className="trips-header">
         <h1>Create New Workshop</h1>
         <nav>
-          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
-          <button className="trips-btn primary" type="submit" form="ws-form">Create</button>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>
+            Back
+          </button>
+          <button className="trips-btn primary" type="submit" form="ws-form">
+            Create
+          </button>
         </nav>
       </header>
 
@@ -244,8 +248,16 @@ const CreateWorkShop = () => {
           />
         </div>
         <div className="trip-actions">
-          <button onClick={handleCancel} type="button" className="trips-btn ghost">Cancel</button>
-          <button type="submit" className="trips-btn primary">Create Workshop</button>
+          <button
+            onClick={handleCancel}
+            type="button"
+            className="trips-btn ghost"
+          >
+            Cancel
+          </button>
+          <button type="submit" className="trips-btn primary">
+            Create Workshop
+          </button>
         </div>
       </form>
     </div>

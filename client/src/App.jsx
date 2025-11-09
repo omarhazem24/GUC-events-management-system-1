@@ -6,6 +6,7 @@ import { GymSessionsContextProvider } from "./context/GymSessionsContext";
 import { TripsContextProvider } from "./context/TripsContext";
 import Admin from "./pages/Admin";
 import Applications from "./pages/Applications";
+import Attendees from "./pages/Attendees";
 import Bazaars from "./pages/Bazaars";
 import Conference from "./pages/conference";
 import Courts from "./pages/Courts";
@@ -291,6 +292,11 @@ const router = createBrowserRouter([
   {
     path: "/getUserNotifications",
     element: <Notifications />,
+  },
+
+  {
+    path: "/professor/:workshop_id/attendees",
+    element: <Attendees />,
   },
 ]);
 
