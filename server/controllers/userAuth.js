@@ -5,11 +5,11 @@ import { conference } from "../models/conference.js";
 import { notification } from "../models/notifications.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
+import { GymSession } from "../models/gymSessions.js";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 import { workShop } from "../models/workShop.js";
-import { conference } from "../models/conference.js";
-import { sendVerificationEmail, sendCancellationEmail } from "../utility.js";
+import { sendVerificationEmail, sendCancellationEmail, sendEditEmail } from "../utility.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -34,6 +34,34 @@ export async function verifyEmail(req, res, next) {
     return res
       .status(200)
       .json({ error: "Verification failed please contact an admin" });
+  }
+}
+
+export async function cancellationEmail(req, res, next) {
+  try{
+    const { email } = req.body;
+    const result = await sendCancellationEmail(email);
+    if (result.success) {
+      return res.status(200).json({ message: "Cancellation email sent successfully" });
+    } else {
+      return res.status(400).json({ message: "Failed to send cancellation email" });
+    }
+  }catch(err){
+    next(err);
+  }
+}
+
+export async function updateEmail(req, res, next) {
+  try {
+    const { email } = req.body;
+    const result = await sendEditEmail(email);
+    if (result.success) {
+      return res.status(200).json({ message: "Update email sent successfully" });
+    } else {
+      return res.status(400).json({ message: "Failed to send update email" });
+    }
+  } catch (err) {
+    next(err);
   }
 }
 

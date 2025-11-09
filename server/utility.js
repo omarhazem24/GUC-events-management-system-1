@@ -34,5 +34,18 @@ async function sendCancellationEmail(email){
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail };
-export default { sendVerificationEmail, sendCancellationEmail };
+async function sendEditEmail(email){
+    try {
+      await transporter2.sendMail({
+            from: process.env.EMAIL,
+            to: email,
+            subject: "Gym Session Update",
+            text: "A gym session you signed up for has been updated."
+        });
+    } catch (err) {
+        return { message : "An error occurred while sending update email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail };
+export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail };

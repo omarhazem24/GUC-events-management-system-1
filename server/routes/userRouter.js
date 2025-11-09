@@ -14,7 +14,7 @@ import {
   register,
   searchEvents,
   verifyEmail,
-  viewMyRegisteredEvents,
+  viewMyRegisteredEvents, cancellationEmail, updateEmail,getUserNotifications,
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -33,6 +33,8 @@ router.patch("/joinOrLeaveTrip", joinOrLeaveTrip);
 router.patch("/joinOrLeaveWorkshop", joinOrLeaveWorkshop);
 router.patch("/joinOrLeaveGymSession", joinOrLeaveGymSession);
 router.post("/my-registered-events", viewMyRegisteredEvents);
+router.post("/notify-cancel", cancellationEmail);
+router.patch("/update-email", updateEmail);
 router.post("/getUserNotifications", getUserNotifications);
 router.post("/blockUser", blockUser);
 

@@ -1,5 +1,6 @@
 import { GymSession } from "../models/gymSessions.js";
 import mongoose from 'mongoose';
+import { sendCancellationEmail, sendEditEmail } from "../utility.js";
 
 
 export async function getAllGymSessions(req,res,next){
@@ -40,6 +41,16 @@ export async function deleteGymSession(req,res,next){
     if(!gymSession){
         return res.status(404).json({error: 'No such gym session'})
     }
+    // notify participants about cancellation
+    try{
+        const emails = (gymSession.participants || []).map(p => p.email).filter(Boolean);
+        if(emails.length > 0){
+            await Promise.all(emails.map(email => sendCancellationEmail(email)));
+        }
+    }catch(err){
+        console.error('Error sending cancellation emails:', err);
+    }
+
     res.status(200).json(gymSession)
 }
 
@@ -51,10 +62,20 @@ export async function updateGymSession(req,res,next){
     }
     const gymSession = await GymSession.findOneAndUpdate({_id:id},{
         ...req.body
-    }
-    )
-        if(!gymSession){
+    }, { new: true })
+    if(!gymSession){
         return res.status(400).json({error: 'No such gym session'})
     }
+
+    // notify participants about edits
+    try{
+        const emails = (gymSession.participants || []).map(p => p.email).filter(Boolean);
+        if(emails.length > 0){
+            await Promise.all(emails.map(email => sendEditEmail(email)));
+        }
+    }catch(err){
+        console.error('Error sending edit emails:', err);
+    }
+
     res.status(200).json(gymSession)
 }
