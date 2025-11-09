@@ -483,3 +483,16 @@ export async function getUserNotifications(req, res, next) {
     next(err);
   }
 }
+
+export async function blockUser(req, res, next) {
+  try {
+    const records = await user.findByIdAndUpdate(
+      { _id: req.body.id },
+      {
+        state: "Blocked",
+      }
+    );
+  } catch (err) {
+    next(err);
+  }
+}

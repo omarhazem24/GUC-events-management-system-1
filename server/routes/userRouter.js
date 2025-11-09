@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  blockUser,
   boom,
   fetch,
   fetchByToken,
@@ -32,5 +33,6 @@ router.patch("/joinOrLeaveTrip", joinOrLeaveTrip);
 router.patch("/joinOrLeaveWorkshop", joinOrLeaveWorkshop);
 router.post("/my-registered-events", viewMyRegisteredEvents);
 router.post("/getUserNotifications", getUserNotifications);
+router.post("/blockUser", blockUser);
 
 export default router;

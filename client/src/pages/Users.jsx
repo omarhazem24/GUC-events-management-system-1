@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAllUsers, logoutUser } from "../api"
+import { blockUser, getAllUsers, logoutUser } from "../api";
 import "../css/Trips.css";
 import "../css/Users.css";
 import useAuth from "../hooks/useAuth";
@@ -21,10 +21,11 @@ export default function Users() {
   };
 
   useEffect(() => {
-    if(!user) return;
+    if (!user) return;
     const fetchUsers = async () => {
       try {
         const res = await getAllUsers();
+        console.log(res.data.users);
         setUsers(res.data.users);
       } catch (err) {
         setMessage(err.response?.data?.message || "Error fetching users");
@@ -39,9 +40,15 @@ export default function Users() {
       <header className="trips-header">
         <h1>All Users</h1>
         <nav>
-          <button onClick={() => navigate("/admin")} className="trips-btn">Back</button> 
-          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
-          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+          <button onClick={() => navigate("/admin")} className="trips-btn">
+            Back
+          </button>
+          <button onClick={() => navigate("/")} className="trips-btn">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
         </nav>
       </header>
 
@@ -59,6 +66,7 @@ export default function Users() {
               <th>Company Name</th>
               <th>Status</th>
               <th>Verified</th>
+              <th>Actions</th> {/* Added column header for button */}
             </tr>
           </thead>
 
@@ -74,7 +82,7 @@ export default function Users() {
                     <td>{u.last_name || "-"}</td>
                     <td>{u.role || "-"}</td>
                     <td>{u.reg_id || "-"}</td>
-                    <td>-</td> {/* company_name hidden */}
+                    <td>-</td>
                     <td>{u.state || "-"}</td>
                     <td>{u.verified || "-"}</td>
                   </>
@@ -82,13 +90,22 @@ export default function Users() {
                   <>
                     <td>-</td>
                     <td>-</td>
-                    <td>{u.role|| "-"}</td>
+                    <td>{u.role || "-"}</td>
                     <td>-</td>
                     <td>{u.company_name || "-"}</td>
-                    <td>{u.state|| "-"}</td>
-                    <td>{u.verified|| "-"}</td>
+                    <td>{u.state || "-"}</td>
+                    <td>{u.verified || "-"}</td>
                   </>
                 )}
+
+                <td>
+                  <button
+                    onClick={() => blockUser({ id: u._id })}
+                    className="block-btn"
+                  >
+                    Block
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>

@@ -90,4 +90,6 @@ export const myEvents = (id) => API.post("/user/my-registered-events", id);
 export const getUserNotifications = (data) =>
   API.post("/user/getUserNotifications", data);
 
+export const blockUser = (data) => API.post("/user/blockUser", data);
+
 export default API;
