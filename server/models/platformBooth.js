@@ -31,6 +31,7 @@ const platform_application = new mongoose.Schema({
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
 
   submitted_at: { type: Date, default: Date.now },
+  archived: {type: String, default: "False"}
 });
 
 export const PlatformApplication = mongoose.model("PlatformApplication", platform_application);

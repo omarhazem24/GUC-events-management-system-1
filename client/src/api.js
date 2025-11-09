@@ -93,6 +93,7 @@ export const getUserNotifications = (data) =>
   API.post("/user/getUserNotifications", data);
 
 export const blockUser = (data) => API.post("/user/blockUser", data);
+export const archiveEvent = (data) => API.post("/user/archive-event", data)
 export const updateEmail = (data) => API.patch("/user/update-email", data);
 export const notifyCancellation = (data) => API.post("/user/notify-cancel", data);
 export default API;

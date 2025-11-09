@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { logoutUser, getAllEvents, searchEvents, participateTrip, attendWorkshop } from "../api.js";
+import { logoutUser, getAllEvents, searchEvents, participateTrip, attendWorkshop, archiveEvent } from "../api.js";
 import useAuth from "../hooks/useAuth";
 import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
 import "../css/Trips.css";
@@ -346,7 +346,7 @@ export default function EventsPage() {
                   {expanded && (
                     <div className="tile-body">
                       <div className="bzr-desc">
-                        <EventDetails event={ev} />
+                        <EventDetails event={ev} user={user} />
                       </div>
 
                       <div className="trip-actions">
@@ -409,7 +409,7 @@ export default function EventsPage() {
 // --------------------
 // EventDetails component (varies by type)
 // --------------------
-function EventDetails({ event }) {
+function EventDetails({ event, user }) {
   const t = (event.event_type || event.type || "").toLowerCase();
   if (t.includes("trip")) {
     return (
@@ -421,6 +421,7 @@ function EventDetails({ event }) {
         <p><strong>Short Description:</strong> {event.shortDesc || event.Description || event.description}</p>
         <p><strong>Capacity:</strong> {(event.participants?.length ?? 0)} / {event.capacity ?? "-"}</p>
         <p><strong>Registration Deadline:</strong> {event.registrationDeadline ? new Date(event.registrationDeadline).toLocaleDateString() : (event.regestirationDeadline ? new Date(event.regestirationDeadline).toLocaleDateString() : "-")}</p>
+        {user.role === "Events Office" && new Date() > new Date(event.endTime) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "trip"})}>Archive</button>}
       </>
     );
   } else if (t.includes("workshop")) {
@@ -433,6 +434,7 @@ function EventDetails({ event }) {
         <p><strong>Agenda:</strong> {event.agenda || "-"}</p>
         <p><strong>Professors:</strong> {(event.professors || []).map(p => p.first_name ? `${p.first_name} ${p.last_name || ""}` : p.name).join(", ") || "-"}</p>
         <p><strong>Capacity:</strong> {(event.attendees?.length ?? 0)} / {event.capacity ?? "-"}</p>
+        {user.role === "Events Office" && new Date() > new Date(event.endDate) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "workshop"})}>Archive</button>}
       </>
     );
   } else if (t.includes("bazaar")) {
@@ -442,6 +444,7 @@ function EventDetails({ event }) {
         <p><strong>Location:</strong> {event.location}</p>
         <p><strong>Description:</strong> {event.description || "-"}</p>
         <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name + ", ")}</p>
+        {user.role === "Events Office" && new Date() > new Date(event.end_date) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "bazaar"})}>Archive</button>}
       </>
     );
   } else if (t.includes("conference")) {
@@ -452,6 +455,7 @@ function EventDetails({ event }) {
         <p><strong>Short Description:</strong> {event.shortDescription || "-"}</p>
         <p><strong>Full Agenda:</strong> {event.fullAgenda || "-"}</p>
         <p><strong>Website:</strong> {event.websiteLink ? <a href={event.websiteLink} target="_blank" rel="noreferrer" className="link">{event.websiteLink}</a> : "-"}</p>
+        {user.role === "Events Office" && new Date() > new Date(event.endDate) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "conference"})}>Archive</button>}
       </>
     );
   } else if (t.includes("gym")) {
@@ -462,6 +466,7 @@ function EventDetails({ event }) {
         <p><strong>Duration:</strong> {event.Duration ? `${event.Duration} mins` : "-"}</p>
         <p><strong>Type:</strong> {event.type || "-"}</p>
         <p><strong>Max Participants:</strong> {event.maxParticipants ?? "-"}</p>
+        {user.role === "Events Office" && new Date() > new Date(event.dateTime) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "gym session"})}>Archive</button>}
       </>
     );
   } else if (t.includes("platform") || t.includes("booth")) {
@@ -472,6 +477,7 @@ function EventDetails({ event }) {
         <p><strong>Start:</strong> {event.start_date ? new Date(event.start_date).toLocaleDateString() : "-"}</p>
         <p><strong>End:</strong> {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}</p>
         <p><strong>Status:</strong> {event.status}</p>
+        {user.role === "Events Office" && new Date() > new Date(event.end_date) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "platform booth"})}>Archive</button>}
       </>
     );
   }

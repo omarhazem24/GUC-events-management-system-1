@@ -27,6 +27,7 @@ const conferenceSchema = new mongoose.Schema({
     type: String,
     default: "Events Office",
   },
+  archived: {type: String, default: "False"}
 });
 
 export const conference = mongoose.model("conference", conferenceSchema);

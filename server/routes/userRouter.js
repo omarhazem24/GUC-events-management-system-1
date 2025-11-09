@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  archiveEvent,
   blockUser,
   boom,
   fetch,
@@ -37,5 +38,6 @@ router.post("/notify-cancel", cancellationEmail);
 router.patch("/update-email", updateEmail);
 router.post("/getUserNotifications", getUserNotifications);
 router.post("/blockUser", blockUser);
+router.post("/archive-event", archiveEvent)
 
 export default router;

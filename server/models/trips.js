@@ -12,8 +12,9 @@ const tripSchema = new mongoose.Schema({
     endTime: { type: Date, required: true },
     shortDesc: { type: String, required: true },
     capacity: { type: Number, required: true },
-    participants: { type: [participantSchema], default: [],},
-    registrationDeadline: { type: Date, required: true }
+    participants: { type: [participantSchema], default: []},
+    registrationDeadline: { type: Date, required: true },
+    archived: {type: String, default: "False"}
 },{timestamps: true, autoIndex: false });
 
 

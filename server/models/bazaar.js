@@ -60,6 +60,7 @@ const bazaar_schema = new mongoose.Schema({
       message: "Attendees must be between 1 and 5.",
     },
   },
+  archived: {type: String, default: "False"}
 });
 
 export const Bazaar = mongoose.model("Bazaar", bazaar_schema);

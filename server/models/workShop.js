@@ -41,6 +41,7 @@ const workShopSchema = new mongoose.Schema({
     type: String,
     default: "",
   },
+  archived: {type: String, default: "False"}
 });
 
 export const workShop = mongoose.model("workShop", workShopSchema);

@@ -10,6 +10,7 @@ import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 import { workShop } from "../models/workShop.js";
 import { sendVerificationEmail, sendCancellationEmail, sendEditEmail } from "../utility.js";
+import { GymSession } from "../models/gymSessions.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -233,22 +234,23 @@ export async function getEvents(req, res, next) {
 async function getAllEvents() {
   try {
     const events = {
-      bazaars: await Bazaar.find({}),
+      bazaars: await Bazaar.find({archived: "False"}),
       //"gym_sessions": await GymSession.find({}),
-      platform_booths: await PlatformApplication.find({ status: "approved" }),
+      platform_booths: await PlatformApplication.find({ status: "approved",
+            archived: "False" }),
       trips: await Trip.find(
-        {},
+        {archived: "False"},
         "-__v -participants.email -participants.password -participants.__v " +
           "-participants.verified -participants.state -participants.token -participants.company_name"
       ),
       workshops: await workShop.find(
-        { status: "Published" },
+        { status: "Published", archived: "False" },
         "-professors.password -__v -attendees.email " +
           "-attendees.password -attendees.__v " +
           "-attendees.verified -attendees.state " +
           "-attendees.token -attendees.company_name"
       ),
-      conferences: await conference.find({}),
+      conferences: await conference.find({archived: "False"}),
     };
     return events;
   } catch (err) {
@@ -260,25 +262,30 @@ async function getUpcomingEvents() {
   try {
     const now = new Date();
     const events = {
-      bazaars: await Bazaar.find({ end_date: { $gte: now } }),
+      bazaars: await Bazaar.find({ end_date: { $gte: now },
+            archived: "False" }),
       //"gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
       platform_booths: await PlatformApplication.find({
         status: "approved",
         end_date: { $gte: now },
+            archived: "False"
       }),
       trips: await Trip.find(
-        { endTime: { $gte: now } },
+        { endTime: { $gte: now },
+            archived: "False" },
         "-__v -participants.email -participants.password -participants.__v " +
           "-participants.verified -participants.state -participants.token -participants.company_name"
       ),
       workshops: await workShop.find(
-        { status: "Published", endDate: { $gte: now } },
+        { status: "Published", endDate: { $gte: now },
+            archived: "False" },
         "-professors.password -__v -attendees.email " +
           "-attendees.password -attendees.__v " +
           "-attendees.verified -attendees.state " +
           "-attendees.token -attendees.company_name"
       ),
-      conferences: await conference.find({ endDate: { $gte: now } }),
+      conferences: await conference.find({ endDate: { $gte: now },
+            archived: "False" }),
     };
     return events;
   } catch (err) {
@@ -320,11 +327,13 @@ async function searchAllEvents(name, types) {
         ? await PlatformApplication.find({
             status: "approved",
             name: event_name,
+            archived: "False"
           })
         : [],
       trips: types.includes("Trips")
         ? await Trip.find(
-            { name: event_name },
+            { name: event_name,
+            archived: "False" },
             "-__v -participants.email " +
               "-participants.password -participants.__v " +
               "-participants.verified -participants.state " +
@@ -344,6 +353,7 @@ async function searchAllEvents(name, types) {
                   ],
                 },
               ],
+              archived: "False"
             },
             "-professors.password -__v -attendees.email " +
               "-attendees.password -attendees.__v " +
@@ -352,7 +362,9 @@ async function searchAllEvents(name, types) {
           )
         : [],
       conferences: types.includes("Conferences")
-        ? await conference.find({ name: event_name })
+        ? await conference.find({ 
+            name: event_name,
+            archived: "False" })
         : [],
     };
     return matches;
@@ -385,11 +397,13 @@ async function searchUpcomingEvents(name, types) {
             status: "approved",
             name: event_name,
             end_date: { $gte: now },
+            archived: "False"
           })
         : [],
       trips: types.includes("Trips")
         ? await Trip.find(
-            { name: event_name, endTime: { $gte: now } },
+            { name: event_name, endTime: { $gte: now },
+              archived: "False" },
             "-__v -participants.email " +
               "-participants.password -participants.__v " +
               "-participants.verified -participants.state " +
@@ -410,6 +424,7 @@ async function searchUpcomingEvents(name, types) {
                   ],
                 },
               ],
+              archived: "False"
             },
             "-professors.password -__v -attendees.email " +
               "-attendees.password -attendees.__v " +
@@ -418,7 +433,8 @@ async function searchUpcomingEvents(name, types) {
           )
         : [],
       conferences: types.includes("Conferences")
-        ? await conference.find({ name: event_name, endDate: { $gte: now } })
+        ? await conference.find({ name: event_name, endDate: { $gte: now },
+            archived: "False" })
         : [],
     };
     return matches;
@@ -531,5 +547,25 @@ export async function blockUser(req, res, next) {
     );
   } catch (err) {
     next(err);
+  }
+}
+
+export async function archiveEvent(req, res, next){
+  const {id, type} = req.body;
+  console.log("id: ", id);
+  console.log("type: ", type);
+  switch(type){
+    case "bazaar": await Bazaar.findByIdAndUpdate(id, {archived: "True"});
+      break;
+    case "conference": await conference.findByIdAndUpdate(id, {archived: "True"});
+      break;
+    case "trip": await Trip.findByIdAndUpdate(id, {archived: "True"});
+      break;
+    case "workshop": await workShop.findByIdAndUpdate(id, {archived: "True"});
+      break;
+    case "gym session": await GymSession.findByIdAndUpdate(id, {archived: "True"});
+      break;
+    case "platform booth": await PlatformApplication.findByIdAndUpdate(id, {archived: "True"});
+      break;
   }
 }
