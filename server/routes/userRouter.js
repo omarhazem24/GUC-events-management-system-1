@@ -6,6 +6,7 @@ import {
   fetch,
   fetchByToken,
   getEvents,
+  getUserNotifications,
   joinOrLeaveGymSession,
   joinOrLeaveTrip,
   joinOrLeaveWorkshop,

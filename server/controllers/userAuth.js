@@ -2,15 +2,18 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { Bazaar } from "../models/bazaar.js";
 import { conference } from "../models/conference.js";
+import { GymSession } from "../models/gymSessions.js";
 import { notification } from "../models/notifications.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
-import { GymSession } from "../models/gymSessions.js";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 import { workShop } from "../models/workShop.js";
-import { sendVerificationEmail, sendCancellationEmail, sendEditEmail } from "../utility.js";
-import { GymSession } from "../models/gymSessions.js";
+import {
+  sendCancellationEmail,
+  sendEditEmail,
+  sendVerificationEmail,
+} from "../utility.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -39,15 +42,19 @@ export async function verifyEmail(req, res, next) {
 }
 
 export async function cancellationEmail(req, res, next) {
-  try{
+  try {
     const { email } = req.body;
     const result = await sendCancellationEmail(email);
     if (result.success) {
-      return res.status(200).json({ message: "Cancellation email sent successfully" });
+      return res
+        .status(200)
+        .json({ message: "Cancellation email sent successfully" });
     } else {
-      return res.status(400).json({ message: "Failed to send cancellation email" });
+      return res
+        .status(400)
+        .json({ message: "Failed to send cancellation email" });
     }
-  }catch(err){
+  } catch (err) {
     next(err);
   }
 }
@@ -57,7 +64,9 @@ export async function updateEmail(req, res, next) {
     const { email } = req.body;
     const result = await sendEditEmail(email);
     if (result.success) {
-      return res.status(200).json({ message: "Update email sent successfully" });
+      return res
+        .status(200)
+        .json({ message: "Update email sent successfully" });
     } else {
       return res.status(400).json({ message: "Failed to send update email" });
     }
@@ -234,12 +243,14 @@ export async function getEvents(req, res, next) {
 async function getAllEvents() {
   try {
     const events = {
-      bazaars: await Bazaar.find({archived: "False"}),
+      bazaars: await Bazaar.find({ archived: "False" }),
       //"gym_sessions": await GymSession.find({}),
-      platform_booths: await PlatformApplication.find({ status: "approved",
-            archived: "False" }),
+      platform_booths: await PlatformApplication.find({
+        status: "approved",
+        archived: "False",
+      }),
       trips: await Trip.find(
-        {archived: "False"},
+        { archived: "False" },
         "-__v -participants.email -participants.password -participants.__v " +
           "-participants.verified -participants.state -participants.token -participants.company_name"
       ),
@@ -250,7 +261,7 @@ async function getAllEvents() {
           "-attendees.verified -attendees.state " +
           "-attendees.token -attendees.company_name"
       ),
-      conferences: await conference.find({archived: "False"}),
+      conferences: await conference.find({ archived: "False" }),
     };
     return events;
   } catch (err) {
@@ -262,30 +273,32 @@ async function getUpcomingEvents() {
   try {
     const now = new Date();
     const events = {
-      bazaars: await Bazaar.find({ end_date: { $gte: now },
-            archived: "False" }),
+      bazaars: await Bazaar.find({
+        end_date: { $gte: now },
+        archived: "False",
+      }),
       //"gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
       platform_booths: await PlatformApplication.find({
         status: "approved",
         end_date: { $gte: now },
-            archived: "False"
+        archived: "False",
       }),
       trips: await Trip.find(
-        { endTime: { $gte: now },
-            archived: "False" },
+        { endTime: { $gte: now }, archived: "False" },
         "-__v -participants.email -participants.password -participants.__v " +
           "-participants.verified -participants.state -participants.token -participants.company_name"
       ),
       workshops: await workShop.find(
-        { status: "Published", endDate: { $gte: now },
-            archived: "False" },
+        { status: "Published", endDate: { $gte: now }, archived: "False" },
         "-professors.password -__v -attendees.email " +
           "-attendees.password -attendees.__v " +
           "-attendees.verified -attendees.state " +
           "-attendees.token -attendees.company_name"
       ),
-      conferences: await conference.find({ endDate: { $gte: now },
-            archived: "False" }),
+      conferences: await conference.find({
+        endDate: { $gte: now },
+        archived: "False",
+      }),
     };
     return events;
   } catch (err) {
@@ -327,13 +340,12 @@ async function searchAllEvents(name, types) {
         ? await PlatformApplication.find({
             status: "approved",
             name: event_name,
-            archived: "False"
+            archived: "False",
           })
         : [],
       trips: types.includes("Trips")
         ? await Trip.find(
-            { name: event_name,
-            archived: "False" },
+            { name: event_name, archived: "False" },
             "-__v -participants.email " +
               "-participants.password -participants.__v " +
               "-participants.verified -participants.state " +
@@ -353,7 +365,7 @@ async function searchAllEvents(name, types) {
                   ],
                 },
               ],
-              archived: "False"
+              archived: "False",
             },
             "-professors.password -__v -attendees.email " +
               "-attendees.password -attendees.__v " +
@@ -362,9 +374,10 @@ async function searchAllEvents(name, types) {
           )
         : [],
       conferences: types.includes("Conferences")
-        ? await conference.find({ 
+        ? await conference.find({
             name: event_name,
-            archived: "False" })
+            archived: "False",
+          })
         : [],
     };
     return matches;
@@ -397,13 +410,12 @@ async function searchUpcomingEvents(name, types) {
             status: "approved",
             name: event_name,
             end_date: { $gte: now },
-            archived: "False"
+            archived: "False",
           })
         : [],
       trips: types.includes("Trips")
         ? await Trip.find(
-            { name: event_name, endTime: { $gte: now },
-              archived: "False" },
+            { name: event_name, endTime: { $gte: now }, archived: "False" },
             "-__v -participants.email " +
               "-participants.password -participants.__v " +
               "-participants.verified -participants.state " +
@@ -424,7 +436,7 @@ async function searchUpcomingEvents(name, types) {
                   ],
                 },
               ],
-              archived: "False"
+              archived: "False",
             },
             "-professors.password -__v -attendees.email " +
               "-attendees.password -attendees.__v " +
@@ -433,8 +445,11 @@ async function searchUpcomingEvents(name, types) {
           )
         : [],
       conferences: types.includes("Conferences")
-        ? await conference.find({ name: event_name, endDate: { $gte: now },
-            archived: "False" })
+        ? await conference.find({
+            name: event_name,
+            endDate: { $gte: now },
+            archived: "False",
+          })
         : [],
     };
     return matches;
@@ -468,33 +483,51 @@ export async function joinOrLeaveTrip(req, res, next) {
 
 export async function joinOrLeaveWorkshop(req, res, next) {
   const { workshop_id, action, user_id } = req.body;
-  try{
-      if(action === "add"){
-        const user_to_add = await user.findById({_id: user_id});
-        await workShop.findByIdAndUpdate({_id: workshop_id}, { $addToSet: { attendees: user_to_add } });
-        res.status(200).json( {message: "registered for workshop successfully"} );
-      }else{
-        await workShop.findByIdAndUpdate({_id: workshop_id}, { $pull: { attendees: {_id: user_id } } });
-        res.status(200).json( {message: "unregistered for workshop successfully"} );
-      }
-      next()
-  }catch(err){
+  try {
+    if (action === "add") {
+      const user_to_add = await user.findById({ _id: user_id });
+      await workShop.findByIdAndUpdate(
+        { _id: workshop_id },
+        { $addToSet: { attendees: user_to_add } }
+      );
+      res.status(200).json({ message: "registered for workshop successfully" });
+    } else {
+      await workShop.findByIdAndUpdate(
+        { _id: workshop_id },
+        { $pull: { attendees: { _id: user_id } } }
+      );
+      res
+        .status(200)
+        .json({ message: "unregistered for workshop successfully" });
+    }
+    next();
+  } catch (err) {
     next(err);
   }
 }
-export async function joinOrLeaveGymSession(req, res, next){
+export async function joinOrLeaveGymSession(req, res, next) {
   const { gym_session_id, action, user_id } = req.body;
-  try{
-      if(action === "add"){
-        const user_to_add = await user.findById({_id: user_id});
-        await GymSession.findByIdAndUpdate({_id: gym_session_id}, { $addToSet: { participants: user_to_add } });
-        res.status(200).json( {message: "Registered to gym session successfully"} );
-      }else{
-        await GymSession.findByIdAndUpdate({_id: gym_session_id}, { $pull: { participants: {_id: user_id } } });
-        res.status(200).json( {message: "Unregistered from gym session successfully"} );
-      }
-      next()
-  }catch(err){
+  try {
+    if (action === "add") {
+      const user_to_add = await user.findById({ _id: user_id });
+      await GymSession.findByIdAndUpdate(
+        { _id: gym_session_id },
+        { $addToSet: { participants: user_to_add } }
+      );
+      res
+        .status(200)
+        .json({ message: "Registered to gym session successfully" });
+    } else {
+      await GymSession.findByIdAndUpdate(
+        { _id: gym_session_id },
+        { $pull: { participants: { _id: user_id } } }
+      );
+      res
+        .status(200)
+        .json({ message: "Unregistered from gym session successfully" });
+    }
+    next();
+  } catch (err) {
     next(err);
   }
 }
@@ -550,22 +583,28 @@ export async function blockUser(req, res, next) {
   }
 }
 
-export async function archiveEvent(req, res, next){
-  const {id, type} = req.body;
+export async function archiveEvent(req, res, next) {
+  const { id, type } = req.body;
   console.log("id: ", id);
   console.log("type: ", type);
-  switch(type){
-    case "bazaar": await Bazaar.findByIdAndUpdate(id, {archived: "True"});
+  switch (type) {
+    case "bazaar":
+      await Bazaar.findByIdAndUpdate(id, { archived: "True" });
       break;
-    case "conference": await conference.findByIdAndUpdate(id, {archived: "True"});
+    case "conference":
+      await conference.findByIdAndUpdate(id, { archived: "True" });
       break;
-    case "trip": await Trip.findByIdAndUpdate(id, {archived: "True"});
+    case "trip":
+      await Trip.findByIdAndUpdate(id, { archived: "True" });
       break;
-    case "workshop": await workShop.findByIdAndUpdate(id, {archived: "True"});
+    case "workshop":
+      await workShop.findByIdAndUpdate(id, { archived: "True" });
       break;
-    case "gym session": await GymSession.findByIdAndUpdate(id, {archived: "True"});
+    case "gym session":
+      await GymSession.findByIdAndUpdate(id, { archived: "True" });
       break;
-    case "platform booth": await PlatformApplication.findByIdAndUpdate(id, {archived: "True"});
+    case "platform booth":
+      await PlatformApplication.findByIdAndUpdate(id, { archived: "True" });
       break;
   }
 }
