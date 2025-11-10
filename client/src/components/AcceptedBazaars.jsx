@@ -231,6 +231,7 @@ const AcceptedBazaars = ({ vendorId = "" }) => {
               <ApplicationDetails
                   application={selectedApp}
                   onClose={() => setSelectedApp(null)}
+                  flag={'bazaar'}
                 />
               )}
         </main>

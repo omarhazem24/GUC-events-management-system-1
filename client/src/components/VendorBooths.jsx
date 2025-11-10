@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { viewPlatformApplications } from "../api";
 import BoothApplication from "./BoothApplication";
+import ApplicationDetails from "./ApplicationDetails";
 import "../css/Bazaars.css";
 
 // const getDefaultVendorId = () => {
@@ -18,6 +19,7 @@ const VendorBooths = ({ vendorId }) => {
   const [showBoothApp, setShowBoothApp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [ selectedApp, setSelectedApp ] = useState(null);
 
   const fetchApps = async () => {
     setLoading(true);
@@ -73,6 +75,10 @@ const VendorBooths = ({ vendorId }) => {
           <button className="btn" onClick={() => setShowBoothApp(true)}>
             Apply for Booth
           </button>
+
+          <button className="bzr-button" onClick={fetchApps} disabled={loading} aria-label="Refresh list">
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
         </div>
       </div>
 
@@ -85,7 +91,17 @@ const VendorBooths = ({ vendorId }) => {
           : apps.length === 0
           ? <Empty />
           : apps.map((app) => (
-              <article className="bzr-card" key={app._id}>
+              <article className="bzr-card" 
+                    key={app._id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      setSelectedApp(app);
+                    }}
+                    onKeyDown={(e) => e.key === "Enter" && (
+                      setSelectedApp(app)
+                    )}
+              >
                 <div className="bzr-card-head">
                   <h2>{app.name || "Unnamed booth"}</h2>
                   <StatusBadge status={app.status} />
@@ -122,6 +138,15 @@ const VendorBooths = ({ vendorId }) => {
                 )}
               </article>
             ))}
+
+            {selectedApp && (
+              <ApplicationDetails
+                  application={selectedApp}
+                  onClose={() => setSelectedApp(null)}
+                  flag={'booth'}
+                />
+            )}
+            
       </main>
 
       {showBoothApp && (

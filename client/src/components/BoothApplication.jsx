@@ -1,28 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
-import { applyPlatformBooth } from "../api"; 
+import { applyPlatformBooth } from "../api";
 import "../css/Bazaars.css";
-import Platformimage from '../assets/Platform.png';
+import Platformimage from "../assets/Platform.png";
 
 const getDefaultVendorId = () => {
   try {
     const stored = JSON.parse(localStorage.getItem("user"));
     return stored?.vendor_id || stored?._id || stored?.id || "";
-  } catch { return ""; }
+  } catch {
+    return "";
+  }
 };
 
 const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
-  const [name, setName] = useState("");                    
+  const [name, setName] = useState("");
   const [vendor_id, setVendorId] = useState(vendorId ?? getDefaultVendorId());
   const [booth_size, setBoothSize] = useState("2x2");
 
-  const [participants, setParticipants] = useState([{ name: "", email: "" }]);
+  const [participants, setParticipants] = useState([{ name: "", email: "", idFile: null }]);
   const canAddParticipant = participants.length < 5;
   const canRemoveParticipant = participants.length > 1;
 
-  const [start_date, setStartDate] = useState("");         
-  const [end_date, setEndDate] = useState("");              
-  const [setup_duration, setSetupDuration] = useState("");   
-  const [setup_location, setSetupLocation] = useState("");   
+  const [start_date, setStartDate] = useState("");
+  const [end_date, setEndDate] = useState("");
+  const [setup_duration, setSetupDuration] = useState("");
+  const [setup_location, setSetupLocation] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -37,20 +39,22 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
     if (vendorId && vendorId !== vendor_id) setVendorId(vendorId);
   }, [vendorId]);
 
-  const names = useMemo(() => participants.map(p => p.name.trim()), [participants]);
-  const emails = useMemo(() => participants.map(p => p.email.trim()), [participants]);
+  const names = useMemo(() => participants.map((p) => p.name.trim()).filter(Boolean), [participants]);
+  const emails = useMemo(() => participants.map((p) => p.email.trim()).filter(Boolean), [participants]);
 
   const updateParticipant = (i, field, value) => {
-    setParticipants(prev => {
+    setParticipants((prev) => {
       const copy = [...prev];
       copy[i] = { ...copy[i], [field]: value };
       return copy;
     });
   };
+
   const addParticipant = () =>
-    canAddParticipant && setParticipants(p => [...p, { name: "", email: "" }]);
+    canAddParticipant && setParticipants((p) => [...p, { name: "", email: "", idFile: null }]);
+
   const removeParticipant = (i) =>
-    canRemoveParticipant && setParticipants(p => p.filter((_, idx) => idx !== i));
+    canRemoveParticipant && setParticipants((p) => p.filter((_, idx) => idx !== i));
 
   const validate = () => {
     if (!name.trim()) return "Booth name is required.";
@@ -59,37 +63,16 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
 
     if (participants.length < 1 || participants.length > 5)
       return "You must list between 1 and 5 participants.";
-    if (participants.some(p => !p.name.trim() || !p.email.trim()))
+    if (participants.some((p) => !p.name.trim() || !p.email.trim()))
       return "All names and emails are required.";
-    const bad = participants.find(p => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim()));
+    const bad = participants.find((p) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim()));
     if (bad) return "Please provide valid email addresses.";
-    if (names.length !== emails.length)
-      return "Names and emails must have the same count.";
+    if (names.length !== emails.length) return "Names and emails must have the same count.";
 
     if (!start_date || !end_date) return "Start and end date/time are required.";
-    if (new Date(end_date) < new Date(start_date))
-      return "End date/time must be after start date/time.";
-
-    if (setup_duration.trim()) {
-      const sd = setup_duration.trim();
-      const m = sd.match(/^(\d+(?:\.\d+)?)(?:\s*)(w|weeks?|d|days?|h|hours?|m|minutes?|mins?)$/i);
-      if (!m) return "Invalid setup duration. Use a number with units: w/weeks, d/days, h/hours, or m/minutes (e.g. '2w', '14d', '48h', '60m').";
-
-      const value = parseFloat(m[1]);
-      const unit = m[2].toLowerCase();
-
-      let weeks;
-      if (unit.startsWith("w")) weeks = value;
-      else if (unit.startsWith("d")) weeks = value / 7;
-      else if (unit.startsWith("h")) weeks = value / (24 * 7);
-      else weeks = value / (60 * 24 * 7);
-
-      if (weeks < 1 || weeks > 4) return "Setup duration must be between 1 and 4 weeks.";
-    }
-
+    if (new Date(end_date) < new Date(start_date)) return "End date/time must be after start date/time.";
     return null;
   };
-
 
   function addLocal(date, { minutes = 0 } = {}) {
     const d = new Date(date);
@@ -146,23 +129,30 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
     e.preventDefault();
     setError(null);
     const msg = validate();
-    if (msg) { setError(msg); return; }
+    if (msg) {
+      setError(msg);
+      return;
+    }
 
     setSubmitting(true);
     try {
-      const payload = {
-        name: name.trim(),
-        vendor_id,
-        booth_size,
-        names,                   
-        emails,                      
-        start_date: new Date(start_date).toISOString(),
-        end_date: new Date(end_date).toISOString(),
-        setup_duration: setup_duration.trim() || undefined,
-        setup_location: setup_location.trim() || undefined,
-      };
+      const form = new FormData();
+      form.append("name", name.trim());
+      form.append("vendor_id", vendor_id);
+      form.append("booth_size", booth_size);
+      form.append("start_date", new Date(start_date).toISOString());
+      form.append("end_date", new Date(end_date).toISOString());
+      if (setup_duration.trim()) form.append("setup_duration", setup_duration.trim());
+      if (setup_location.trim()) form.append("setup_location", setup_location.trim());
 
-      const { data } = await applyPlatformBooth(vendorId, payload);
+      names.forEach((n) => form.append("names[]", n));
+      emails.forEach((em) => form.append("emails[]", em));
+
+      participants.forEach((p) => {
+        if (p.idFile) form.append("ids", p.idFile);
+      });
+
+      const { data } = await applyPlatformBooth(vendorId, form);
       onSuccess?.(data);
       onClose?.();
     } catch (err) {
@@ -188,11 +178,12 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
       >
         <header className="bzr-modal-header">
           <h2>Platform Booth</h2>
-          <button className="bzr-close" onClick={onClose} aria-label="Close">×</button>
+          <button className="bzr-close" onClick={onClose} aria-label="Close">
+            ×
+          </button>
         </header>
 
         {error && <div className="bzr-alert">{error}</div>}
-
 
         <div className="booth-content-wrapper">
           <form className="bzr-form" onSubmit={submit}>
@@ -232,6 +223,11 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                       value={p.email}
                       onChange={(e) => updateParticipant(i, "email", e.target.value)}
                     />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => updateParticipant(i, "idFile", e.target.files?.[0] ?? null)}
+                    />
                     <div className="bzr-row-actions">
                       <button
                         type="button"
@@ -239,14 +235,18 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                         onClick={() => removeParticipant(i)}
                         disabled={!canRemoveParticipant}
                         title="Remove participant"
-                      >−</button>
+                      >
+                        −
+                      </button>
                       <button
                         type="button"
                         className="btn secondary"
                         onClick={addParticipant}
                         disabled={!canAddParticipant}
                         title="Add participant"
-                      >＋</button>
+                      >
+                        ＋
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -274,16 +274,19 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
             </div>
 
             <div className="bzr-actions">
-              <button type="button" className="btn secondary" onClick={onClose}>Cancel</button>
+              <button type="button" className="btn secondary" onClick={onClose}>
+                Cancel
+              </button>
               <button type="submit" className="bzr-btn primary" disabled={submitting}>
                 {submitting ? "Submitting…" : "Submit platform request"}
               </button>
             </div>
-        </form>
-        <img src={Platformimage} className="platform-image" alt="Platform" />
+          </form>
+
+          <img src={Platformimage} className="platform-image" alt="Platform" />
+        </div>
       </div>
     </div>
-  </div>
   );
 };
 

@@ -24,6 +24,14 @@ const platform_application = new mongoose.Schema({
       message: "Emails array length must match names array length."
     }
   },
+  ids: {
+    type: [String],
+    validate: {
+      validator(v) { return Array.isArray(v) && v.length <= this.names.length; },
+      message: "IDs array length must match names array length."
+    }
+  },
+
   start_date: { type: Date, required: true },
   end_date: { type: Date, required: true },
   setup_duration: { type: String },

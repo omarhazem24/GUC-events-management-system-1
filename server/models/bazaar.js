@@ -28,6 +28,14 @@ const attendee_schema = new mongoose.Schema({
       },
       message: "Emails array length must match names array length.",
     },
+
+    ids: {
+      type: [String],
+      validate: {
+        validator(v) { return Array.isArray(v) && v.length <= this.names.length; },
+        message: "IDs array length must match names array length."
+      }
+    },
   },
 
   // 🆕 Vendor participation tracking

@@ -2,6 +2,11 @@ import cors from "cors";
 import express from "express";
 import morgan from "morgan";
 
+import upload from "../config/upload.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import { uploadsDir } from "../config/upload.js";
+
 import { getAllUsers, sendEmail } from "../controllers/admin.js";
 import { boom, meow, verifyEmail } from "../controllers/userAuth.js";
 import {
@@ -60,6 +65,21 @@ app.post("/acceptWorkshop/:id", acceptWorkshop);
 app.post("/rejectWorkshop/:id", rejectWorkshop);
 app.post("/requestWorkshopEdits/:id", requestWorkshopEdits);
 app.delete("/workShops/:id", deleteWorkshop);
+
+
+//multer setup for file uploads
+//moved to upload.js
+
+app.post("/upload", upload.single("file"), (req, res) => {
+  console.log(req.body);
+  console.log(req.file);
+  res.json({ filePath: req.file.path });
+});
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname  = path.dirname(__filename);
+app.use("/uploads", express.static(uploadsDir));
+
 
 // Error-handling middleware (must be last)
 app.use((err, req, res, next) => {

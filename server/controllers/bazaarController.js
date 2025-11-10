@@ -1,6 +1,7 @@
 import { Application } from "../models/application.js";
 import { Bazaar } from "../models/bazaar.js";
 import { PlatformApplication } from "../models/platformBooth.js";
+import path from "path";
 
 const { user } = await import("../models/user.js");
 
@@ -71,59 +72,54 @@ export async function viewBazaar(req, res, next) {
     next(err);
   }
 }
+
+
 export async function applyBazaar(req, res, next) {
   try {
     const bazaar = await Bazaar.findById(req.params.id);
     if (!bazaar) return res.status(404).json({ message: "Bazaar not found" });
 
-    if (
-      bazaar.registration_deadline &&
-      new Date() > bazaar.registration_deadline
-    ) {
-      return res
-        .status(400)
-        .json({ message: "Registration deadline has passed" });
+    let names = req.body.names;
+    let emails = req.body.emails;
+
+    if (req.body.participants) {
+      const parsed = JSON.parse(req.body.participants);
+      names = parsed.map(p => (p.name || "").trim());
+      emails = parsed.map(p => (p.email || "").trim());
+    } else {
+      if (!Array.isArray(names) && typeof names === "string") names = [names];
+      if (!Array.isArray(emails) && typeof emails === "string") emails = [emails];
     }
 
-    if (
-      req.body.names.length < 1 ||
-      req.body.names.length > 5 ||
-      req.body.emails.length !== req.body.names.length
-    ) {
+    if (!Array.isArray(names) || names.length < 1 || names.length > 5) {
+      return res.status(400).json({ message: "Invalid names or emails" });
+    }
+    if (!Array.isArray(emails) || emails.length !== names.length) {
       return res.status(400).json({ message: "Invalid names or emails" });
     }
 
     const vendorId = req.body.vendor_id;
-    if (!vendorId) {
-      return res.status(400).json({ message: "vendor_id is required" });
-    }
+    if (!vendorId) return res.status(400).json({ message: "vendor_id is required" });
 
     const vendor = await user.findById(vendorId).lean();
-    if (!vendor) {
-      return res.status(404).json({ message: "Vendor not found" });
-    }
+    if (!vendor) return res.status(404).json({ message: "Vendor not found" });
 
-    const cname = vendor.company_name || "";
+    const ids = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
 
-    try{
-        const application = await Application.create({
-          bazaar: bazaar._id,
-          bazaar_name: bazaar.name,
-          vendor_id: vendorId,
-          company_name: cname,
-          booth_size: req.body.booth_size,
-          names: req.body.names,
-          emails: req.body.emails,
-        });
-        res.status(201).json({ message: "Application submitted", application });
-        return;
-    }catch(error){
-      if(error.code === 11000){
-        res.status(409).json({ message: "You already applied for this bazaar" });
-        return
-      }
-    }
+    const application = await Application.create({
+      bazaar: bazaar._id,
+      bazaar_name: bazaar.name,
+      vendor_id: vendorId,
+      company_name: vendor.company_name || "",
+      booth_size: req.body.booth_size,
+      names,
+      emails,
+      ids,
+    });
+
+    return res.status(201).json({ message: "Application submitted", application });
   } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ message: "You already applied for this bazaar" });
     next(err);
   }
 }
@@ -170,6 +166,7 @@ export async function applyPlatformBooth(req, res, next) {
       booth_size: req.body.booth_size,
       names: req.body.names,
       emails: req.body.emails,
+      ids: (req.files || []).map(f => `/uploads/${path.basename(f.path)}`),
       start_date: req.body.start_date,
       end_date: req.body.end_date,
       setup_duration: req.body.setup_duration,
@@ -183,24 +180,38 @@ export async function applyPlatformBooth(req, res, next) {
 
 export async function cancelParticipationRequest(req, res, next) {
   try {
-    const { vendorId, bazaarId } = req.params;
-    const applicationRecord = await Application.findOne({ bazaar: bazaarId, vendor_id: vendorId });
-    if(!applicationRecord){
-      return res.status(404).json({ message: "Application not found" });
-    }
-    const bazaar = await Bazaar.findById(bazaarId);
-    if(!bazaar){
-      return res.status(404).json({ message: "Bazaar not found" });
+    const { vendorId, bazaarId, flag, name } = req.query;
+    
+    if (flag === "booth") {
+      if (!vendorId || !name) {
+        return res.status(400).json({ message: "vendorId and name are required for booth cancellation" });
+      }
+
+      const platformBooth = await PlatformApplication.findOne({ vendor_id: vendorId, name });
+      if (!platformBooth) return res.status(404).json({ message: "Application not found" });
+      if (platformBooth.status !== "pending")
+        return res.status(400).json({ message: "Only pending requests can be cancelled" });
+
+      await PlatformApplication.findByIdAndDelete(platformBooth._id);
+      return res.status(200).json({ message: "Participation request cancelled successfully" });
     }
 
-    if (applicationRecord.status !== "pending") {
-      return res.status(400).json({ message: "Only pending requests can be cancelled" });
+    if (!vendorId || !bazaarId) {
+      return res.status(400).json({ message: "vendorId and bazaarId are required for bazaar cancellation" });
     }
+
+    const applicationRecord = await Application.findOne({ bazaar: bazaarId, vendor_id: vendorId });
+    if (!applicationRecord) return res.status(404).json({ message: "Application not found" });
+
+    const bazaar = await Bazaar.findById(bazaarId);
+    if (!bazaar) return res.status(404).json({ message: "Bazaar not found" });
+
+    if (applicationRecord.status !== "pending")
+      return res.status(400).json({ message: "Only pending requests can be cancelled" });
 
     await Application.findByIdAndDelete(applicationRecord._id);
     return res.status(200).json({ message: "Participation request cancelled successfully" });
-
-  } catch(err){
+  } catch (err) {
     return next(err);
   }
 }
