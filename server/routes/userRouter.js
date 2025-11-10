@@ -21,6 +21,8 @@ import {
   updateEmail,
   applyLoyaltyProgram,
   cancelLoyaltyProgramApplication,
+  approveLoyaltyProgram,
+  rejectLoyaltyProgram,
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -45,6 +47,8 @@ router.post("/getUserNotifications", getUserNotifications);
 router.post("/blockUser", blockUser);
 router.post("/archive-event", archiveEvent)
 router.post("/apply-loyalty-program", applyLoyaltyProgram);
+router.post("/approve-loyalty-program", approveLoyaltyProgram);
+router.post("/reject-loyalty-program", rejectLoyaltyProgram);
 router.post("/cancel-loyalty-program", cancelLoyaltyProgramApplication);
 
 export default router;

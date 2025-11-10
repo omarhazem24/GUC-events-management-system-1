@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 const loyalty_program_schema = new mongoose.Schema({
+  status: { type: String, enum: ["Pending", "Approved", "Rejected"], default: "Pending" },
   discount_rate: { type: Number, required: true },
   promo_code: { type: String, required: true },
   terms_conditions: { type: String, required: true }

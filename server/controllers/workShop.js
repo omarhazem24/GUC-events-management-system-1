@@ -36,16 +36,16 @@ export async function createWorkShop(req, res, next) {
 
     console.log(eventOffices);
 
-    for (const office of eventOffices) {
+  for (const office of eventOffices) {
       console.log(`EMAIL: ${office.email}`);
       console.log(`CREATED BY: ${obj.createdBy}`);
       console.log(`NAME: ${obj.name}`);
 
-      await notification.create({
-        email: office.email,
-        title: "WorkShop Created",
-        message: `Professor ${obj.createdBy} has created a new workshop (${obj.name}).`,
-      });
+      await notification.findOneAndUpdate(
+        { email: office.email },
+        { $push: { notifications: { title: "WorkShop Created", message: `Professor ${obj.createdBy} has created a new workshop (${obj.name}).`, read: false, createdAt: new Date() } } },
+        { upsert: true, new: true }
+      );
     }
 
     res.status(201).json({
@@ -139,11 +139,11 @@ export async function acceptWorkshop(req, res, next) {
       status: "Published",
     });
 
-    const notifications = await notification.create({
-      email: records.createdBy,
-      title: "WorkShop Accepted",
-      message: `The WorkShop you have created (${records.name}) has been accepted`,
-    });
+    await notification.findOneAndUpdate(
+      { email: records.createdBy },
+      { $push: { notifications: { title: "WorkShop Accepted", message: `The WorkShop you have created (${records.name}) has been accepted`, read: false, createdAt: new Date() } } },
+      { upsert: true, new: true }
+    );
 
     // console.log(records);
     res.status(200).json({ workShops: records });
@@ -158,11 +158,11 @@ export async function rejectWorkshop(req, res, next) {
       status: "Rejected",
     });
 
-    const notifications = await notification.create({
-      email: records.createdBy,
-      title: "WorkShop Rejected",
-      message: `The WorkShop you have created (${records.name}) has been Rejected`,
-    });
+    await notification.findOneAndUpdate(
+      { email: records.createdBy },
+      { $push: { notifications: { title: "WorkShop Rejected", message: `The WorkShop you have created (${records.name}) has been Rejected`, read: false, createdAt: new Date() } } },
+      { upsert: true, new: true }
+    );
     // console.log(records);
     res.status(200).json({ workShops: records });
   } catch (err) {

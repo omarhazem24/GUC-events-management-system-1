@@ -130,6 +130,9 @@ export default function ApplyLoyalty() {
 							<div><strong>Promo:</strong> {lp.promo_code}</div>
 							<div><strong>Discount:</strong> {lp.discount_rate}%</div>
 							<div><strong>Terms:</strong> {lp.terms_conditions}</div>
+							{lp.status && (
+								<div style={{ marginTop: 6 }}><strong>Status:</strong> {lp.status}</div>
+							)}
 						</div>
 					))}
 					<button type="button" onClick={handleCancel} disabled={actionLoading}>{actionLoading ? 'Cancelling...' : 'Cancel Application'}</button>

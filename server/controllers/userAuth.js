@@ -558,10 +558,9 @@ export async function viewMyRegisteredEvents(req, res, next) {
 export async function getUserNotifications(req, res, next) {
   console.log(req);
   try {
-    const notifications = await notification.find({
-      email: req.body.email,
-    });
-    res.status(200).json(notifications);
+    const doc = await notification.findOne({ email: req.body.email });
+    const items = (doc && Array.isArray(doc.notifications)) ? doc.notifications.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) : [];
+    res.status(200).json(items);
   } catch (err) {
     next(err);
   }
@@ -613,33 +612,105 @@ export async function applyLoyaltyProgram(req, res, next) {
     if (!userRecord) {
       return res.status(404).json({ message: "User not found" });
     }
-    userRecord.loyalty_program.push(loyalty_program);
+    // mark the submitted loyalty program as pending approval
+    const lp = { ...loyalty_program, status: "Pending", submittedAt: new Date() };
+    userRecord.loyalty_program.push(lp);
     await userRecord.save();
-
-    // Notify all students, staff, TAs and professors about the new promo
+    // Notify Admins and Events Office users about the pending request
     try {
-      const recipients = await user.find({ role: { $in: ["Student", "TA", "Professor", "Staff"] } });
-      const title = `New Promo: ${loyalty_program.promo_code || "Loyalty Program"}`;
+      const recipients = await user.find({ role: { $in: ["Admin", "Events Office"] } });
+      const title = `Loyalty Program Pending: ${lp.promo_code || "Loyalty Program"}`;
       const vendorName = userRecord.company_name || `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() || userRecord.email;
-      const message = `${vendorName} has added a new promo code (${loyalty_program.promo_code}) offering ${loyalty_program.discount_rate}% off. Terms: ${loyalty_program.terms_conditions || "N/A"}`;
-
-      // Use upsert to avoid duplicate-key errors if a notification for the same email exists
+      const message = `${vendorName} has submitted a new promo code request (${lp.promo_code}) offering ${lp.discount_rate}% off. Review and approve to make it active.`;
       for (const r of recipients) {
         await notification.findOneAndUpdate(
           { email: r.email },
-          { title, message },
+          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
           { upsert: true, new: true }
         );
       }
     } catch (notifErr) {
-      console.error("Failed to create notifications:", notifErr);
-      // don't fail the main request if notifications fail
+      console.error("Failed to create admin notifications:", notifErr);
     }
 
-    return res.status(200).json({ message: "Loyalty program applied successfully" });
+    return res.status(200).json({ message: "Loyalty program submitted and is pending approval" });
   } catch (error) {
     next(error);
   }}
+
+export async function approveLoyaltyProgram(req, res, next) {
+  try {
+    const { user_id, promo_code } = req.body;
+    const userRecord = await user.findById(user_id);
+    if (!userRecord) return res.status(404).json({ message: "User not found" });
+
+    const idx = (userRecord.loyalty_program || []).findIndex((lp) => lp.promo_code === promo_code || lp._id?.toString() === promo_code);
+    if (idx === -1) return res.status(404).json({ message: "Loyalty program entry not found" });
+
+    // mark approved
+    userRecord.loyalty_program[idx].status = "Approved";
+    userRecord.loyalty_program[idx].approvedAt = new Date();
+    await userRecord.save();
+
+    // Notify all students, staff, TAs and professors about the new promo now that it's approved
+    try {
+      const recipients = await user.find({ role: { $in: ["Student", "TA", "Professor", "Staff"] } });
+      const lp = userRecord.loyalty_program[idx];
+      const title = `New Promo: ${lp.promo_code || "Loyalty Program"}`;
+      const vendorName = userRecord.company_name || `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() || userRecord.email;
+      const message = `${vendorName} has added a new promo code (${lp.promo_code}) offering ${lp.discount_rate}% off. Terms: ${lp.terms_conditions || "N/A"}`;
+      for (const r of recipients) {
+        await notification.findOneAndUpdate(
+          { email: r.email },
+          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+          { upsert: true, new: true }
+        );
+      }
+    } catch (notifErr) {
+      console.error("Failed to create notifications after approval:", notifErr);
+    }
+
+    return res.status(200).json({ message: "Loyalty program approved and notifications sent" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function rejectLoyaltyProgram(req, res, next) {
+  try {
+    const { user_id, promo_code, reason } = req.body;
+    const userRecord = await user.findById(user_id);
+    if (!userRecord) return res.status(404).json({ message: "User not found" });
+
+    const idx = (userRecord.loyalty_program || []).findIndex((lp) => lp.promo_code === promo_code || lp._id?.toString() === promo_code);
+    if (idx === -1) return res.status(404).json({ message: "Loyalty program entry not found" });
+
+    // mark rejected
+    userRecord.loyalty_program[idx].status = "Rejected";
+    userRecord.loyalty_program[idx].rejectedAt = new Date();
+    userRecord.loyalty_program[idx].rejectionReason = reason || "";
+    await userRecord.save();
+
+    // Notify vendor who submitted the promo about rejection
+    try {
+      const lp = userRecord.loyalty_program[idx];
+      const title = `Loyalty Promo Rejected: ${lp.promo_code || "Loyalty Program"}`;
+      const vendorEmail = userRecord.email;
+      const message = `Your promo (${lp.promo_code}) has been rejected. ${reason || "Please contact admin for details."}`;
+      await notification.findOneAndUpdate(
+        { email: vendorEmail },
+        { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+        { upsert: true, new: true }
+      );
+    } catch (notifErr) {
+      console.error("Failed to notify vendor about rejection:", notifErr);
+    }
+
+    return res.status(200).json({ message: "Loyalty program rejected" });
+  } catch (err) {
+    next(err);
+  }
+}
 
   export async function cancelLoyaltyProgramApplication(req, res, next) {
   try {
