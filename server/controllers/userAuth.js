@@ -615,6 +615,27 @@ export async function applyLoyaltyProgram(req, res, next) {
     }
     userRecord.loyalty_program.push(loyalty_program);
     await userRecord.save();
+
+    // Notify all students, staff, TAs and professors about the new promo
+    try {
+      const recipients = await user.find({ role: { $in: ["Student", "TA", "Professor", "Staff"] } });
+      const title = `New Promo: ${loyalty_program.promo_code || "Loyalty Program"}`;
+      const vendorName = userRecord.company_name || `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() || userRecord.email;
+      const message = `${vendorName} has added a new promo code (${loyalty_program.promo_code}) offering ${loyalty_program.discount_rate}% off. Terms: ${loyalty_program.terms_conditions || "N/A"}`;
+
+      // Use upsert to avoid duplicate-key errors if a notification for the same email exists
+      for (const r of recipients) {
+        await notification.findOneAndUpdate(
+          { email: r.email },
+          { title, message },
+          { upsert: true, new: true }
+        );
+      }
+    } catch (notifErr) {
+      console.error("Failed to create notifications:", notifErr);
+      // don't fail the main request if notifications fail
+    }
+
     return res.status(200).json({ message: "Loyalty program applied successfully" });
   } catch (error) {
     next(error);

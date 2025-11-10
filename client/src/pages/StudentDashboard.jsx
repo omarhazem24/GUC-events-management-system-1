@@ -38,6 +38,12 @@ export default function StudentDashboard() {
           <button onClick={goHome} className="trips-btn ghost">
             Home
           </button>
+          <button
+            onClick={() => navigate("/getUserNotifications")}
+            className="trips-btn ghost"
+          >
+            Notifications
+          </button>
           <button onClick={handleLogout} className="trips-btn danger">
             Logout
           </button>
