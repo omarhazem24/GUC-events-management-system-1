@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { logoutUser, getAllEvents, searchEvents, participateTrip, attendWorkshop, archiveEvent } from "../api.js";
-import useAuth from "../hooks/useAuth";
-import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
-import "../css/Trips.css";
-import "../css/EventsPage.css";
+import {
+  addToFav,
+  archiveEvent,
+  attendWorkshop,
+  getAllEvents,
+  logoutUser,
+  participateTrip,
+  searchEvents,
+} from "../api.js";
 import FeedbackModal from "../components/Feedback.jsx";
+import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
+import "../css/EventsPage.css";
+import "../css/Trips.css";
+import useAuth from "../hooks/useAuth";
 
 const EVENT_TYPE_KEYS = [
   "Workshops",
@@ -41,8 +49,12 @@ export default function EventsPage() {
 
   // Sort events by start date (or date fallback)
   const sortedEvents = [...events].sort((a, b) => {
-    const dateA = new Date(a.start_date || a.startDate || a.startTime || 0).getTime();
-    const dateB = new Date(b.start_date || b.startDate || b.startTime || 0).getTime();
+    const dateA = new Date(
+      a.start_date || a.startDate || a.startTime || 0
+    ).getTime();
+    const dateB = new Date(
+      b.start_date || b.startDate || b.startTime || 0
+    ).getTime();
     return sortAscending ? dateA - dateB : dateB - dateA;
   });
 
@@ -85,8 +97,31 @@ export default function EventsPage() {
     });
   }
 
+  const handleAddToFav = async (event) => {
+    if (!user) {
+      setMessage("You must be logged in to add favorites.");
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      await addToFav({
+        email: user.email,
+        event_type: event.event_type,
+        event_id: event._id,
+      });
+      setMessage("Event added to favorites!");
+    } catch (err) {
+      console.error("Error adding to favorites:", err);
+      setMessage("Failed to add to favorites.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   function eventIsFull(event) {
-    const capacity = event.capacity ?? event.maxParticipants ?? event.attendee_count ?? 0;
+    const capacity =
+      event.capacity ?? event.maxParticipants ?? event.attendee_count ?? 0;
     const count =
       (event.participants && event.participants.length) ||
       (event.attendees && event.attendees.length) ||
@@ -98,7 +133,7 @@ export default function EventsPage() {
   function excludedFromRegister(role) {
     if (!role) return true;
     // const normalized = String(role).toLowerCase();
-    if( role === "Admin" || role === "Events Office" || role === "Vendor" )
+    if (role === "Admin" || role === "Events Office" || role === "Vendor")
       return true;
   }
 
@@ -110,8 +145,8 @@ export default function EventsPage() {
     setLoading(true);
     setMessage("");
     try {
-      const res = await getAllEvents({ upcoming: upcoming })
-      console.log(res.data)
+      const res = await getAllEvents({ upcoming: upcoming });
+      console.log(res.data);
       const grouped = res.data || {};
       setRawGroupedEvents(grouped);
       setEvents(flattenGroupedEvents(grouped));
@@ -124,11 +159,15 @@ export default function EventsPage() {
     }
   }
 
-  async function performSearch( name, types, upcoming ) {
+  async function performSearch(name, types, upcoming) {
     setLoading(true);
     setMessage("");
     try {
-      const res = await searchEvents({ name: name, types: types, upcoming: upcoming });
+      const res = await searchEvents({
+        name: name,
+        types: types,
+        upcoming: upcoming,
+      });
       const grouped = res.data || {};
       setRawGroupedEvents(grouped);
       setEvents(flattenGroupedEvents(grouped));
@@ -149,7 +188,7 @@ export default function EventsPage() {
   // - when not searching: toggling upcomingOnly should auto-refetch all events with that param
   // - when searching: toggling only changes state to be included in payload when Confirm Search is clicked
   useEffect(() => {
-    if(!user) return;
+    if (!user) return;
     if (isSearching) return;
     // auto fetch
     loadAllEvents(upcomingOnly);
@@ -160,11 +199,15 @@ export default function EventsPage() {
   // Handlers
   // ---------------------------
   const handleToggleFilter = (typeKey) => {
-    setFilters((prev) => (prev.includes(typeKey) ? prev.filter((t) => t !== typeKey) : [...prev, typeKey]));
+    setFilters((prev) =>
+      prev.includes(typeKey)
+        ? prev.filter((t) => t !== typeKey)
+        : [...prev, typeKey]
+    );
   };
 
   const handleConfirmSearch = () => {
-    performSearch( searchText || "", filters, upcomingOnly );
+    performSearch(searchText || "", filters, upcomingOnly);
   };
 
   const handleStopSearch = () => {
@@ -205,9 +248,9 @@ export default function EventsPage() {
       }
       // refresh the current view: if searching, re-run search, else reload all with current upcoming flag
       if (isSearching) {
-        await performSearch( searchText, filters, upcomingOnly );
+        await performSearch(searchText, filters, upcomingOnly);
       } else {
-        await loadAllEvents( upcomingOnly );
+        await loadAllEvents(upcomingOnly);
       }
       setMessage("Registration successful.");
     } catch (err) {
@@ -217,7 +260,7 @@ export default function EventsPage() {
       setActionLoading(false);
       setShowRegisterModal(false);
       setRegisterModalEvent(null);
-      loadAllEvents( upcomingOnly );
+      loadAllEvents(upcomingOnly);
     }
   };
 
@@ -230,12 +273,24 @@ export default function EventsPage() {
     setMessage("");
     try {
       if (event.event_type === "Trip") {
-        await participateTrip({ trip_id: event._id, action: "leave", user_id: user.id });
+        await participateTrip({
+          trip_id: event._id,
+          action: "leave",
+          user_id: user.id,
+        });
       } else {
-        await attendWorkshop({ workshop_id: event._id, action: "leave", user_id: user.id });
+        await attendWorkshop({
+          workshop_id: event._id,
+          action: "leave",
+          user_id: user.id,
+        });
       }
       if (isSearching) {
-        await performSearch({ name: searchText, types: filters, upcoming: upcomingOnly });
+        await performSearch({
+          name: searchText,
+          types: filters,
+          upcoming: upcomingOnly,
+        });
       } else {
         await loadAllEvents({ upcoming: upcomingOnly });
       }
@@ -245,7 +300,7 @@ export default function EventsPage() {
       setMessage("Unregister failed.");
     } finally {
       setActionLoading(false);
-      loadAllEvents( upcomingOnly );
+      loadAllEvents(upcomingOnly);
     }
   };
 
@@ -257,10 +312,23 @@ export default function EventsPage() {
       <header className="trips-header">
         <h1>Events</h1>
         <nav>
-          {!["Admin", "Events Office", "Vendor"].includes(user?.role) && <button className="trips-btn" onClick={() => navigate("/my-registered-events")}>My Registered Events</button>}
-          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
-          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
-          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+          {!["Admin", "Events Office", "Vendor"].includes(user?.role) && (
+            <button
+              className="trips-btn"
+              onClick={() => navigate("/my-registered-events")}
+            >
+              My Registered Events
+            </button>
+          )}
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>
+            Back
+          </button>
+          <button onClick={() => navigate("/")} className="trips-btn">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
         </nav>
       </header>
 
@@ -276,7 +344,10 @@ export default function EventsPage() {
 
           <div className="filters-row">
             {EVENT_TYPE_KEYS.map((t) => (
-              <label key={t} className={`filter-pill ${filters.includes(t) ? "active" : ""}`}>
+              <label
+                key={t}
+                className={`filter-pill ${filters.includes(t) ? "active" : ""}`}
+              >
                 <input
                   type="checkbox"
                   checked={filters.includes(t)}
@@ -292,26 +363,34 @@ export default function EventsPage() {
                 <input
                   type="checkbox"
                   checked={upcomingOnly}
-                  onChange={() => setUpcomingOnly((v) => {
-                    const nv = !v;
-                    // when not searching, effect will auto-fetch; when searching, it just changes state
-                    setUpcomingOnly(nv);
-                    return nv;
-                  })}
+                  onChange={() =>
+                    setUpcomingOnly((v) => {
+                      const nv = !v;
+                      // when not searching, effect will auto-fetch; when searching, it just changes state
+                      setUpcomingOnly(nv);
+                      return nv;
+                    })
+                  }
                 />
                 <span className="filter-label">Upcoming only</span>
               </label>
               <button
                 className="trips-btn"
-                onClick={() => setSortAscending(v => !v)}
+                onClick={() => setSortAscending((v) => !v)}
               >
                 Sorting by Date: {sortAscending ? "Ascending" : "Descending"}
               </button>
             </div>
 
             <div className="buttons-row">
-              <button className="trips-btn" onClick={handleConfirmSearch}>Confirm Search</button>
-              {isSearching && <button className="trips-btn ghost" onClick={handleStopSearch}>Stop Searching</button>}
+              <button className="trips-btn" onClick={handleConfirmSearch}>
+                Confirm Search
+              </button>
+              {isSearching && (
+                <button className="trips-btn ghost" onClick={handleStopSearch}>
+                  Stop Searching
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -323,57 +402,95 @@ export default function EventsPage() {
           {loading ? (
             <div className="trips-alert">Loading events…</div>
           ) : events.length === 0 ? (
-            <div className="trips-empty"><h3>No events found.</h3></div>
+            <div className="trips-empty">
+              <h3>No events found.</h3>
+            </div>
           ) : (
             sortedEvents.map((ev) => {
               const expanded = expandedId === ev._id;
               const full = eventIsFull(ev);
               const registered = userIsRegistered(ev);
-              const showRegisterUI = ["Trip", "Workshop"].includes(ev.event_type) && user && !excludedFromRegister(user.role);
+              const showRegisterUI =
+                ["Trip", "Workshop"].includes(ev.event_type) &&
+                user &&
+                !excludedFromRegister(user.role);
 
               return (
-                <article key={ev._id} className={`trip-details ${expanded ? "expanded" : ""}`}>
+                <article
+                  key={ev._id}
+                  className={`trip-details ${expanded ? "expanded" : ""}`}
+                >
                   <div
                     className="bzr-card-head"
-                    onClick={() => setExpandedId((id) => (id === ev._id ? null : ev._id))}
+                    onClick={() =>
+                      setExpandedId((id) => (id === ev._id ? null : ev._id))
+                    }
                   >
                     <div className="title-type">
                       <h3>{ev.name || ev.title}</h3>
                       <span className="bzr-badge">{ev.event_type}</span>
                     </div>
                     <div className="date-loc">
-                      <div className="date">{ev.startDate ? (new Date(ev.startDate)).toLocaleDateString() : (ev.date || "")}</div>
-                      <div className="location">{ev.location || ev.setup_location || ""}</div>
+                      <div className="date">
+                        {ev.startDate
+                          ? new Date(ev.startDate).toLocaleDateString()
+                          : ev.date || ""}
+                      </div>
+                      <div className="location">
+                        {ev.location || ev.setup_location || ""}
+                      </div>
                     </div>
                   </div>
 
                   {expanded && (
                     <div className="tile-body">
                       <div className="bzr-desc">
-                        <EventDetails event={ev} user={user} setShowFeedback={setShowFeedback} setSelectedEvent={setSelectedEvent} />
+                        <EventDetails
+                          event={ev}
+                          user={user}
+                          setShowFeedback={setShowFeedback}
+                          setSelectedEvent={setSelectedEvent}
+                        />
                       </div>
 
                       <div className="trip-actions">
                         {showRegisterUI && (
                           <>
                             {registered ? (
-                              <button className="trips-btn" onClick={() => confirmUnregister(ev)} disabled={actionLoading}>
+                              <button
+                                className="trips-btn"
+                                onClick={() => confirmUnregister(ev)}
+                                disabled={actionLoading}
+                              >
                                 Unregister
                               </button>
                             ) : full ? (
                               <>
-                                <button className="trips-btn disabled" disabled>Register</button>
+                                <button className="trips-btn disabled" disabled>
+                                  Register
+                                </button>
                                 <span className="full-note">Event is full</span>
                               </>
                             ) : (
                               <button
                                 className="trips-btn primary"
-                                onClick={() => { setRegisterModalEvent(ev); setShowRegisterModal(true); }}
+                                onClick={() => {
+                                  setRegisterModalEvent(ev);
+                                  setShowRegisterModal(true);
+                                }}
                                 disabled={actionLoading}
                               >
                                 Register
                               </button>
                             )}
+                            <button
+                              className="trips-btn secondary"
+                              onClick={() => handleAddToFav(ev)}
+                              disabled={actionLoading}
+                              style={{ marginLeft: "8px" }}
+                            >
+                              Add to Favorites
+                            </button>
                           </>
                         )}
                       </div>
@@ -389,15 +506,27 @@ export default function EventsPage() {
       {showFeedback && selectedEvent && (
         <FeedbackModal
           event={selectedEvent}
-          onClose={() => {setShowFeedback(false); setSelectedEvent(null);}}
+          onClose={() => {
+            setShowFeedback(false);
+            setSelectedEvent(null);
+          }}
         />
       )}
 
       {/* Registration RegisterModal */}
       <RegisterModal
         show={showRegisterModal}
-        title={RegisterModalEvent ? `Register for ${RegisterModalEvent.name || RegisterModalEvent.title}` + ` ${RegisterModalEvent.event_type}` : "Register"}
-        onClose={() => { setShowRegisterModal(false); setRegisterModalEvent(null); }}
+        title={
+          RegisterModalEvent
+            ? `Register for ${
+                RegisterModalEvent.name || RegisterModalEvent.title
+              }` + ` ${RegisterModalEvent.event_type}`
+            : "Register"
+        }
+        onClose={() => {
+          setShowRegisterModal(false);
+          setRegisterModalEvent(null);
+        }}
         onConfirm={confirmRegister}
         confirmText={actionLoading ? "Processing..." : "Confirm Registration"}
       >
@@ -405,11 +534,21 @@ export default function EventsPage() {
           <div className="reg-confirm">
             <p>Please confirm your details:</p>
             <div className="reg-user">
-              <div><strong>Name:</strong> {user?.first_name || user?.name || "-"}</div>
-              <div><strong>Email:</strong> {user?.email || "-"}</div>
-              <div><strong>Role:</strong> {user?.role || "-"}</div>
+              <div>
+                <strong>Name:</strong> {user?.first_name || user?.name || "-"}
+              </div>
+              <div>
+                <strong>Email:</strong> {user?.email || "-"}
+              </div>
+              <div>
+                <strong>Role:</strong> {user?.role || "-"}
+              </div>
             </div>
-            <p className="reg-event"><strong>Event:</strong> {RegisterModalEvent.name || RegisterModalEvent.title} — {RegisterModalEvent.location || "-"}</p>
+            <p className="reg-event">
+              <strong>Event:</strong>{" "}
+              {RegisterModalEvent.name || RegisterModalEvent.title} —{" "}
+              {RegisterModalEvent.location || "-"}
+            </p>
           </div>
         )}
       </RegisterModal>
@@ -425,88 +564,292 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
   if (t.includes("trip")) {
     return (
       <>
-        <p><strong>Location:</strong> {event.location}</p>
-        <p><strong>Price:</strong> {event.price ?? "-"}</p>
-        <p><strong>Start:</strong> {event.startTime ? new Date(event.startTime).toLocaleString() : "-"}</p>
-        <p><strong>End:</strong> {event.endTime ? new Date(event.endTime).toLocaleString() : "-"}</p>
-        <p><strong>Short Description:</strong> {event.shortDesc || event.Description || event.description}</p>
-        <p><strong>Capacity:</strong> {(event.participants?.length ?? 0)} / {event.capacity ?? "-"}</p>
-        <p><strong>Registration Deadline:</strong> {event.registrationDeadline ? new Date(event.registrationDeadline).toLocaleDateString() : (event.regestirationDeadline ? new Date(event.regestirationDeadline).toLocaleDateString() : "-")}</p>
-        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+        <p>
+          <strong>Location:</strong> {event.location}
+        </p>
+        <p>
+          <strong>Price:</strong> {event.price ?? "-"}
+        </p>
+        <p>
+          <strong>Start:</strong>{" "}
+          {event.startTime ? new Date(event.startTime).toLocaleString() : "-"}
+        </p>
+        <p>
+          <strong>End:</strong>{" "}
+          {event.endTime ? new Date(event.endTime).toLocaleString() : "-"}
+        </p>
+        <p>
+          <strong>Short Description:</strong>{" "}
+          {event.shortDesc || event.Description || event.description}
+        </p>
+        <p>
+          <strong>Capacity:</strong> {event.participants?.length ?? 0} /{" "}
+          {event.capacity ?? "-"}
+        </p>
+        <p>
+          <strong>Registration Deadline:</strong>{" "}
+          {event.registrationDeadline
+            ? new Date(event.registrationDeadline).toLocaleDateString()
+            : event.regestirationDeadline
+            ? new Date(event.regestirationDeadline).toLocaleDateString()
+            : "-"}
+        </p>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            setShowFeedback(true);
+            setSelectedEvent(event);
+          }}
+        >
           Feedback
         </button>
-        {user.role === "Events Office" && new Date() > new Date(event.endTime) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "trip"})}>Archive</button>}
+        {user.role === "Events Office" &&
+          new Date() > new Date(event.endTime) && (
+            <button
+              className="trips-btn"
+              onClick={() => archiveEvent({ id: event._id, type: "trip" })}
+            >
+              Archive
+            </button>
+          )}
       </>
     );
   } else if (t.includes("workshop")) {
     return (
       <>
-        <p><strong>Location:</strong> {event.location}</p>
-        <p><strong>Dates:</strong> {event.startDate ? new Date(event.startDate).toLocaleDateString() : "-"} → {event.endDate ? new Date(event.endDate).toLocaleDateString() : "-"}</p>
-        <p><strong>Faculty:</strong> {event.faculty || "-"}</p>
-        <p><strong>Description:</strong> {event.Description || event.shortDescription || "-"}</p>
-        <p><strong>Agenda:</strong> {event.agenda || "-"}</p>
-        <p><strong>Professors:</strong> {(event.professors || []).map(p => p.first_name ? `${p.first_name} ${p.last_name || ""}` : p.name).join(", ") || "-"}</p>
-        <p><strong>Capacity:</strong> {(event.attendees?.length ?? 0)} / {event.capacity ?? "-"}</p>
-        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+        <p>
+          <strong>Location:</strong> {event.location}
+        </p>
+        <p>
+          <strong>Dates:</strong>{" "}
+          {event.startDate
+            ? new Date(event.startDate).toLocaleDateString()
+            : "-"}{" "}
+          → {event.endDate ? new Date(event.endDate).toLocaleDateString() : "-"}
+        </p>
+        <p>
+          <strong>Faculty:</strong> {event.faculty || "-"}
+        </p>
+        <p>
+          <strong>Description:</strong>{" "}
+          {event.Description || event.shortDescription || "-"}
+        </p>
+        <p>
+          <strong>Agenda:</strong> {event.agenda || "-"}
+        </p>
+        <p>
+          <strong>Professors:</strong>{" "}
+          {(event.professors || [])
+            .map((p) =>
+              p.first_name ? `${p.first_name} ${p.last_name || ""}` : p.name
+            )
+            .join(", ") || "-"}
+        </p>
+        <p>
+          <strong>Capacity:</strong> {event.attendees?.length ?? 0} /{" "}
+          {event.capacity ?? "-"}
+        </p>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            setShowFeedback(true);
+            setSelectedEvent(event);
+          }}
+        >
           Feedback
         </button>
-        {user.role === "Events Office" && new Date() > new Date(event.endDate) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "workshop"})}>Archive</button>}
+        {user.role === "Events Office" &&
+          new Date() > new Date(event.endDate) && (
+            <button
+              className="trips-btn"
+              onClick={() => archiveEvent({ id: event._id, type: "workshop" })}
+            >
+              Archive
+            </button>
+          )}
       </>
     );
   } else if (t.includes("bazaar")) {
     return (
       <>
-        <p><strong>Dates:</strong> {event.start_date ? new Date(event.start_date).toLocaleDateString() : "-"} → {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}</p>
-        <p><strong>Location:</strong> {event.location}</p>
-        <p><strong>Description:</strong> {event.description || "-"}</p>
-        <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name + ", ")}</p>
-        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+        <p>
+          <strong>Dates:</strong>{" "}
+          {event.start_date
+            ? new Date(event.start_date).toLocaleDateString()
+            : "-"}{" "}
+          →{" "}
+          {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}
+        </p>
+        <p>
+          <strong>Location:</strong> {event.location}
+        </p>
+        <p>
+          <strong>Description:</strong> {event.description || "-"}
+        </p>
+        <p>
+          <strong>Vendors:</strong>{" "}
+          {(event.attendees || []).map((p) => p.company_name + ", ")}
+        </p>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            setShowFeedback(true);
+            setSelectedEvent(event);
+          }}
+        >
           Feedback
         </button>
-        {user.role === "Events Office" && new Date() > new Date(event.end_date) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "bazaar"})}>Archive</button>}
+        {user.role === "Events Office" &&
+          new Date() > new Date(event.end_date) && (
+            <button
+              className="trips-btn"
+              onClick={() => archiveEvent({ id: event._id, type: "bazaar" })}
+            >
+              Archive
+            </button>
+          )}
       </>
     );
   } else if (t.includes("conference")) {
     return (
       <>
-        <p><strong>Dates:</strong> {event.startDate ? new Date(event.startDate).toLocaleDateString() : "-"} → {event.endDate ? new Date(event.endDate).toLocaleDateString() : "-"}</p>
-        <p><strong>Time:</strong> {event.startTime} → {event.endTime}</p>
-        <p><strong>Short Description:</strong> {event.shortDescription || "-"}</p>
-        <p><strong>Full Agenda:</strong> {event.fullAgenda || "-"}</p>
-        <p><strong>Website:</strong> {event.websiteLink ? <a href={event.websiteLink} target="_blank" rel="noreferrer" className="link">{event.websiteLink}</a> : "-"}</p>
-        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+        <p>
+          <strong>Dates:</strong>{" "}
+          {event.startDate
+            ? new Date(event.startDate).toLocaleDateString()
+            : "-"}{" "}
+          → {event.endDate ? new Date(event.endDate).toLocaleDateString() : "-"}
+        </p>
+        <p>
+          <strong>Time:</strong> {event.startTime} → {event.endTime}
+        </p>
+        <p>
+          <strong>Short Description:</strong> {event.shortDescription || "-"}
+        </p>
+        <p>
+          <strong>Full Agenda:</strong> {event.fullAgenda || "-"}
+        </p>
+        <p>
+          <strong>Website:</strong>{" "}
+          {event.websiteLink ? (
+            <a
+              href={event.websiteLink}
+              target="_blank"
+              rel="noreferrer"
+              className="link"
+            >
+              {event.websiteLink}
+            </a>
+          ) : (
+            "-"
+          )}
+        </p>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            setShowFeedback(true);
+            setSelectedEvent(event);
+          }}
+        >
           Feedback
         </button>
-        {user.role === "Events Office" && new Date() > new Date(event.endDate) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "conference"})}>Archive</button>}
+        {user.role === "Events Office" &&
+          new Date() > new Date(event.endDate) && (
+            <button
+              className="trips-btn"
+              onClick={() =>
+                archiveEvent({ id: event._id, type: "conference" })
+              }
+            >
+              Archive
+            </button>
+          )}
       </>
     );
   } else if (t.includes("gym")) {
     return (
       <>
-        <p><strong>Location:</strong> {event.location}</p>
-        <p><strong>Date/Time:</strong> {event.dateTime ? new Date(event.dateTime).toLocaleString() : "-"}</p>
-        <p><strong>Duration:</strong> {event.Duration ? `${event.Duration} mins` : "-"}</p>
-        <p><strong>Type:</strong> {event.type || "-"}</p>
-        <p><strong>Max Participants:</strong> {event.maxParticipants ?? "-"}</p>
-        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+        <p>
+          <strong>Location:</strong> {event.location}
+        </p>
+        <p>
+          <strong>Date/Time:</strong>{" "}
+          {event.dateTime ? new Date(event.dateTime).toLocaleString() : "-"}
+        </p>
+        <p>
+          <strong>Duration:</strong>{" "}
+          {event.Duration ? `${event.Duration} mins` : "-"}
+        </p>
+        <p>
+          <strong>Type:</strong> {event.type || "-"}
+        </p>
+        <p>
+          <strong>Max Participants:</strong> {event.maxParticipants ?? "-"}
+        </p>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            setShowFeedback(true);
+            setSelectedEvent(event);
+          }}
+        >
           Feedback
         </button>
-        {user.role === "Events Office" && new Date() > new Date(event.dateTime) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "gym session"})}>Archive</button>}
+        {user.role === "Events Office" &&
+          new Date() > new Date(event.dateTime) && (
+            <button
+              className="trips-btn"
+              onClick={() =>
+                archiveEvent({ id: event._id, type: "gym session" })
+              }
+            >
+              Archive
+            </button>
+          )}
       </>
     );
   } else if (t.includes("platform") || t.includes("booth")) {
     return (
       <>
-        <p><strong>Vendor Name:</strong> {event.company_name}</p>
-        <p><strong>Booth size:</strong> {event.booth_size}</p>
-        <p><strong>Start:</strong> {event.start_date ? new Date(event.start_date).toLocaleDateString() : "-"}</p>
-        <p><strong>End:</strong> {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}</p>
-        <p><strong>Status:</strong> {event.status}</p>
-        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+        <p>
+          <strong>Vendor Name:</strong> {event.company_name}
+        </p>
+        <p>
+          <strong>Booth size:</strong> {event.booth_size}
+        </p>
+        <p>
+          <strong>Start:</strong>{" "}
+          {event.start_date
+            ? new Date(event.start_date).toLocaleDateString()
+            : "-"}
+        </p>
+        <p>
+          <strong>End:</strong>{" "}
+          {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}
+        </p>
+        <p>
+          <strong>Status:</strong> {event.status}
+        </p>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            setShowFeedback(true);
+            setSelectedEvent(event);
+          }}
+        >
           Feedback
         </button>
-        {user.role === "Events Office" && new Date() > new Date(event.end_date) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "platform booth"})}>Archive</button>}
+        {user.role === "Events Office" &&
+          new Date() > new Date(event.end_date) && (
+            <button
+              className="trips-btn"
+              onClick={() =>
+                archiveEvent({ id: event._id, type: "platform booth" })
+              }
+            >
+              Archive
+            </button>
+          )}
       </>
     );
   }

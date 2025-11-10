@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  addToFavList,
   applyLoyaltyProgram,
   approveLoyaltyProgram,
   archiveEvent,
@@ -10,6 +11,7 @@ import {
   fetch,
   fetchByToken,
   getEvents,
+  getFavEvents,
   getUserNotifications,
   joinOrLeaveGymSession,
   joinOrLeaveTrip,
@@ -52,5 +54,7 @@ router.post("/approve-loyalty-program", approveLoyaltyProgram);
 router.post("/reject-loyalty-program", rejectLoyaltyProgram);
 router.post("/cancel-loyalty-program", cancelLoyaltyProgramApplication);
 router.post("/rateEvent", rateEvent);
+router.post("/add-to-fav", addToFavList);
+router.post("/get-fav-events", getFavEvents);
 
 export default router;

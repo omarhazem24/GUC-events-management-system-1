@@ -1014,3 +1014,97 @@ export async function rateEvent(req, res, next) {
     }
   }
 }
+
+export async function addToFavList(req, res, next) {
+  try {
+    const { email, event_type, event_id } = req.body;
+
+    if (!email || !event_type || !event_id) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    // Find the user
+    const userRecord = await user.findOne({ email });
+    if (!userRecord) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Check if this item already exists in fav_list
+    const alreadyFav = userRecord.fav_list.some(
+      (item) => item.event_type === event_type && item.event_id === event_id
+    );
+
+    if (alreadyFav) {
+      return res.status(200).json({ message: "Already in favorites" });
+    }
+
+    // Add to fav_list
+    await user.updateOne(
+      { email },
+      {
+        $push: {
+          fav_list: {
+            event_type,
+            event_id,
+          },
+        },
+      }
+    );
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Added to favorites" });
+  } catch (err) {
+    console.error("Error adding to favorites:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
+export async function getFavEvents(req, res, next) {
+  try {
+    const userEmail = req.body.email;
+    // 1. Get user
+    const userRecord = await user.findOne({ email: userEmail }).lean();
+    if (
+      !userRecord ||
+      !userRecord.fav_list ||
+      userRecord.fav_list.length === 0
+    ) {
+      return [];
+    }
+
+    const favItems = userRecord.fav_list;
+
+    // 2. Fetch events for each fav item
+    const fetchEvent = async ({ event_type, event_id }) => {
+      switch (event_type) {
+        case "Bazaar":
+          return Bazaar.findById(event_id).lean();
+        case "Trip":
+          return Trip.findById(event_id).lean();
+        case "Workshop":
+          return workShop.findById(event_id).lean();
+        case "Conference":
+          return conference.findById(event_id).lean();
+        case "Gym Session":
+          return GymSession.findById(event_id).lean();
+        case "Platform Booth":
+          return PlatformApplication.findById(event_id).lean();
+        default:
+          return null;
+      }
+    };
+
+    const events = await Promise.all(favItems.map(fetchEvent));
+
+    // 3. Add event_type to each event and filter out nulls
+    const allFavEvents = events
+      .filter((e) => e !== null)
+      .map((e, i) => ({ ...e, event_type: favItems[i].event_type }));
+
+    return res.status(200).json(allFavEvents);
+  } catch (err) {
+    console.error("getFavEvents error:", err);
+    next(err);
+  }
+}

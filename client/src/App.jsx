@@ -15,6 +15,7 @@ import CreateWorkShop from "./pages/CreateWorkShop";
 import EventOfficeDashboard from "./pages/EventOfficeDashboard";
 import EventsManagement from "./pages/EventsManagement";
 import EventsPage from "./pages/EventsPage";
+import FavoritesPage from "./pages/FavouritesPage";
 import GymSessions from "./pages/GymSessions";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -297,6 +298,11 @@ const router = createBrowserRouter([
   {
     path: "/professor/:workshop_id/attendees",
     element: <Attendees />,
+  },
+
+  {
+    path: "/FavList",
+    element: <FavoritesPage />,
   },
 ]);
 
