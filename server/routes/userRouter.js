@@ -1,8 +1,12 @@
 import { Router } from "express";
 import {
+  applyLoyaltyProgram,
+  approveLoyaltyProgram,
   archiveEvent,
   blockUser,
   boom,
+  cancellationEmail,
+  cancelLoyaltyProgramApplication,
   fetch,
   fetchByToken,
   getEvents,
@@ -13,16 +17,13 @@ import {
   login,
   logout,
   meow,
+  rateEvent,
   register,
-  searchEvents,
-  verifyEmail,
-  viewMyRegisteredEvents, 
-  cancellationEmail, 
-  updateEmail,
-  applyLoyaltyProgram,
-  cancelLoyaltyProgramApplication,
-  approveLoyaltyProgram,
   rejectLoyaltyProgram,
+  searchEvents,
+  updateEmail,
+  verifyEmail,
+  viewMyRegisteredEvents,
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -45,10 +46,11 @@ router.post("/notify-cancel", cancellationEmail);
 router.patch("/update-email", updateEmail);
 router.post("/getUserNotifications", getUserNotifications);
 router.post("/blockUser", blockUser);
-router.post("/archive-event", archiveEvent)
+router.post("/archive-event", archiveEvent);
 router.post("/apply-loyalty-program", applyLoyaltyProgram);
 router.post("/approve-loyalty-program", approveLoyaltyProgram);
 router.post("/reject-loyalty-program", rejectLoyaltyProgram);
 router.post("/cancel-loyalty-program", cancelLoyaltyProgramApplication);
+router.post("/rateEvent", rateEvent);
 
 export default router;

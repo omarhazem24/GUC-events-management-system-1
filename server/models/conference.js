@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
 import { comment_schema } from "./comments.js";
+import { rating_schema } from "./ratings.js";
 
 const conferenceSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
-  event_type: { type: String, required: true, default: "Conference"},
+  event_type: { type: String, required: true, default: "Conference" },
 
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
@@ -28,8 +29,9 @@ const conferenceSchema = new mongoose.Schema({
     type: String,
     default: "Events Office",
   },
-  archived: {type: String, default: "False"},
-  comments: {type: [comment_schema], default: []}
+  archived: { type: String, default: "False" },
+  comments: { type: [comment_schema], default: [] },
+  ratings: { type: [rating_schema], default: [] },
 });
 
 export const conference = mongoose.model("conference", conferenceSchema);

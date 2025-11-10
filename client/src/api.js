@@ -42,7 +42,7 @@ export const acceptBoothApplication = (id) =>
 export const rejectBoothApplication = (id) =>
   API.post(`/bazaars/rejectBoothApplication/${id}`);
 export const cancelParticipationRequest = (params) =>
-  API.delete("bazaars/applications/cancel", {params});
+  API.delete("bazaars/applications/cancel", { params });
 
 export const deleteBazaar = (id) => API.delete(`/bazaars/${id}`);
 export const getTrips = () => API.get("/trips");
@@ -101,11 +101,17 @@ export const getUserNotifications = (data) =>
   API.post("/user/getUserNotifications", data);
 
 export const blockUser = (data) => API.post("/user/blockUser", data);
-export const archiveEvent = (data) => API.post("/user/archive-event", data)
+export const archiveEvent = (data) => API.post("/user/archive-event", data);
 export const updateEmail = (data) => API.patch("/user/update-email", data);
-export const notifyCancellation = (data) => API.post("/user/notify-cancel", data);
-export const applyLoyaltyProgram = (data) => API.post("/user/apply-loyalty-program", data);
-export const cancelLoyaltyProgramApplication = (data) => API.post("/user/cancel-loyalty-program", data);
-export const approveLoyaltyProgram = (data) => API.post("/user/approve-loyalty-program", data);
-export const rejectLoyaltyProgram = (data) => API.post("/user/reject-loyalty-program", data);
+export const notifyCancellation = (data) =>
+  API.post("/user/notify-cancel", data);
+export const applyLoyaltyProgram = (data) =>
+  API.post("/user/apply-loyalty-program", data);
+export const cancelLoyaltyProgramApplication = (data) =>
+  API.post("/user/cancel-loyalty-program", data);
+export const approveLoyaltyProgram = (data) =>
+  API.post("/user/approve-loyalty-program", data);
+export const rejectLoyaltyProgram = (data) =>
+  API.post("/user/reject-loyalty-program", data);
+export const rateEvent = (data) => API.post("/user/rateEvent", data);
 export default API;

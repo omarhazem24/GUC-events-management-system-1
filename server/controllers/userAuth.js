@@ -9,8 +9,11 @@ import { Trip } from "../models/trips.js";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
 import { workShop } from "../models/workShop.js";
-import { sendVerificationEmail, sendCancellationEmail, sendEditEmail } from "../utility.js";
-import { court } from "../models/courts.js";
+import {
+  sendCancellationEmail,
+  sendEditEmail,
+  sendVerificationEmail,
+} from "../utility.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -559,7 +562,12 @@ export async function getUserNotifications(req, res, next) {
   console.log(req);
   try {
     const doc = await notification.findOne({ email: req.body.email });
-    const items = (doc && Array.isArray(doc.notifications)) ? doc.notifications.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) : [];
+    const items =
+      doc && Array.isArray(doc.notifications)
+        ? doc.notifications
+            .slice()
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        : [];
     res.status(200).json(items);
   } catch (err) {
     next(err);
@@ -613,19 +621,39 @@ export async function applyLoyaltyProgram(req, res, next) {
       return res.status(404).json({ message: "User not found" });
     }
     // mark the submitted loyalty program as pending approval
-    const lp = { ...loyalty_program, status: "Pending", submittedAt: new Date() };
+    const lp = {
+      ...loyalty_program,
+      status: "Pending",
+      submittedAt: new Date(),
+    };
     userRecord.loyalty_program.push(lp);
     await userRecord.save();
     // Notify Admins and Events Office users about the pending request
     try {
-      const recipients = await user.find({ role: { $in: ["Admin", "Events Office"] } });
-      const title = `Loyalty Program Pending: ${lp.promo_code || "Loyalty Program"}`;
-      const vendorName = userRecord.company_name || `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() || userRecord.email;
+      const recipients = await user.find({
+        role: { $in: ["Admin", "Events Office"] },
+      });
+      const title = `Loyalty Program Pending: ${
+        lp.promo_code || "Loyalty Program"
+      }`;
+      const vendorName =
+        userRecord.company_name ||
+        `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() ||
+        userRecord.email;
       const message = `${vendorName} has submitted a new promo code request (${lp.promo_code}) offering ${lp.discount_rate}% off. Review and approve to make it active.`;
       for (const r of recipients) {
         await notification.findOneAndUpdate(
           { email: r.email },
-          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+          {
+            $push: {
+              notifications: {
+                title,
+                message,
+                read: false,
+                createdAt: new Date(),
+              },
+            },
+          },
           { upsert: true, new: true }
         );
       }
@@ -633,10 +661,13 @@ export async function applyLoyaltyProgram(req, res, next) {
       console.error("Failed to create admin notifications:", notifErr);
     }
 
-    return res.status(200).json({ message: "Loyalty program submitted and is pending approval" });
+    return res
+      .status(200)
+      .json({ message: "Loyalty program submitted and is pending approval" });
   } catch (error) {
     next(error);
-  }}
+  }
+}
 
 export async function approveLoyaltyProgram(req, res, next) {
   try {
@@ -644,8 +675,13 @@ export async function approveLoyaltyProgram(req, res, next) {
     const userRecord = await user.findById(user_id);
     if (!userRecord) return res.status(404).json({ message: "User not found" });
 
-    const idx = (userRecord.loyalty_program || []).findIndex((lp) => lp.promo_code === promo_code || lp._id?.toString() === promo_code);
-    if (idx === -1) return res.status(404).json({ message: "Loyalty program entry not found" });
+    const idx = (userRecord.loyalty_program || []).findIndex(
+      (lp) => lp.promo_code === promo_code || lp._id?.toString() === promo_code
+    );
+    if (idx === -1)
+      return res
+        .status(404)
+        .json({ message: "Loyalty program entry not found" });
 
     // mark approved
     userRecord.loyalty_program[idx].status = "Approved";
@@ -654,15 +690,33 @@ export async function approveLoyaltyProgram(req, res, next) {
 
     // Notify all students, staff, TAs and professors about the new promo now that it's approved
     try {
-      const recipients = await user.find({ role: { $in: ["Student", "TA", "Professor", "Staff"] } });
+      const recipients = await user.find({
+        role: { $in: ["Student", "TA", "Professor", "Staff"] },
+      });
       const lp = userRecord.loyalty_program[idx];
       const title = `New Promo: ${lp.promo_code || "Loyalty Program"}`;
-      const vendorName = userRecord.company_name || `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() || userRecord.email;
-      const message = `${vendorName} has added a new promo code (${lp.promo_code}) offering ${lp.discount_rate}% off. Terms: ${lp.terms_conditions || "N/A"}`;
+      const vendorName =
+        userRecord.company_name ||
+        `${userRecord.first_name || ""} ${userRecord.last_name || ""}`.trim() ||
+        userRecord.email;
+      const message = `${vendorName} has added a new promo code (${
+        lp.promo_code
+      }) offering ${lp.discount_rate}% off. Terms: ${
+        lp.terms_conditions || "N/A"
+      }`;
       for (const r of recipients) {
         await notification.findOneAndUpdate(
           { email: r.email },
-          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+          {
+            $push: {
+              notifications: {
+                title,
+                message,
+                read: false,
+                createdAt: new Date(),
+              },
+            },
+          },
           { upsert: true, new: true }
         );
       }
@@ -670,7 +724,9 @@ export async function approveLoyaltyProgram(req, res, next) {
       console.error("Failed to create notifications after approval:", notifErr);
     }
 
-    return res.status(200).json({ message: "Loyalty program approved and notifications sent" });
+    return res
+      .status(200)
+      .json({ message: "Loyalty program approved and notifications sent" });
   } catch (err) {
     next(err);
   }
@@ -682,8 +738,13 @@ export async function rejectLoyaltyProgram(req, res, next) {
     const userRecord = await user.findById(user_id);
     if (!userRecord) return res.status(404).json({ message: "User not found" });
 
-    const idx = (userRecord.loyalty_program || []).findIndex((lp) => lp.promo_code === promo_code || lp._id?.toString() === promo_code);
-    if (idx === -1) return res.status(404).json({ message: "Loyalty program entry not found" });
+    const idx = (userRecord.loyalty_program || []).findIndex(
+      (lp) => lp.promo_code === promo_code || lp._id?.toString() === promo_code
+    );
+    if (idx === -1)
+      return res
+        .status(404)
+        .json({ message: "Loyalty program entry not found" });
 
     // mark rejected
     userRecord.loyalty_program[idx].status = "Rejected";
@@ -694,12 +755,25 @@ export async function rejectLoyaltyProgram(req, res, next) {
     // Notify vendor who submitted the promo about rejection
     try {
       const lp = userRecord.loyalty_program[idx];
-      const title = `Loyalty Promo Rejected: ${lp.promo_code || "Loyalty Program"}`;
+      const title = `Loyalty Promo Rejected: ${
+        lp.promo_code || "Loyalty Program"
+      }`;
       const vendorEmail = userRecord.email;
-      const message = `Your promo (${lp.promo_code}) has been rejected. ${reason || "Please contact admin for details."}`;
+      const message = `Your promo (${lp.promo_code}) has been rejected. ${
+        reason || "Please contact admin for details."
+      }`;
       await notification.findOneAndUpdate(
         { email: vendorEmail },
-        { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+        {
+          $push: {
+            notifications: {
+              title,
+              message,
+              read: false,
+              createdAt: new Date(),
+            },
+          },
+        },
         { upsert: true, new: true }
       );
     } catch (notifErr) {
@@ -712,7 +786,7 @@ export async function rejectLoyaltyProgram(req, res, next) {
   }
 }
 
-  export async function cancelLoyaltyProgramApplication(req, res, next) {
+export async function cancelLoyaltyProgramApplication(req, res, next) {
   try {
     const { user_id } = req.body;
     const userRecord = await user.findById(user_id);
@@ -721,7 +795,222 @@ export async function rejectLoyaltyProgram(req, res, next) {
     }
     userRecord.loyalty_program = [];
     await userRecord.save();
-    return res.status(200).json({ message: "Loyalty program application cancelled successfully" });
+    return res
+      .status(200)
+      .json({ message: "Loyalty program application cancelled successfully" });
   } catch (error) {
     next(error);
-  }}
+  }
+}
+
+export async function rateEvent(req, res, next) {
+  const { email, content, event_type, event_id } = req.body;
+  // console.log("email: ", email);
+  // console.log("id: ", event_id);
+  // console.log("type: ", event_type);
+  switch (event_type) {
+    case "Bazaar": {
+      const bazaar = await Bazaar.findById(event_id);
+      if (bazaar) {
+        await Bazaar.updateOne(
+          { _id: event_id },
+          {
+            $push: {
+              ratings: {
+                email,
+                content,
+                event_type,
+                event_id,
+                created_by: email, // <-- add this
+              },
+            },
+          }
+        );
+      } else {
+        await Bazaar.create({
+          _id: event_id,
+          ratings: [
+            {
+              email,
+              content,
+              event_type,
+              event_id,
+              created_by: email, // <-- add this
+            },
+          ],
+        });
+      }
+      break;
+    }
+
+    case "Conference": {
+      const conf = await conference.findById(event_id);
+      if (conf) {
+        await conference.updateOne(
+          { _id: event_id },
+          {
+            $push: {
+              ratings: {
+                email,
+                content,
+                event_type,
+                event_id,
+                created_by: email, // <-- add this
+              },
+            },
+          }
+        );
+      } else {
+        await conference.create({
+          _id: event_id,
+          ratings: [
+            {
+              email,
+              content,
+              event_type,
+              event_id,
+              created_by: email, // <-- add this
+            },
+          ],
+        });
+      }
+      break;
+    }
+
+    case "Trip": {
+      const trip = await Trip.findById(event_id);
+      if (trip) {
+        await Trip.updateOne(
+          { _id: event_id },
+          {
+            $push: {
+              ratings: {
+                email,
+                content,
+                event_type,
+                event_id,
+                created_by: email, // <-- add this
+              },
+            },
+          }
+        );
+      } else {
+        await Trip.create({
+          _id: event_id,
+          ratings: [
+            {
+              email,
+              content,
+              event_type,
+              event_id,
+              created_by: email, // <-- add this
+            },
+          ],
+        });
+      }
+      break;
+    }
+
+    case "Workshop": {
+      const workshop = await workShop.findById(event_id);
+      if (workshop) {
+        await workShop.updateOne(
+          { _id: event_id },
+          {
+            $push: {
+              ratings: {
+                email,
+                content,
+                event_type,
+                event_id,
+                created_by: email, // <-- add this
+              },
+            },
+          }
+        );
+      } else {
+        await workShop.create({
+          _id: event_id,
+          ratings: [
+            {
+              email,
+              content,
+              event_type,
+              event_id,
+              created_by: email, // <-- add this
+            },
+          ],
+        });
+      }
+      break;
+    }
+
+    case "Gym Session": {
+      const session = await GymSession.findById(event_id);
+      if (session) {
+        await GymSession.updateOne(
+          { _id: event_id },
+          {
+            $push: {
+              ratings: {
+                email,
+                content,
+                event_type,
+                event_id,
+                created_by: email, // <-- add this
+              },
+            },
+          }
+        );
+      } else {
+        await GymSession.create({
+          _id: event_id,
+          ratings: [
+            {
+              email,
+              content,
+              event_type,
+              event_id,
+              created_by: email, // <-- add this
+            },
+          ],
+        });
+      }
+      break;
+    }
+
+    case "Platform Booth": {
+      const booth = await PlatformApplication.findById(event_id);
+      if (booth) {
+        await PlatformApplication.updateOne(
+          { _id: event_id },
+          {
+            $push: {
+              ratings: {
+                email,
+                content,
+                event_type,
+                event_id,
+                created_by: email, // <-- add this
+              },
+            },
+          }
+        );
+      } else {
+        await PlatformApplication.create({
+          _id: event_id,
+          ratings: [
+            {
+              email,
+              content,
+              event_type,
+              event_id,
+              created_by: email, // <-- add this
+            },
+          ],
+        });
+      }
+      break;
+    }
+  }
+}

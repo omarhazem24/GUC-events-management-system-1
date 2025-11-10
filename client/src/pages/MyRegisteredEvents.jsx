@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from "react";
-import "../css/Trips.css";
-import { myEvents, participateTrip, attendWorkshop, logoutUser } from "../api";
-import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import {
+  attendWorkshop,
+  logoutUser,
+  myEvents,
+  participateTrip,
+  rateEvent,
+} from "../api";
+import "../css/Trips.css";
+import useAuth from "../hooks/useAuth";
 
 export default function MyRegisteredEvents() {
   const { user, setUser, setToken } = useAuth();
@@ -13,6 +19,10 @@ export default function MyRegisteredEvents() {
   // ✅ New state for checkboxes
   const [showUpcoming, setShowUpcoming] = useState(false);
   const [showPast, setShowPast] = useState(false);
+
+  // ✅ New states for rating
+  const [showRating, setShowRating] = useState({});
+  const [ratingValues, setRatingValues] = useState({});
 
   useEffect(() => {
     if (!user) return;
@@ -30,9 +40,17 @@ export default function MyRegisteredEvents() {
   const handleUnregister = async (type, id) => {
     try {
       if (type === "Trip") {
-        await participateTrip({ trip_id: id, action: "leave", user_id: user.id });
+        await participateTrip({
+          trip_id: id,
+          action: "leave",
+          user_id: user.id,
+        });
       } else {
-        await attendWorkshop({ workshop_id: id, action: "leave", user_id: user.id });
+        await attendWorkshop({
+          workshop_id: id,
+          action: "leave",
+          user_id: user.id,
+        });
       }
       // Remove from UI
       setEvents((prev) => ({
@@ -71,14 +89,30 @@ export default function MyRegisteredEvents() {
     });
   };
 
+  // ✅ Placeholder for handling rating submission
+  const handleRatingSubmit = async (event_id, event_type, rating) => {
+    await rateEvent({
+      email: user.first_name + " " + user.last_name,
+      content: rating,
+      event_type: event_type,
+      event_id: event_id,
+    });
+  };
+
   return (
     <div className="trips">
       <header className="trips-header">
         <h1>My Registered Events</h1>
         <nav>
-          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
-          <button onClick={() => navigate("/events")} className="trips-btn">All Events</button>
-          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+          <button onClick={() => navigate("/")} className="trips-btn">
+            Home
+          </button>
+          <button onClick={() => navigate("/events")} className="trips-btn">
+            All Events
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
         </nav>
       </header>
 
@@ -103,74 +137,153 @@ export default function MyRegisteredEvents() {
       </div>
 
       {events.trips.length === 0 && events.workshops.length === 0 ? (
-        <div className="trips-empty"><h3>You have not registered for any events</h3></div>
+        <div className="trips-empty">
+          <h3>You have not registered for any events</h3>
+        </div>
       ) : (
         <section className="trips-list">
           {Object.entries(events).map(([type, list]) => {
             const filtered = filterEvents(list, type);
             return filtered.length ? (
               <React.Fragment key={type}>
-                {filtered.map((event) => (
-                  <article key={event._id} className="trip-details">
-                    <h4 style={{ margin: 0 }}>{event.name}</h4>
-                    <p className="event-type">{event.event_type}</p>
-                    <p>
-                      Start:{" "}
-                      {event.startTime
-                        ? new Date(event.startTime).toLocaleString()
-                        : event.startDate
-                        ? new Date(event.startDate).toLocaleString()
-                        : "-"}
-                    </p>
-                    <p>
-                      End:{" "}
-                      {event.endTime
-                        ? new Date(event.endTime).toLocaleString()
-                        : event.endDate
-                        ? new Date(event.endDate).toLocaleString()
-                        : "-"}
-                    </p>
-                    {expandedId === event._id && (
-                      <div className="bzr-desc">
-                        <p>Location: {event.location}</p>
-                        {event.event_type === "Workshop" ? <p>Faculty: {event.faculty}</p> : null}
-                        {event.event_type === "Workshop" ? (
-                          <p>Description: {event.Description}</p>
-                        ) : (
-                          <p>Description: {event.shortDesc}</p>
-                        )}
-                        {event.event_type === "Workshop" ? <p>Agenda: {event.agenda}</p> : null}
-                        {event.event_type === "Workshop" ? (
-                          <div>
-                            <p>Professors:</p>
-                            {event.professors.map((prof) => (
-                              <p key={prof.email}>
-                                {prof.first_name} {prof.last_name} {prof.email}
-                              </p>
-                            ))}
-                          </div>
-                        ) : null}
-                        {event.event_type === "Trip" ? <p>Price: {event.price}</p> : null}
-                        {event.event_type === "Trip" ? (
-                          <p>Capacity: {event.participants.length}/{event.capacity}</p>
-                        ) : (
-                          <p>Capacity: {event.attendees.length}/{event.capacity}</p>
+                {filtered.map((event) => {
+                  const now = new Date();
+                  const end = new Date(event.endTime || event.endDate);
+                  const isPast = end < now;
+
+                  return (
+                    <article key={event._id} className="trip-details">
+                      <h4 style={{ margin: 0 }}>{event.name}</h4>
+                      <p className="event-type">{event.event_type}</p>
+                      <p>
+                        Start:{" "}
+                        {event.startTime
+                          ? new Date(event.startTime).toLocaleString()
+                          : event.startDate
+                          ? new Date(event.startDate).toLocaleString()
+                          : "-"}
+                      </p>
+                      <p>
+                        End:{" "}
+                        {event.endTime
+                          ? new Date(event.endTime).toLocaleString()
+                          : event.endDate
+                          ? new Date(event.endDate).toLocaleString()
+                          : "-"}
+                      </p>
+                      {expandedId === event._id && (
+                        <div className="bzr-desc">
+                          <p>Location: {event.location}</p>
+                          {event.event_type === "Workshop" ? (
+                            <p>Faculty: {event.faculty}</p>
+                          ) : null}
+                          {event.event_type === "Workshop" ? (
+                            <p>Description: {event.Description}</p>
+                          ) : (
+                            <p>Description: {event.shortDesc}</p>
+                          )}
+                          {event.event_type === "Workshop" ? (
+                            <p>Agenda: {event.agenda}</p>
+                          ) : null}
+                          {event.event_type === "Workshop" ? (
+                            <div>
+                              <p>Professors:</p>
+                              {event.professors.map((prof) => (
+                                <p key={prof.email}>
+                                  {prof.first_name} {prof.last_name}{" "}
+                                  {prof.email}
+                                </p>
+                              ))}
+                            </div>
+                          ) : null}
+                          {event.event_type === "Trip" ? (
+                            <p>Price: {event.price}</p>
+                          ) : null}
+                          {event.event_type === "Trip" ? (
+                            <p>
+                              Capacity: {event.participants.length}/
+                              {event.capacity}
+                            </p>
+                          ) : (
+                            <p>
+                              Capacity: {event.attendees.length}/
+                              {event.capacity}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      <div className="trip-actions">
+                        <button
+                          className="trips-btn"
+                          onClick={() => toggleExpand(event._id)}
+                        >
+                          {expandedId === event._id
+                            ? "Hide Details"
+                            : "View Details"}
+                        </button>
+                        <button
+                          className="trips-btn danger"
+                          onClick={() =>
+                            handleUnregister(event.event_type, event._id)
+                          }
+                        >
+                          Unregister
+                        </button>
+
+                        {/* ✅ Add Rating button for past events */}
+                        {isPast && (
+                          <button
+                            className="trips-btn"
+                            onClick={() =>
+                              setShowRating((prev) => ({
+                                ...prev,
+                                [event._id]: !prev[event._id],
+                              }))
+                            }
+                          >
+                            Add Rating
+                          </button>
                         )}
                       </div>
-                    )}
-                    <div className="trip-actions">
-                      <button className="trips-btn" onClick={() => toggleExpand(event._id)}>
-                        {expandedId === event._id ? "Hide Details" : "View Details"}
-                      </button>
-                      <button
-                        className="trips-btn danger"
-                        onClick={() => handleUnregister(event.event_type, event._id)}
-                      >
-                        Unregister
-                      </button>
-                    </div>
-                  </article>
-                ))}
+
+                      {/* ✅ Rating form (only shown when toggled) */}
+                      {showRating[event._id] && (
+                        <div className="rating-section">
+                          <p>Select Rating:</p>
+                          <select
+                            value={ratingValues[event._id] || ""}
+                            onChange={(e) =>
+                              setRatingValues((prev) => ({
+                                ...prev,
+                                [event._id]: e.target.value,
+                              }))
+                            }
+                          >
+                            <option value="">-- Select --</option>
+                            {[1, 2, 3, 4, 5].map((num) => (
+                              <option key={num} value={num}>
+                                {num}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            className="trips-btn"
+                            style={{ marginLeft: "10px" }}
+                            onClick={() =>
+                              handleRatingSubmit(
+                                event._id,
+                                event.event_type,
+                                ratingValues[event._id]
+                              )
+                            }
+                          >
+                            Submit Rating
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
               </React.Fragment>
             ) : null;
           })}

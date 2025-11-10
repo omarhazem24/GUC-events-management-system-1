@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { comment_schema } from "./comments.js";
+import { rating_schema } from "./ratings.js";
 
 const attendee_schema = new mongoose.Schema({
   vendor_id: { type: String, required: true },
@@ -32,9 +33,11 @@ const attendee_schema = new mongoose.Schema({
     ids: {
       type: [String],
       validate: {
-        validator(v) { return Array.isArray(v) && v.length <= this.names.length; },
-        message: "IDs array length must match names array length."
-      }
+        validator(v) {
+          return Array.isArray(v) && v.length <= this.names.length;
+        },
+        message: "IDs array length must match names array length.",
+      },
     },
   },
 
@@ -51,7 +54,7 @@ const attendee_schema = new mongoose.Schema({
 
 const bazaar_schema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
-  event_type: { type: String, required: true, default: "Bazaar"},
+  event_type: { type: String, required: true, default: "Bazaar" },
   start_date: { type: Date },
   end_date: { type: Date },
   location: { type: String },
@@ -69,8 +72,9 @@ const bazaar_schema = new mongoose.Schema({
       message: "Attendees must be between 1 and 5.",
     },
   },
-  archived: {type: String, default: "False"},
-  comments: {type: [comment_schema], default: []}
+  archived: { type: String, default: "False" },
+  comments: { type: [comment_schema], default: [] },
+  ratings: { type: [rating_schema], default: [] },
 });
 
 export const Bazaar = mongoose.model("Bazaar", bazaar_schema);

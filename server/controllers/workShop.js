@@ -36,14 +36,19 @@ export async function createWorkShop(req, res, next) {
 
     console.log(eventOffices);
 
-  for (const office of eventOffices) {
-      console.log(`EMAIL: ${office.email}`);
-      console.log(`CREATED BY: ${obj.createdBy}`);
-      console.log(`NAME: ${obj.name}`);
-
+    for (const office of eventOffices) {
       await notification.findOneAndUpdate(
         { email: office.email },
-        { $push: { notifications: { title: "WorkShop Created", message: `Professor ${obj.createdBy} has created a new workshop (${obj.name}).`, read: false, createdAt: new Date() } } },
+        {
+          $push: {
+            notifications: {
+              title: "WorkShop Created",
+              message: `Professor ${obj.createdBy} has created a new workshop (${obj.name}).`,
+              read: false,
+              createdAt: new Date(),
+            },
+          },
+        },
         { upsert: true, new: true }
       );
     }
@@ -141,7 +146,16 @@ export async function acceptWorkshop(req, res, next) {
 
     await notification.findOneAndUpdate(
       { email: records.createdBy },
-      { $push: { notifications: { title: "WorkShop Accepted", message: `The WorkShop you have created (${records.name}) has been accepted`, read: false, createdAt: new Date() } } },
+      {
+        $push: {
+          notifications: {
+            title: "WorkShop Accepted",
+            message: `The WorkShop you have created (${records.name}) has been accepted`,
+            read: false,
+            createdAt: new Date(),
+          },
+        },
+      },
       { upsert: true, new: true }
     );
 
@@ -160,7 +174,16 @@ export async function rejectWorkshop(req, res, next) {
 
     await notification.findOneAndUpdate(
       { email: records.createdBy },
-      { $push: { notifications: { title: "WorkShop Rejected", message: `The WorkShop you have created (${records.name}) has been Rejected`, read: false, createdAt: new Date() } } },
+      {
+        $push: {
+          notifications: {
+            title: "WorkShop Rejected",
+            message: `The WorkShop you have created (${records.name}) has been Rejected`,
+            read: false,
+            createdAt: new Date(),
+          },
+        },
+      },
       { upsert: true, new: true }
     );
     // console.log(records);
