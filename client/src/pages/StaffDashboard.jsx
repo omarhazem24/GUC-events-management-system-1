@@ -3,6 +3,7 @@ import { logoutUser } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
+import ViewLoyalty from "../components/ViewLoyalty";
 
 export default function StaffDashboard() {
   const navigate = useNavigate();
@@ -50,6 +51,11 @@ export default function StaffDashboard() {
           <p>Explore workshops, trips, bazaars, and more across the campus.</p>
         </article>
       </main>
+
+      <div style={{ marginTop: 16 }}>
+        <h2>Promo Codes</h2>
+        <ViewLoyalty />
+      </div>
     </div>
   );
 }

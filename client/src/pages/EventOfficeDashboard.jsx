@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
+import ViewLoyalty from "../components/ViewLoyalty";
 
 const EventOfficeDashboard = () => {
   const { user, setUser, setToken } = useAuth();
@@ -139,6 +140,10 @@ const EventOfficeDashboard = () => {
           <p>Browse all events</p>
         </article>
       </main>
+      <div style={{ marginTop: 16 }}>
+      <h2>Promo Codes</h2>
+      <ViewLoyalty />
+      </div>
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { getProfessorWorkShops, logoutUser } from "../api";
 import "../css/Professor.css";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
+import ViewLoyalty from "../components/ViewLoyalty";
 
 const Professor = () => {
   const { user, setUser, setToken } = useAuth();
@@ -172,6 +173,11 @@ const Professor = () => {
             <div className="trips-alert">No workshops found.</div>
           )}
         </div>
+      </section>
+
+      <section style={{ marginTop: 16 }}>
+        <h2 style={{ margin: "0 0 12px 0" }}>Promo Codes</h2>
+        <ViewLoyalty />
       </section>
     </div>
   );

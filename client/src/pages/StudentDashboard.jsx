@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { logoutUser } from "../api";
+import ViewLoyalty from "../components/ViewLoyalty";
 import useAuth from "../hooks/useAuth";
 import "../css/Trips.css";
 import { useEffect } from "react";
@@ -58,6 +59,9 @@ export default function StudentDashboard() {
           <h4>View Events</h4>
           <p>Explore workshops, trips, bazaars, and more across the campus.</p>
         </article>
+
+        <h2>Promo Codes</h2>
+        <ViewLoyalty />
       </main>
     </div>
   );

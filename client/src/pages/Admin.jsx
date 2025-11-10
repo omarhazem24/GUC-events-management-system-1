@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { logoutUser } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
+import ViewLoyalty from "../components/ViewLoyalty";
 
 export default function AdminLanding() {
   const navigate = useNavigate();
@@ -72,6 +73,11 @@ export default function AdminLanding() {
           <p>Browse all events</p>
         </article>
       </main>
+
+      <div style={{ marginTop: 16 }}>
+        <h2>Promo Codes</h2>
+        <ViewLoyalty />
+      </div>
     </div>
   );
 }
