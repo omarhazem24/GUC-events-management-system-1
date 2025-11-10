@@ -16,7 +16,11 @@ import {
   register,
   searchEvents,
   verifyEmail,
-  viewMyRegisteredEvents, cancellationEmail, updateEmail,
+  viewMyRegisteredEvents, 
+  cancellationEmail, 
+  updateEmail,
+  applyLoyaltyProgram,
+  cancelLoyaltyProgramApplication,
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -40,5 +44,7 @@ router.patch("/update-email", updateEmail);
 router.post("/getUserNotifications", getUserNotifications);
 router.post("/blockUser", blockUser);
 router.post("/archive-event", archiveEvent)
+router.post("/apply-loyalty-program", applyLoyaltyProgram);
+router.post("/cancel-loyalty-program", cancelLoyaltyProgramApplication);
 
 export default router;

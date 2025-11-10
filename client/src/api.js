@@ -104,4 +104,6 @@ export const blockUser = (data) => API.post("/user/blockUser", data);
 export const archiveEvent = (data) => API.post("/user/archive-event", data)
 export const updateEmail = (data) => API.patch("/user/update-email", data);
 export const notifyCancellation = (data) => API.post("/user/notify-cancel", data);
+export const applyLoyaltyProgram = (data) => API.post("/user/apply-loyalty-program", data);
+export const cancelLoyaltyProgramApplication = (data) => API.post("/user/cancel-loyalty-program", data);
 export default API;

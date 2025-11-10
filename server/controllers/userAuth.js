@@ -605,3 +605,31 @@ export async function archiveEvent(req, res, next) {
       break;
   }
 }
+
+export async function applyLoyaltyProgram(req, res, next) {
+  try {
+    const { user_id, loyalty_program } = req.body;
+    const userRecord = await user.findById(user_id);
+    if (!userRecord) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    userRecord.loyalty_program.push(loyalty_program);
+    await userRecord.save();
+    return res.status(200).json({ message: "Loyalty program applied successfully" });
+  } catch (error) {
+    next(error);
+  }}
+
+  export async function cancelLoyaltyProgramApplication(req, res, next) {
+  try {
+    const { user_id } = req.body;
+    const userRecord = await user.findById(user_id);
+    if (!userRecord) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    userRecord.loyalty_program = [];
+    await userRecord.save();
+    return res.status(200).json({ message: "Loyalty program application cancelled successfully" });
+  } catch (error) {
+    next(error);
+  }}

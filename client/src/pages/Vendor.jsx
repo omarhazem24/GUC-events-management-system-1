@@ -8,6 +8,7 @@ import BazaarList from "../components/BazaarList";
 import BazaarModal from "../components/BazaarModal";
 import VendorBooths from "../components/VendorBooths";
 import AcceptedBazaars from "../components/AcceptedBazaars";
+import ApplyLoyalty from "../components/ApplyLoyalty";
 
 const VendorPage = () => {
     const { user, setUser, setToken } = useAuth();
@@ -60,6 +61,7 @@ const VendorPage = () => {
                 {error && <p className="err">{error}</p>}
                 <VendorBooths vendorId={user?.id} />
             </div>
+            <ApplyLoyalty />
         </div>
     );
 };
