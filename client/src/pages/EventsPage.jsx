@@ -5,6 +5,7 @@ import useAuth from "../hooks/useAuth";
 import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
 import "../css/Trips.css";
 import "../css/EventsPage.css";
+import FeedbackModal from "../components/Feedback.jsx";
 
 const EVENT_TYPE_KEYS = [
   "Workshops",
@@ -22,6 +23,8 @@ export default function EventsPage() {
   const [rawGroupedEvents, setRawGroupedEvents] = useState({}); // backend returned grouping
   const [loading, setLoading] = useState(false);
   const [sortAscending, setSortAscending] = useState(true);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   // search / filter state
   const [searchText, setSearchText] = useState("");
@@ -108,6 +111,7 @@ export default function EventsPage() {
     setMessage("");
     try {
       const res = await getAllEvents({ upcoming: upcoming })
+      console.log(res.data)
       const grouped = res.data || {};
       setRawGroupedEvents(grouped);
       setEvents(flattenGroupedEvents(grouped));
@@ -346,7 +350,7 @@ export default function EventsPage() {
                   {expanded && (
                     <div className="tile-body">
                       <div className="bzr-desc">
-                        <EventDetails event={ev} user={user} />
+                        <EventDetails event={ev} user={user} setShowFeedback={setShowFeedback} setSelectedEvent={setSelectedEvent} />
                       </div>
 
                       <div className="trip-actions">
@@ -382,6 +386,13 @@ export default function EventsPage() {
         </section>
       </main>
 
+      {showFeedback && selectedEvent && (
+        <FeedbackModal
+          event={selectedEvent}
+          onClose={() => {setShowFeedback(false); setSelectedEvent(null);}}
+        />
+      )}
+
       {/* Registration RegisterModal */}
       <RegisterModal
         show={showRegisterModal}
@@ -409,7 +420,7 @@ export default function EventsPage() {
 // --------------------
 // EventDetails component (varies by type)
 // --------------------
-function EventDetails({ event, user }) {
+function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
   const t = (event.event_type || event.type || "").toLowerCase();
   if (t.includes("trip")) {
     return (
@@ -421,6 +432,9 @@ function EventDetails({ event, user }) {
         <p><strong>Short Description:</strong> {event.shortDesc || event.Description || event.description}</p>
         <p><strong>Capacity:</strong> {(event.participants?.length ?? 0)} / {event.capacity ?? "-"}</p>
         <p><strong>Registration Deadline:</strong> {event.registrationDeadline ? new Date(event.registrationDeadline).toLocaleDateString() : (event.regestirationDeadline ? new Date(event.regestirationDeadline).toLocaleDateString() : "-")}</p>
+        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+          Feedback
+        </button>
         {user.role === "Events Office" && new Date() > new Date(event.endTime) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "trip"})}>Archive</button>}
       </>
     );
@@ -434,6 +448,9 @@ function EventDetails({ event, user }) {
         <p><strong>Agenda:</strong> {event.agenda || "-"}</p>
         <p><strong>Professors:</strong> {(event.professors || []).map(p => p.first_name ? `${p.first_name} ${p.last_name || ""}` : p.name).join(", ") || "-"}</p>
         <p><strong>Capacity:</strong> {(event.attendees?.length ?? 0)} / {event.capacity ?? "-"}</p>
+        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+          Feedback
+        </button>
         {user.role === "Events Office" && new Date() > new Date(event.endDate) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "workshop"})}>Archive</button>}
       </>
     );
@@ -444,6 +461,9 @@ function EventDetails({ event, user }) {
         <p><strong>Location:</strong> {event.location}</p>
         <p><strong>Description:</strong> {event.description || "-"}</p>
         <p><strong>Vendors:</strong> {(event.attendees || []).map(p => p.company_name + ", ")}</p>
+        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+          Feedback
+        </button>
         {user.role === "Events Office" && new Date() > new Date(event.end_date) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "bazaar"})}>Archive</button>}
       </>
     );
@@ -455,6 +475,9 @@ function EventDetails({ event, user }) {
         <p><strong>Short Description:</strong> {event.shortDescription || "-"}</p>
         <p><strong>Full Agenda:</strong> {event.fullAgenda || "-"}</p>
         <p><strong>Website:</strong> {event.websiteLink ? <a href={event.websiteLink} target="_blank" rel="noreferrer" className="link">{event.websiteLink}</a> : "-"}</p>
+        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+          Feedback
+        </button>
         {user.role === "Events Office" && new Date() > new Date(event.endDate) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "conference"})}>Archive</button>}
       </>
     );
@@ -466,6 +489,9 @@ function EventDetails({ event, user }) {
         <p><strong>Duration:</strong> {event.Duration ? `${event.Duration} mins` : "-"}</p>
         <p><strong>Type:</strong> {event.type || "-"}</p>
         <p><strong>Max Participants:</strong> {event.maxParticipants ?? "-"}</p>
+        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+          Feedback
+        </button>
         {user.role === "Events Office" && new Date() > new Date(event.dateTime) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "gym session"})}>Archive</button>}
       </>
     );
@@ -477,6 +503,9 @@ function EventDetails({ event, user }) {
         <p><strong>Start:</strong> {event.start_date ? new Date(event.start_date).toLocaleDateString() : "-"}</p>
         <p><strong>End:</strong> {event.end_date ? new Date(event.end_date).toLocaleDateString() : "-"}</p>
         <p><strong>Status:</strong> {event.status}</p>
+        <button className="trips-btn primary" onClick={() => {setShowFeedback(true); setSelectedEvent(event)}}>
+          Feedback
+        </button>
         {user.role === "Events Office" && new Date() > new Date(event.end_date) && <button className="trips-btn" onClick={() => archiveEvent({id: event._id, type: "platform booth"})}>Archive</button>}
       </>
     );

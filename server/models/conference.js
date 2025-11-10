@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { comment_schema } from "./comments.js";
 
 const conferenceSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
@@ -27,7 +28,8 @@ const conferenceSchema = new mongoose.Schema({
     type: String,
     default: "Events Office",
   },
-  archived: {type: String, default: "False"}
+  archived: {type: String, default: "False"},
+  comments: {type: [comment_schema], default: []}
 });
 
 export const conference = mongoose.model("conference", conferenceSchema);

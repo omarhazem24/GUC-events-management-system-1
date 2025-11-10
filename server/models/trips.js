@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { userSchema, user } from "./user.js";
+import { comment_schema } from "./comments.js";
 
 const participantSchema = new mongoose.Schema(userSchema.obj);
 
@@ -14,7 +15,8 @@ const tripSchema = new mongoose.Schema({
     capacity: { type: Number, required: true },
     participants: { type: [participantSchema], default: []},
     registrationDeadline: { type: Date, required: true },
-    archived: {type: String, default: "False"}
+    archived: {type: String, default: "False"},
+    comments: {type: [comment_schema], default: []}
 },{timestamps: true, autoIndex: false });
 
 

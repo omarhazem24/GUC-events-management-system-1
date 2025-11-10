@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { comment_schema } from "./comments.js";
 
 const attendee_schema = new mongoose.Schema({
   vendor_id: { type: String, required: true },
@@ -60,7 +61,8 @@ const bazaar_schema = new mongoose.Schema({
       message: "Attendees must be between 1 and 5.",
     },
   },
-  archived: {type: String, default: "False"}
+  archived: {type: String, default: "False"},
+  comments: {type: [comment_schema], default: []}
 });
 
 export const Bazaar = mongoose.model("Bazaar", bazaar_schema);

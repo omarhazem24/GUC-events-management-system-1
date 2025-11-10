@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { userSchema } from "./user.js";
+import { comment_schema } from "./comments.js";
 
 const workShopSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
@@ -41,7 +42,8 @@ const workShopSchema = new mongoose.Schema({
     type: String,
     default: "",
   },
-  archived: {type: String, default: "False"}
+  archived: {type: String, default: "False"},
+  comments: {type: [comment_schema], default: []}
 });
 
 export const workShop = mongoose.model("workShop", workShopSchema);

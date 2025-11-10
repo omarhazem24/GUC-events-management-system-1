@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { userSchema, user } from "./user.js";
+import { comment_schema } from "./comments.js";
 
 const participantSchema = new mongoose.Schema(userSchema.obj);
 
@@ -11,7 +12,8 @@ const gymSessionSchema = new mongoose.Schema({
     type:{type:String,enum:["Yoga","Pilates","Aerobics","Zumba","Cross-circuit","Kick-Boxing"]},
     maxParticipants:{type:Number,required:true},
     participants:{ type: [participantSchema], default: []},
-    archived: {type: String, default: "False"}
+    archived: {type: String, default: "False"},
+    comments: {type: [comment_schema], default: []}
 },{timestamps: true });
 
 export const GymSession = mongoose.model('GymSession',gymSessionSchema);
