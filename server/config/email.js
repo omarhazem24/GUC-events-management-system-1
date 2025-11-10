@@ -21,4 +21,13 @@ const transporter2 = mailer.createTransport({
   },
 });
 
-export { transporter, transporter2 };
+const transporter3 = mailer.createTransport({
+  service: "gmail",
+  secure: true,
+  auth: {
+    user: process.env.OFFICIAL_EMAIL,
+    pass: process.env.OFFICIAL_EMAIL_PASSWORD,
+  },
+});
+
+export { transporter, transporter2, transporter3 };

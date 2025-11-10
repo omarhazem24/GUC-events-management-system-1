@@ -2,6 +2,7 @@ import { Application } from "../models/application.js";
 import { Bazaar } from "../models/bazaar.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 import path from "path";
+import { sendNotificationEmail } from "../utility.js";
 
 const { user } = await import("../models/user.js");
 
@@ -330,7 +331,6 @@ export async function acceptApplication(req, res, next) {
     if (bazaar.attendees.some(a => a.vendor_id === app.vendor_id)) {
       return res.status(409).json({ message: "Vendor already added to attendees" });
     }
-    console.log("testing AAAAAAAAAAAAAAAAAAAAAAAAAAA:", app);
 
     bazaar.attendees.push({
       vendor_id: app.vendor_id,
@@ -346,6 +346,17 @@ export async function acceptApplication(req, res, next) {
 
     await bazaar.save();
 
+    const vendor = await user
+      .findById(app.vendor_id)
+      .select("email")
+      .lean();
+
+    if (!vendor?.email) {
+      return res.status(404).json({ message: "Vendor user not found or has no email" });
+    }
+
+    sendNotificationEmail(vendor.email);
+
     return res.status(200).json(app);
   } catch (err) {
     next(err);
@@ -357,6 +368,17 @@ export async function acceptBoothApplication(req, res, next) {
     const records = await PlatformApplication.findByIdAndUpdate(req.params.id, {
       status: "approved",
     });
+
+    const vendor = await user
+      .findById(records.vendor_id)
+      .select("email")
+      .lean();
+
+    if (!vendor?.email) {
+      return res.status(404).json({ message: "Vendor user not found or has no email" });
+    }
+
+    sendNotificationEmail(vendor.email);
     res.status(200).json(records);
   } catch (err) {
     next(err);
@@ -368,6 +390,18 @@ export async function rejectApplication(req, res, next) {
     const records = await Application.findByIdAndUpdate(req.params.id, {
       status: "rejected",
     });
+
+    const vendor = await user
+      .findById(records.vendor_id)
+      .select("email")
+      .lean();
+
+    if (!vendor?.email) {
+      return res.status(404).json({ message: "Vendor user not found or has no email" });
+    }
+
+    sendNotificationEmail(vendor.email);
+
     res.status(200).json(records);
   } catch (err) {
     next(err);
@@ -379,6 +413,16 @@ export async function rejectBoothApplication(req, res, next) {
     const records = await PlatformApplication.findByIdAndUpdate(req.params.id, {
       status: "rejected",
     });
+    const vendor = await user
+      .findById(records.vendor_id)
+      .select("email")
+      .lean();
+
+    if (!vendor?.email) {
+      return res.status(404).json({ message: "Vendor user not found or has no email" });
+    }
+
+    sendNotificationEmail(vendor.email);
     res.status(200).json(records);
   } catch (err) {
     next(err);

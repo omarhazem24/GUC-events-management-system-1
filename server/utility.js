@@ -1,4 +1,4 @@
-import { transporter , transporter2 } from "./config/email.js";
+import { transporter , transporter2, transporter3 } from "./config/email.js";
 import dotenv from "dotenv"
 import bcrypt from "bcryptjs";
 import { verifying_token } from "./models/verifyingToken.js";
@@ -47,5 +47,18 @@ async function sendEditEmail(email){
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail };
-export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail };
+async function sendNotificationEmail(email){
+    try {
+        await transporter3.sendMail({
+            from: process.env.OFFICIAL_EMAIL,
+            to: email,
+            subject: "Participation Request Reviewed",
+            text: "Your participation request for a bazaar or booth has been reviewed. Please check your account for more details."
+        });
+    } catch (err) {
+        return { message : "An error occurred while sending notification email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail };
+export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail };
