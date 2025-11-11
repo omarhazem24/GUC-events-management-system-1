@@ -1,4 +1,6 @@
 import { PaymentInvoice } from "../models/paymentinvoice.js";
+import { user } from "../models/user.js";
+import { sendPaymentReciptEmail } from "../utility.js";
 
 export const calculateDueDate = (creation_date) => {
     let baseTime;
@@ -83,6 +85,14 @@ export const updatePaymentInvoiceStatus = async (req, res, next) => {
 
     const invoice = await PaymentInvoice.findOneAndUpdate({ name, vendor_id }, update, { new: true });
     if (!invoice) return res.status(404).json({ message: "Invoice not found" });
+    if (status === "Paid") {
+        const vendor = await user
+      .findById(vendor_id)
+      .select("email")
+      .lean();
+
+      await sendPaymentReciptEmail(vendor.email, invoice);
+    }
     res.json(invoice);
   } catch (err) {
     next(err);

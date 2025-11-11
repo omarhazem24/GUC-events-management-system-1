@@ -2,6 +2,7 @@ import { transporter , transporter2, transporter3 } from "./config/email.js";
 import dotenv from "dotenv"
 import bcrypt from "bcryptjs";
 import { verifying_token } from "./models/verifyingToken.js";
+import buildReceiptPDF from "./recieptutil.js";
 
 async function sendVerificationEmail(email){
     try {
@@ -47,18 +48,48 @@ async function sendEditEmail(email){
     }
 }
 
-async function sendNotificationEmail(email){
+async function sendNotificationEmail(email, isAccepted){
     try {
-        await transporter3.sendMail({
+        if (isAccepted === true){
+            await transporter3.sendMail({
             from: process.env.OFFICIAL_EMAIL,
             to: email,
-            subject: "Participation Request Reviewed",
-            text: "Your participation request for a bazaar or booth has been reviewed. Please check your account for more details."
+            subject: "Participation Request Accepted",
+            text: "Your participation request for a bazaar or booth has been accepted. Please note that a fee is due in 3 days upon the sending of this email. Please check your account or head to the financials section for more details."
         });
+        } else {
+            await transporter3.sendMail({
+            from: process.env.OFFICIAL_EMAIL,
+            to: email,
+            subject: "Participation Request Rejected",
+            text: "Your participation request for a bazaar or booth has been rejected. We apologize for any inconvenience."
+        });
+        }
     } catch (err) {
         return { message : "An error occurred while sending notification email, please contact an admin" }
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail };
-export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail };
+async function sendPaymentReciptEmail(email, invoice){
+    try {
+        const pdf = await buildReceiptPDF(invoice);
+        await transporter3.sendMail({
+            from: process.env.OFFICIAL_EMAIL,
+            to: email,
+            subject: "Your Payment Receipt",
+            text: `Your payment of ${invoice.fee} L.E has been received. Please find a payment receipt attached. Thank you for your prompt payment.`,
+            attachments: [{
+                filename: `receipt-${invoice._id || "invoice"}.pdf`,
+                content: pdf,
+                contentType: "application/pdf",
+                },
+            ],
+
+        });
+    } catch (err) {
+        return { message : "An error occurred while sending payment receipt email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail };
+export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail };

@@ -355,7 +355,7 @@ export async function acceptApplication(req, res, next) {
       return res.status(404).json({ message: "Vendor user not found or has no email" });
     }
 
-    sendNotificationEmail(vendor.email);
+    sendNotificationEmail(vendor.email, true);
 
     return res.status(200).json(app);
   } catch (err) {
@@ -378,7 +378,7 @@ export async function acceptBoothApplication(req, res, next) {
       return res.status(404).json({ message: "Vendor user not found or has no email" });
     }
 
-    sendNotificationEmail(vendor.email);
+    sendNotificationEmail(vendor.email, true);
     res.status(200).json(records);
   } catch (err) {
     next(err);
@@ -400,7 +400,7 @@ export async function rejectApplication(req, res, next) {
       return res.status(404).json({ message: "Vendor user not found or has no email" });
     }
 
-    sendNotificationEmail(vendor.email);
+    sendNotificationEmail(vendor.email, false);
 
     res.status(200).json(records);
   } catch (err) {
@@ -422,7 +422,7 @@ export async function rejectBoothApplication(req, res, next) {
       return res.status(404).json({ message: "Vendor user not found or has no email" });
     }
 
-    sendNotificationEmail(vendor.email);
+    sendNotificationEmail(vendor.email, false);
     res.status(200).json(records);
   } catch (err) {
     next(err);
