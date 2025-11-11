@@ -116,6 +116,7 @@ export const rejectLoyaltyProgram = (data) =>
 export const rateEvent = (data) => API.post("/user/rateEvent", data);
 export const addToFav = (data) => API.post("/user/add-to-fav", data);
 export const getFavEvents = (data) => API.post("/user/get-fav-events", data);
+export const postComment = (data) => API.post("/user/post-comment", data);
 
 
 export const createPaymentInvoice = (data) => API.post("/payments", data);

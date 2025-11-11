@@ -9,6 +9,7 @@ import {
 } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
+import FeedbackModal from "../components/Feedback";
 
 export default function MyRegisteredEvents() {
   const { user, setUser, setToken } = useAuth();
@@ -23,6 +24,9 @@ export default function MyRegisteredEvents() {
   // ✅ New states for rating
   const [showRating, setShowRating] = useState({});
   const [ratingValues, setRatingValues] = useState({});
+
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -232,17 +236,28 @@ export default function MyRegisteredEvents() {
 
                         {/* ✅ Add Rating button for past events */}
                         {isPast && (
-                          <button
-                            className="trips-btn"
-                            onClick={() =>
-                              setShowRating((prev) => ({
-                                ...prev,
-                                [event._id]: !prev[event._id],
-                              }))
-                            }
-                          >
-                            Add Rating
-                          </button>
+                          <div>
+                            <button
+                              className="trips-btn"
+                              onClick={() =>
+                                setShowRating((prev) => ({
+                                  ...prev,
+                                  [event._id]: !prev[event._id],
+                                }))
+                              }
+                            >
+                              Add Rating
+                            </button>
+                            <button
+                              className="trips-btn primary"
+                              onClick={() => {
+                                setShowFeedback(true);
+                                setSelectedEvent(event);
+                              }}
+                            >
+                              View Feedback
+                            </button>
+                          </div>
                         )}
                       </div>
 
@@ -269,12 +284,17 @@ export default function MyRegisteredEvents() {
                           <button
                             className="trips-btn"
                             style={{ marginLeft: "10px" }}
-                            onClick={() =>
+                            onClick={() => {
                               handleRatingSubmit(
                                 event._id,
                                 event.event_type,
                                 ratingValues[event._id]
-                              )
+                              );
+                              setShowRating((prev) => ({
+                                ...prev,
+                                [event._id]: !prev[event._id],
+                              }));
+                            }
                             }
                           >
                             Submit Rating
@@ -288,6 +308,16 @@ export default function MyRegisteredEvents() {
             ) : null;
           })}
         </section>
+      )}
+      {showFeedback && selectedEvent && (
+        <FeedbackModal
+          event={selectedEvent}
+          onClose={() => {
+            setShowFeedback(false);
+            setSelectedEvent(null);
+          }}
+          inRegistered={true}
+        />
       )}
     </div>
   );

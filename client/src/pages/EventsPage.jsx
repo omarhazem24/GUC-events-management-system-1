@@ -601,7 +601,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             setSelectedEvent(event);
           }}
         >
-          Feedback
+          View Feedback
         </button>
         {user.role === "Events Office" &&
           new Date() > new Date(event.endTime) && (
@@ -656,7 +656,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             setSelectedEvent(event);
           }}
         >
-          Feedback
+          View Feedback
         </button>
         {user.role === "Events Office" &&
           new Date() > new Date(event.endDate) && (
@@ -697,7 +697,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             setSelectedEvent(event);
           }}
         >
-          Feedback
+          View Feedback
         </button>
         {user.role === "Events Office" &&
           new Date() > new Date(event.end_date) && (
@@ -751,7 +751,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             setSelectedEvent(event);
           }}
         >
-          Feedback
+          View Feedback
         </button>
         {user.role === "Events Office" &&
           new Date() > new Date(event.endDate) && (
@@ -793,7 +793,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             setSelectedEvent(event);
           }}
         >
-          Feedback
+          View Feedback
         </button>
         {user.role === "Events Office" &&
           new Date() > new Date(event.dateTime) && (
@@ -837,7 +837,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             setSelectedEvent(event);
           }}
         >
-          Feedback
+          View Feedback
         </button>
         {user.role === "Events Office" &&
           new Date() > new Date(event.end_date) && (

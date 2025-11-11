@@ -1,16 +1,45 @@
 import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
+import "../css/Feedback.css"
+import { postComment } from "../api";
 
-export default function FeedbackModal({ event, onClose }) {
+export default function FeedbackModal({ event, onClose, inRegistered = false }) {
   const { user } = useAuth();
 
   useEffect(() => {
-    if (!event) return;
+    if (!event || !user) return;
   }, [event]);
 
-  const [mode, setMode] = useState("ratings"); // 'comments' | 'ratings'
+  const [mode, setMode] = useState("comments"); // 'comments' | 'ratings'
 
-  const { comments = [], ratings = [] } = event;
+  const { ratings = [] } = event;
+
+  const allowed_comment = ["Staff", "Student", "TA", "Professor"];
+  const can_comment = allowed_comment.includes(user.role);
+  const [comments, setComments] = useState(event.comments || []);
+
+  const handleSubmit = async (e) => {
+    const formData = new FormData(e.target);
+    const text = formData.get("comment").trim();
+    if (!text) return;
+
+    console.log("prerequest");
+    try{
+          const new_comment = {email: user.email, content: text, event_type: event.event_type, event_id: event._id};
+          const res = await postComment(new_comment);
+          console.log("response", res);
+
+          const createdComment = res.data;
+          console.log("created comment", createdComment);
+          setComments(prev => [...prev, createdComment]);
+          console.log("all comments",comments);
+
+          // Clear input
+          e.target.reset();
+    }catch(err){
+      console.error(err)
+    }
+  };
 
   const overlayStyle = {
     position: "fixed",
@@ -58,11 +87,13 @@ export default function FeedbackModal({ event, onClose }) {
   };
 
   const contentStyle = {
+    flex: 1,               // <-- lets this section expand
     overflowY: "auto",
     paddingRight: "6px",
     display: "flex",
     flexDirection: "column",
     gap: "12px",
+    background: "none",
   };
 
   const ratingBubble = {
@@ -128,8 +159,8 @@ export default function FeedbackModal({ event, onClose }) {
             comments.length > 0 &&
             comments.map((c, i) => (
               <div key={i} style={ratingBubble}>
-                <strong style={{ fontSize: "1.1rem" }}>{c.author}</strong>
-                <p style={{ marginTop: "4px" }}>{c.text}</p>
+                <strong style={{ fontSize: "1.1rem" }}>{c.created_by}</strong>
+                <p style={{ marginTop: "4px" }}>{c.content}</p>
 
                 {user.role === "Admin" && (
                   <button
@@ -146,6 +177,30 @@ export default function FeedbackModal({ event, onClose }) {
             <p style={{ opacity: 0.6 }}>No comments yet.</p>
           )}
         </div>
+
+          {mode === "comments" && inRegistered && (
+            <form
+              className="feedback-comment-bar"
+              onSubmit={e => {
+                e.preventDefault(); // prevent modal refresh
+                handleSubmit(e);
+              }}
+            >
+              <textarea
+                name="comment"
+                className="feedback-comment-input"
+                placeholder="Write a comment..."
+                onInput={(e) => {
+                  e.target.style.height = "auto";           // Reset height
+                  e.target.style.height = `${e.target.scrollHeight}px`; // Grow to fit text
+                }}
+              />
+              <button className="feedback-post-btn" type="submit">
+                Post
+              </button>
+            </form>
+          )}
+
       </div>
     </div>
   );

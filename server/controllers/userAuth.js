@@ -1108,3 +1108,42 @@ export async function getFavEvents(req, res, next) {
     next(err);
   }
 }
+export async function postComment(req, res, next) {
+  try {
+    const { email, content, event_type, event_id } = req.body;
+
+    const comment = {
+      created_by: email,
+      content,
+      event_type,
+      event_id
+    };
+
+    let Model;
+
+    switch (event_type) {
+      case "Bazaar": Model = Bazaar; break;
+      case "Workshop": Model = workShop; break;
+      case "Trip": Model = Trip; break;
+      case "Conference": Model = conference; break;
+      case "Gym Session": Model = GymSession; break;
+      case "Platform Booth": Model = PlatformApplication; break;
+      default:
+        return res.status(400).json({ error: "Invalid event_type" });
+    }
+
+    // Update and return the *new comment*
+    const updated = await Model.findByIdAndUpdate(
+      event_id,
+      { $push: { comments: comment } },
+      { new: true, projection: { comments: { $slice: -1 } } } // <- return only the new comment
+    );
+
+    const createdComment = updated.comments[updated.comments.length - 1];
+
+    return res.json(createdComment); // ✅ Send comment back to frontend
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Server error posting comment" });
+  }
+}
