@@ -117,4 +117,11 @@ export const rateEvent = (data) => API.post("/user/rateEvent", data);
 export const addToFav = (data) => API.post("/user/add-to-fav", data);
 export const getFavEvents = (data) => API.post("/user/get-fav-events", data);
 
+
+export const createPaymentInvoice = (data) => API.post("/payments", data);
+export const getPaymentInvoicesByVendor = (id) => API.get(`/payments/${id}`);
+export const updatePaymentInvoiceStatus = ({ name, vendor_id, status }) =>
+  API.put(`/payments/${encodeURIComponent(name)}/${vendor_id}`, { status });
+export const deletePaymentInvoice = (id) => API.delete(`/payments/${id}`);
+
 export default API;

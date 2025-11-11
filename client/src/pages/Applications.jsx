@@ -6,6 +6,7 @@ import {
   getAllApplications,
   rejectApplication,
   rejectBoothApplication,
+  createPaymentInvoice,
 } from "../api";
 import "../css/Trips.css";
 import "../css/Workshops.css"; // Reuse your existing card styles
@@ -16,6 +17,29 @@ const Applications = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
+  const toInvoicePayload = (app) => {
+    const invoice_type = app?.event_type === "Platform Booth" ? "Booth" : "Bazaar";
+    const name =
+      invoice_type === "Booth"
+        ? (app?.name ?? "Unnamed Booth")
+        : (app?.bazaar_name ?? "Unnamed Bazaar");
+
+    const vendor_id = app?.vendor_id ?? app?.vendor ?? app?.vendorId ?? null;
+    const createdAt = new Date();
+
+    return {
+      name,
+      vendor_id,
+      company_name: app?.company_name ?? "",
+      invoice_type,
+      start_date: app?.start_date ?? null,
+      end_date: app?.end_date ?? null,
+      booth_size: app?.booth_size ?? "",
+      setup_location: app?.setup_location ?? app?.bazaar_location ?? "",
+      createdAt,
+    };
+  };
 
   useEffect(() => {
     if(!user) return;
@@ -115,6 +139,15 @@ const Applications = () => {
                         } else {
                           await acceptApplication(app._id);
                         }
+
+                        //payment
+                        const invoicePayload = toInvoicePayload(app);
+                        if (invoicePayload.vendor_id) {
+                          await createPaymentInvoice(invoicePayload);
+                        } else {
+                          console.warn("Missing vendor_id, invoice was not created for", app?._id);
+                        }
+
                         setApplications((prev) =>
                           prev.map((a) =>
                             a._id === app._id ? { ...a, status: "approved" } : a

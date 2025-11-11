@@ -25,6 +25,10 @@ const VendorPage = () => {
         navigate("/");
     };
 
+    const handleRedirect = async () => {
+        navigate("/user-financials");
+    };
+
     useEffect(() => {
         if(!user) return;
     }, [user]);
@@ -40,10 +44,15 @@ const VendorPage = () => {
                     <div className="bzr-title" style={{ textAlign: 'right' }}>
                         <strong>{user?.company_name || "No company"} Representative</strong>
                     </div>
+                    <button onClick={handleRedirect} className="bzr-btn">
+                        Financials
+                    </button>
+
                     <button onClick={handleLogout} className="bzr-btn danger">
                         Logout
                     </button>
                 </div>
+
             </header>   
 
             <div className="bzr-list">

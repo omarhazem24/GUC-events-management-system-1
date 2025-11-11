@@ -35,6 +35,8 @@ import VerifyEmail from "./pages/VerifyEmail";
 import ViewGymSessions from "./pages/ViewGymSessions";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Workshops from "./pages/Workshops";
+import VendorFinancials from "./pages/VendorFinancials";
+import { User } from "lucide-react";
 
 const router = createBrowserRouter([
   // Public routes
@@ -303,6 +305,11 @@ const router = createBrowserRouter([
   {
     path: "/FavList",
     element: <FavoritesPage />,
+  },
+
+  {
+    path: "/user-financials",
+    element: <VendorFinancials />,
   },
 ]);
 
