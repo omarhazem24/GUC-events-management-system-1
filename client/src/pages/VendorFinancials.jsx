@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { getPaymentInvoicesByVendor, updatePaymentInvoiceStatus } from "../api";
+import {
+  getPaymentInvoicesByVendor,
+  updatePaymentInvoiceStatus,
+  uploadCompanyVerificationDocs,
+} from "../api";
 import useAuth from "../hooks/useAuth";
 import "../css/Bazaars.css";
 
@@ -14,6 +18,11 @@ export default function VendorFinancials() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+
+  const [taxCardFile, setTaxCardFile] = useState(null);
+  const [logoFile, setLogoFile] = useState(null);
+  const [uploadingDocs, setUploadingDocs] = useState(false);
+  const [docsNotice, setDocsNotice] = useState(null); // { type: "success" | "error", text: string }
 
   useEffect(() => {
     if (!user) return;
@@ -35,18 +44,27 @@ export default function VendorFinancials() {
 
   const markPaid = async (inv) => {
     try {
-      await updatePaymentInvoiceStatus({ name: inv.name, vendor_id: inv.vendor_id, status: "Paid" });
+      await updatePaymentInvoiceStatus({
+        name: inv.name,
+        vendor_id: inv.vendor_id,
+        status: "Paid",
+      });
       setInvoices((prev) =>
-        prev.map((x) => (String(x._id) === String(inv._id) ? { ...x, status: "Paid", paid_at: new Date().toISOString() } : x))
+        prev.map((x) =>
+          String(x._id) === String(inv._id)
+            ? { ...x, status: "Paid", paid_at: new Date().toISOString() }
+            : x
+        )
       );
     } catch (e) {
       console.error(e);
+      // you can also make this inline later if you want
       alert("Failed to update status.");
     }
   };
 
   const fmtMoney = (n) => (typeof n === "number" ? `${n.toFixed(2)}` : "—");
-  const fmtDate  = (d) => (d ? new Date(d).toLocaleString() : "—");
+  const fmtDate = (d) => (d ? new Date(d).toLocaleString() : "—");
 
   const visible = useMemo(() => {
     let rows = [...invoices];
@@ -54,25 +72,83 @@ export default function VendorFinancials() {
     const needle = q.trim().toLowerCase();
     if (needle) {
       rows = rows.filter((r) =>
-        `${r.name || ""} ${r.company_name || ""} ${r.location || r.setup_location || ""}`
+        `${r.name || ""} ${r.company_name || ""} ${
+          r.location || r.setup_location || ""
+        }`
           .toLowerCase()
           .includes(needle)
       );
     }
 
-    if (statusFilter !== "all") rows = rows.filter((r) => (r.status || "Unpaid") === statusFilter);
-    if (typeFilter !== "all") rows = rows.filter((r) => (r.invoice_type || "") === typeFilter);
+    if (statusFilter !== "all")
+      rows = rows.filter((r) => (r.status || "Unpaid") === statusFilter);
+    if (typeFilter !== "all")
+      rows = rows.filter((r) => (r.invoice_type || "") === typeFilter);
 
     rows.sort((a, b) => {
-      if (sortBy === "dueSoon")  return new Date(a.due_date || 0) - new Date(b.due_date || 0);
-      if (sortBy === "recent")   return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-      if (sortBy === "amount")   return (b.fee ?? -Infinity) - (a.fee ?? -Infinity);
-      if (sortBy === "type")     return String(a.invoice_type || "").localeCompare(String(b.invoice_type || ""));
+      if (sortBy === "dueSoon")
+        return new Date(a.due_date || 0) - new Date(b.due_date || 0);
+      if (sortBy === "recent")
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      if (sortBy === "amount")
+        return (b.fee ?? -Infinity) - (a.fee ?? -Infinity);
+      if (sortBy === "type")
+        return String(a.invoice_type || "").localeCompare(
+          String(b.invoice_type || "")
+        );
       return 0;
     });
 
     return rows;
   }, [invoices, q, statusFilter, typeFilter, sortBy]);
+
+  const handleUpload = async () => {
+    if (!user) {
+      setDocsNotice({
+        type: "error",
+        text: "You must be logged in to upload documents.",
+      });
+      return;
+    }
+
+    if (!taxCardFile && !logoFile) {
+      setDocsNotice({
+        type: "error",
+        text: "Please select at least one file to upload.",
+      });
+      return;
+    }
+
+    try {
+      setUploadingDocs(true);
+      setDocsNotice(null);
+
+      const vendorId = user._id ?? user.id;
+      const formData = new FormData();
+
+      formData.append("vendor_id", vendorId);
+      const displayName = user.company_name || user.name || "";
+      if (displayName) formData.append("name", displayName);
+
+      if (taxCardFile) formData.append("tax_card", taxCardFile);
+      if (logoFile) formData.append("logo", logoFile);
+
+      await uploadCompanyVerificationDocs(vendorId, formData);
+
+      setDocsNotice({
+        type: "success",
+        text: "Company documents uploaded successfully.",
+      });
+    } catch (err) {
+      console.error(err);
+      setDocsNotice({
+        type: "error",
+        text: "Failed to upload company documents.",
+      });
+    } finally {
+      setUploadingDocs(false);
+    }
+  };
 
   return (
     <div className="bzr-shell">
@@ -93,14 +169,20 @@ export default function VendorFinancials() {
 
           <div className="bzr-sort">
             <label>Sort</label>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
               <option value="dueSoon">Due soon</option>
               <option value="recent">Most recent</option>
               <option value="amount">Amount</option>
               <option value="type">Type</option>
             </select>
 
-            <button className="bzr-btn ghost">
+            <button
+              className="bzr-btn ghost"
+              onClick={() => setFiltersOpen((v) => !v)}
+            >
               Filters
             </button>
           </div>
@@ -108,20 +190,42 @@ export default function VendorFinancials() {
           <button className="bzr-btn">Export</button>
 
           {filtersOpen && (
-            <div className="bzr-card" style={{ position: "absolute", right: 0, top: "100%", marginTop: 8, width: 280, zIndex: 20 }}>
-              <div className="bzr-card-head"><h2>Filters</h2></div>
+            <div
+              className="bzr-card"
+              style={{
+                position: "absolute",
+                right: 0,
+                top: "100%",
+                marginTop: 8,
+                width: 280,
+                zIndex: 20,
+              }}
+            >
+              <div className="bzr-card-head">
+                <h2>Filters</h2>
+              </div>
               <ul className="bzr-meta">
-                <li style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <li
+                  style={{ display: "flex", gap: 8, alignItems: "center" }}
+                >
                   <span>Status</span>
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
                     <option value="all">All</option>
                     <option value="Unpaid">Unpaid</option>
                     <option value="Paid">Paid</option>
                   </select>
                 </li>
-                <li style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <li
+                  style={{ display: "flex", gap: 8, alignItems: "center" }}
+                >
                   <span>Type</span>
-                  <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                  <select
+                    value={typeFilter}
+                    onChange={(e) => setTypeFilter(e.target.value)}
+                  >
                     <option value="all">All</option>
                     <option value="Bazaar">Bazaar</option>
                     <option value="Booth">Booth</option>
@@ -129,8 +233,20 @@ export default function VendorFinancials() {
                 </li>
               </ul>
               <div className="bzr-card-actions">
-                <button className="bzr-btn" onClick={() => setFiltersOpen(false)}>Done</button>
-                <button className="bzr-btn ghost" onClick={() => { setStatusFilter("all"); setTypeFilter("all"); setFiltersOpen(false); }}>
+                <button
+                  className="bzr-btn"
+                  onClick={() => setFiltersOpen(false)}
+                >
+                  Done
+                </button>
+                <button
+                  className="bzr-btn ghost"
+                  onClick={() => {
+                    setStatusFilter("all");
+                    setTypeFilter("all");
+                    setFiltersOpen(false);
+                  }}
+                >
                   Clear
                 </button>
               </div>
@@ -143,6 +259,84 @@ export default function VendorFinancials() {
       {error && <div className="bzr-alert danger">{error}</div>}
 
       <div className="bzr-grid" style={{ marginTop: 18 }}>
+        <div className="bzr-card">
+          <div className="bzr-card-head">
+            <h2>Company documents</h2>
+          </div>
+          <div className="bzr-desc" style={{ marginBottom: 12 }}>
+            Upload your tax card and company logo. You can update these at any
+            time.
+          </div>
+
+          <ul
+            className="bzr-meta"
+            style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}
+          >
+            <li
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 4,
+              }}
+            >
+              <span>Tax card</span>
+              <input
+                type="file"
+                accept="image/*,application/pdf"
+                onChange={(e) =>
+                  setTaxCardFile(e.target.files?.[0] ?? null)
+                }
+              />
+              {taxCardFile && (
+                <small style={{ display: "block", opacity: 0.8 }}>
+                  Selected: {taxCardFile.name}
+                </small>
+              )}
+            </li>
+            <li
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 4,
+              }}
+            >
+              <span>Company logo</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
+              />
+              {logoFile && (
+                <small style={{ display: "block", opacity: 0.8 }}>
+                  Selected: {logoFile.name}
+                </small>
+              )}
+            </li>
+          </ul>
+
+          {docsNotice && (
+            <div
+              className={`bzr-alert${
+                docsNotice.type === "error" ? " danger" : ""
+              }`}
+              style={{ marginTop: 12, marginBottom: 4 }}
+            >
+              {docsNotice.text}
+            </div>
+          )}
+
+          <div className="bzr-card-actions">
+            <button
+              className="bzr-btn primary"
+              onClick={handleUpload}
+              disabled={uploadingDocs}
+            >
+              {uploadingDocs ? "Uploading…" : "Save documents"}
+            </button>
+          </div>
+        </div>
+
+        {/* Invoices */}
         {visible.length > 0 ? (
           visible.map((r) => (
             <div key={r._id} className="bzr-card">
@@ -152,20 +346,42 @@ export default function VendorFinancials() {
               </div>
 
               <div className="bzr-desc">
-                {r.status === "Paid" ? "Payment received." : "Payment pending. Please complete before the due date."}
+                {r.status === "Paid"
+                  ? "Payment received."
+                  : "Payment pending. Please complete before the due date."}
               </div>
 
               <ul className="bzr-meta">
-                <li><span>Vendor</span><strong>{r.company_name || "—"}</strong></li>
-                <li><span>Location</span><strong>{r.location || r.setup_location || "—"}</strong></li>
-                <li><span>Fee (L.E)</span><strong>{fmtMoney(r.fee)}</strong></li>
-                <li><span>Due</span>
-                  <strong style={{ color: r.status === "Unpaid" ? "var(--danger)" : "inherit" }}>
+                <li>
+                  <span>Vendor</span>
+                  <strong>{r.company_name || "—"}</strong>
+                </li>
+                <li>
+                  <span>Location</span>
+                  <strong>{r.location || r.setup_location || "—"}</strong>
+                </li>
+                <li>
+                  <span>Fee (L.E)</span>
+                  <strong>{fmtMoney(r.fee)}</strong>
+                </li>
+                <li>
+                  <span>Due</span>
+                  <strong
+                    style={{
+                      color:
+                        r.status === "Unpaid" ? "var(--danger)" : "inherit",
+                    }}
+                  >
                     {fmtDate(r.due_date)}
                   </strong>
                 </li>
-                <li><span>Status</span>
-                  <strong className={`bzr-status ${String(r.status || "Unpaid").toLowerCase()}`}>
+                <li>
+                  <span>Status</span>
+                  <strong
+                    className={`bzr-status ${String(
+                      r.status || "Unpaid"
+                    ).toLowerCase()}`}
+                  >
                     {r.status || "Unpaid"}
                   </strong>
                 </li>
@@ -176,7 +392,12 @@ export default function VendorFinancials() {
                 {r.status === "Paid" ? (
                   <button className="bzr-btn">View receipt</button>
                 ) : (
-                  <button className="bzr-btn primary" onClick={() => markPaid(r)}>Pay</button>
+                  <button
+                    className="bzr-btn primary"
+                    onClick={() => markPaid(r)}
+                  >
+                    Pay
+                  </button>
                 )}
               </div>
             </div>
@@ -185,10 +406,18 @@ export default function VendorFinancials() {
           !loading && (
             <div className="bzr-empty">
               <h3>No payments yet</h3>
-              <p>Accepted bazaar and booth requests will appear here with their fees and due dates.</p>
+              <p>
+                Accepted bazaar and booth requests will appear here with their
+                fees and due dates.
+              </p>
               <div style={{ marginTop: 10 }}>
                 <button className="bzr-btn">Browse bazaars</button>
-                <button className="bzr-btn ghost" style={{ marginLeft: 8 }}>Learn more</button>
+                <button
+                  className="bzr-btn ghost"
+                  style={{ marginLeft: 8 }}
+                >
+                  Learn more
+                </button>
               </div>
             </div>
           )

@@ -125,4 +125,11 @@ export const updatePaymentInvoiceStatus = ({ name, vendor_id, status }) =>
   API.put(`/payments/${encodeURIComponent(name)}/${vendor_id}`, { status });
 export const deletePaymentInvoice = (id) => API.delete(`/payments/${id}`);
 
+export const uploadCompanyVerificationDocs = (vendorId, formData) =>
+  API.post(`/company/${vendorId}/docs`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
 export default API;

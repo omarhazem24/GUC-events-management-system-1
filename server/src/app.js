@@ -30,6 +30,7 @@ import gymSessionRouter from "../routes/gymSessionRouter.js";
 import tripRouter from "../routes/tripRouter.js";
 import userRouter from "../routes/userRouter.js";
 import paymentRouter from "../routes/paymentRouter.js";
+import companyRouter from "../routes/companyRouter.js";
 
 const app = express();
 app.use(express.json());
@@ -69,6 +70,9 @@ app.delete("/workShops/:id", deleteWorkshop);
 
 // --- PAYMENTS --- //
 app.use("/payments", paymentRouter);
+
+// --- COMPANY --- //
+app.use("/company", companyRouter);
 
 
 //multer setup for file uploads

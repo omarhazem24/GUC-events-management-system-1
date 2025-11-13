@@ -3,6 +3,7 @@ import dotenv from "dotenv"
 import bcrypt from "bcryptjs";
 import { verifying_token } from "./models/verifyingToken.js";
 import buildReceiptPDF from "./recieptutil.js";
+import { generateAttendeePDF } from "./controllers/bazaarController.js";
 
 async function sendVerificationEmail(email){
     try {
@@ -91,5 +92,26 @@ async function sendPaymentReciptEmail(email, invoice){
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail };
-export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail };
+async function sendQRCodeEmail(email, qrCodes){
+    try {
+        console.log("Preparing to send QR code email to:", email);
+        const pdfDoc = await generateAttendeePDF(qrCodes);
+        await transporter3.sendMail({
+            from: process.env.OFFICIAL_EMAIL,
+            to: email,
+            subject: "Your Booth QR Codes",
+            text: "Please find your QR codes attached.",
+            attachments: [{
+                filename: `attendee-qrcodes.pdf`,
+                content: pdfDoc,
+                contentType: "application/pdf",
+                },
+            ],
+        });
+    } catch (err) {
+        return { message : "An error occurred while sending QR code email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail };
+export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail };

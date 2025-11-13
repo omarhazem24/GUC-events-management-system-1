@@ -18,17 +18,24 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer(
-  { storage: storage },
-  { limits : { fileSize: 5 * 1024 * 1024 } }, //file size limiter, should be 5 mbs (isa)
-  { fileFilter: (req, file, cb) => {
-      if (file.mimetype === "image/jpeg" || file.mimetype === "image/png" || file.mimetype === "image/webp") { //file type sanitization
-        cb(null, true);
-      } else {
-        cb(new Error("invalid file type."));
-      }
-  }}
-);
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },   //file size limiter, should be 5mb
+  fileFilter: (req, file, cb) => {
+    const allowed = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf", //dictates what kinds of files are allowed.
+    ];
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("invalid file type."));
+    }
+  },
+});
+
 
 
 export default upload;

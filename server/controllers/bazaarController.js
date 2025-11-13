@@ -2,7 +2,9 @@ import { Application } from "../models/application.js";
 import { Bazaar } from "../models/bazaar.js";
 import { PlatformApplication } from "../models/platformBooth.js";
 import path from "path";
-import { sendNotificationEmail } from "../utility.js";
+import { sendNotificationEmail, sendQRCodeEmail } from "../utility.js";
+import QRCode from "qrcode";
+import PDFDocument from "pdfkit";
 
 const { user } = await import("../models/user.js");
 
@@ -357,6 +359,9 @@ export async function acceptApplication(req, res, next) {
 
     sendNotificationEmail(vendor.email, true);
 
+    QRs = await createAttendeeQRCodes(app.bazaar, app.vendor_id);
+    sendQRCodeEmail(vendor.email, QRs);
+
     return res.status(200).json(app);
   } catch (err) {
     next(err);
@@ -379,6 +384,11 @@ export async function acceptBoothApplication(req, res, next) {
     }
 
     sendNotificationEmail(vendor.email, true);
+
+    const QRs = await createAttendeeQRCodes(records._id, records.vendor_id);
+    console.log("Generated QR Codes 2222:", QRs);
+    sendQRCodeEmail(vendor.email, QRs);
+
     res.status(200).json(records);
   } catch (err) {
     next(err);
@@ -438,4 +448,58 @@ export async function viewPlatformApplications(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+export async function createAttendeeQRCodes(id, vendor_id) {
+  try {
+    const bazaar = await Bazaar.findById(id);
+    const booth = await PlatformApplication.findOne({ vendor_id, status: "approved" });
+
+    if (!bazaar && !booth) {
+      throw new Error("No approved participation found for the given vendor.");
+    }
+
+    const isBazaar = !!bazaar;
+    const eventName = isBazaar ? bazaar.bazaar_name : booth.name;
+    const attendee_names = isBazaar ? bazaar.names || [] : booth.names || [];
+
+    const qrCodes = [];
+
+    console.log("Generating QR codes for:", attendee_names);
+
+    for (const name of attendee_names) {
+      const qrData = {
+        name,
+        vendor_id,
+        eventName,
+      };
+
+      const qr = await QRCode.toDataURL(JSON.stringify(qrData));
+      qrCodes.push({ name, qr });
+    }
+
+    console.log("Generated QR codes:", qrCodes);
+    return qrCodes;
+  } catch (err) {
+    console.error(err);
+    throw err;
+  }
+}
+
+export async function generateAttendeePDF(qrCodes) {
+  const doc = new PDFDocument({ size: "A4", margin: 36 });
+
+  qrCodes.forEach((a, i) => {
+    doc.fontSize(14).text(a.name, { align: "center" });
+    doc.image(a.qr, {
+      fit: [150, 150],
+      align: "center",
+      valign: "center"
+    });
+    doc.moveDown(2);
+  });
+
+  doc.end();
+  console.log("PDF generation completed.");
+  return doc;
 }
