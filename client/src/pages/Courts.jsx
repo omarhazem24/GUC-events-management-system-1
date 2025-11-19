@@ -102,7 +102,12 @@ export default function Courts() {
     }
     setLoading(true);
     try {
-      const res = await bookCourt(court._id, { email: user.email });
+      const payload = {
+        reg_id: user?.reg_id,
+        first_name: user?.first_name,
+        last_name: user?.last_name,
+      };
+      const res = await bookCourt(court._id, payload);
       // refresh available times (remove booked slot)
       const refreshed = await getCourtsByType(selectedType);
       const data = refreshed.data || [];
@@ -114,7 +119,17 @@ export default function Courts() {
       setError(res.data?.message || 'Court booked');
     } catch (err) {
       console.error(err);
-      setError('Failed to book court');
+      // Prefer server-provided error message (and booked details) when available
+      const serverMsg = err?.response?.data?.error || err?.response?.data?.message;
+      const booked = err?.response?.data?.booked;
+      if (serverMsg && booked) {
+        const bookedInfo = typeof booked === 'object' ? `${booked.name || ''} (${booked.reg_id || booked})` : String(booked);
+        setError(`${serverMsg}: ${bookedInfo}`);
+      } else if (serverMsg) {
+        setError(serverMsg);
+      } else {
+        setError('Failed to book court');
+      }
     } finally {
       setLoading(false);
     }
@@ -128,6 +143,11 @@ export default function Courts() {
           Back to Student Dashboard
         </button>
       </header>
+      {error && (
+        <div style={{ background: '#fdecea', color: '#611a15', padding: '10px 14px', borderRadius: 6, margin: '12px 0' }}>
+          {error}
+        </div>
+      )}
       <main>
         {!selectedType ? (
           <div className="courts-cards">
@@ -191,7 +211,14 @@ export default function Courts() {
                   <ul>
                     {times.map((courtObj, idx) => {
                       const time = new Date(courtObj.availability).toISOString().slice(11, 16);
-                      const isBooked = Boolean(courtObj.booked);
+                        // support legacy booked string or new booked object {name, reg_id, bookedAt}
+                        const isBooked = (() => {
+                          const b = courtObj.booked;
+                          if (!b) return false;
+                          if (typeof b === 'object') return Boolean(b.reg_id);
+                          if (typeof b === 'string') return b.trim() !== '';
+                          return Boolean(b);
+                        })();
                       return (
                         <li key={courtObj._id || (time + idx)} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <span>{time}</span>

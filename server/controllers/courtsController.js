@@ -48,23 +48,46 @@ export async function createCourt(req, res,next){
 export async function bookCourt(req, res, next) {
   try {
     const courtId = req.params.id;
-    // prefer authenticated user email, fallback to body
-    const email = req.user?.email || req.body?.email;
+    // prefer authenticated user info, fallback to body
+    const regId = req.user?.reg_id || req.body?.reg_id;
+    const firstName = req.user?.first_name || req.body?.first_name || '';
+    const lastName = req.user?.last_name || req.body?.last_name || '';
+    const name = `${firstName} ${lastName}`.trim();
 
     if (!courtId) return res.status(400).json({ error: 'Court id is required' });
-    if (!email) return res.status(400).json({ error: 'User email is required to book a court' });
+    if (!regId) return res.status(400).json({ error: 'User GUC id (reg_id) is required to book a court' });
 
     // check existing court
     const court = await Court.findById(courtId);
     if (!court) return res.status(404).json({ error: 'Court not found' });
 
     // if already booked by someone else, prevent double-booking
-    if (court.booked && String(court.booked) !== String(email)) {
-      return res.status(409).json({ error: 'Court already booked' });
+    // support legacy string value or new object format
+    // determine if court is currently booked
+    const bookedExists = (() => {
+      if (!court.booked) return false; // null/undefined/empty string are falsy
+      if (typeof court.booked === 'object') return Boolean(court.booked.reg_id);
+      if (typeof court.booked === 'string') return court.booked.trim() !== '';
+      return true;
+    })();
+
+    if (bookedExists) {
+      // if booked using new object format and has reg_id, compare
+      if (typeof court.booked === 'object' && court.booked.reg_id) {
+        if (String(court.booked.reg_id) !== String(regId)) {
+          console.warn(`Book attempt by reg_id=${regId} failed; already booked by reg_id=${court.booked.reg_id}`);
+          return res.status(409).json({ error: 'Court already booked', booked: court.booked });
+        }
+      } else {
+        // legacy non-empty string value -> treat as booked
+        console.warn(`Book attempt by reg_id=${regId} failed; already booked (legacy) by=${court.booked}`);
+        return res.status(409).json({ error: 'Court already booked', booked: court.booked });
+      }
     }
 
-    // set booked to the user's email
-    const updated = await Court.findByIdAndUpdate(courtId, { booked: email }, { new: true });
+    // set booked to the user's name and reg_id
+    const bookObj = { name, reg_id: regId, bookedAt: new Date() };
+    const updated = await Court.findByIdAndUpdate(courtId, { booked: bookObj }, { new: true });
     return res.status(200).json({ message: 'Court booked successfully', court: updated });
   } catch (err) {
     next(err);

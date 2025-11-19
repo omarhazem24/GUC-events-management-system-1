@@ -81,7 +81,9 @@ export default function ViewLoyalty() {
           <p><strong>Vendor:</strong> {p.vendor} {p.vendor_email ? `(${p.vendor_email})` : ''}</p>
           <p><strong>Discount:</strong> {p.discount_rate}%</p>
           <p><strong>Terms:</strong> {p.terms_conditions}</p>
-          <p><strong>Status:</strong> {p.status}</p>
+          {(['Admin', 'Events Office'].includes(authUser?.role)) && (
+            <p><strong>Status:</strong> {p.status}</p>
+          )}
           {(['Admin', 'Events Office'].includes(authUser?.role)) && p.status?.toString().toLowerCase() === 'pending' && (
             <div style={{ marginTop: 8 }}>
               <button

@@ -17,8 +17,9 @@ const courtSchema = new mongoose.Schema({
 		required: true
 	},
 	booked: {
-		type: String,
-		default: ''
+		name: { type: String, default: '' },
+		reg_id: { type: String, default: '' },
+		bookedAt: { type: Date }
 	}
 });
 
