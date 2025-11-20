@@ -31,6 +31,7 @@ import tripRouter from "../routes/tripRouter.js";
 import userRouter from "../routes/userRouter.js";
 import paymentRouter from "../routes/paymentRouter.js";
 import companyRouter from "../routes/companyRouter.js";
+import userPaymentRouter from "../routes/userPaymentRouter.js";
 
 const app = express();
 app.use(express.json());
@@ -44,6 +45,7 @@ app.use("/gymSessions", gymSessionRouter);
 app.use("/conferences", conferenceRoutes);
 app.use("/admin", adminRouter);
 app.use("/user", userRouter);
+app.use("/user-payments", userPaymentRouter);
 
 // Base test routes
 app.get("/", meow);

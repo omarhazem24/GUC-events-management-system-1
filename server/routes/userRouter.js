@@ -26,7 +26,8 @@ import {
   updateEmail,
   verifyEmail,
   viewMyRegisteredEvents,
-  postComment
+  postComment,
+  viewWallet
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -58,5 +59,6 @@ router.post("/rateEvent", rateEvent);
 router.post("/add-to-fav", addToFavList);
 router.post("/get-fav-events", getFavEvents);
 router.post("/post-comment", postComment);
+router.post("/wallet", viewWallet);
 
 export default router;

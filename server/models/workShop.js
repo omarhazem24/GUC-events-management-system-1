@@ -29,6 +29,7 @@ const workShopSchema = new mongoose.Schema({
   funding_source: { type: String, enum: ["External", "GUC"], required: true },
   extraResources: { type: String },
   attendees: { type: [userSchema], default: [] },
+  confirmed_participants: { type: [userSchema], default: [] },
   capacity: { type: Number, required: true },
   regestirationDeadline: { type: Date, required: true },
   createdBy: { type: String, required: true },

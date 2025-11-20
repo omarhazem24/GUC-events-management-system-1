@@ -14,6 +14,7 @@ import {
   sendEditEmail,
   sendVerificationEmail,
 } from "../utility.js";
+import { Wallet } from "../models/wallet.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -1146,4 +1147,14 @@ export async function postComment(req, res, next) {
     console.error(err);
     return res.status(500).json({ error: "Server error posting comment" });
   }
+}
+
+export async function viewWallet(req, res, status){
+  const { email } = req.body;
+  const wallet = await Wallet.findOne({ owner: email });
+  if(!wallet){
+    const new_wallet = await Wallet.create({ owner: email });
+    return res.status(200).json({ "wallet": new_wallet });
+  }
+  return res.status(200).json({ "wallet": wallet });
 }
