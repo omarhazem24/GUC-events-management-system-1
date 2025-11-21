@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const transaction_schema = new mongoose.Schema({
     owner: { type: String, required: true },
-    date_time: { type: Date, required: true, default: Date.now },
+    date_time: { type: Date, required: true, default: new Date(Date.now) },
     amount: { type: Number, required: true },
     method: { type: String, enum:["Card", "Wallet"], required: true },
     transaction_type: { type: String, enum:["Event Registration Refund", "Event Registration Payment"], required: true },

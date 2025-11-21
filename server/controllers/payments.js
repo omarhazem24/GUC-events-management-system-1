@@ -2,6 +2,7 @@ import { Wallet } from "../models/wallet";
 import { Transaction } from "../models/wallet";
 import { Trip } from "../models/trips";
 import { workShop } from "../models/workShop";
+import { sendUserPaymentReciptEmail } from "../utility";
 import Stripe from 'stripe';
 import dotenv from "dotenv"
 
@@ -59,7 +60,9 @@ export async function payWithStripe(req, res, next){
         await workShop.findByIdAndUpdate(event_id, { $push: { confirmed_participants: { email: email, first_name: first_name, last_name } } });
     }
 
-    return res.status(200).json({ "message": "payment processed successfully" });
+    await sendUserPaymentReciptEmail(email, transaction);
+
+    return res.status(200).json({ "message": "payment processed successfully, check your email for a receipt" });
 
 }
 
@@ -83,8 +86,10 @@ export async function payWithWallet(req, res, next){
             await workShop.findByIdAndUpdate(event_id, { $push: { confirmed_participants: { email: email, first_name: first_name, last_name } } });
         }
 
-        return res.status(200).json({ "message": "payment processed successfully" });
+        return res.status(200).json({ "message": "payment processed successfully, check your email for a receipt" });
     }
+
+    await sendUserPaymentReciptEmail(email, transaction);
 
     return res.status(400).json({ "message ": "insufficient balance in wallet" });
 }

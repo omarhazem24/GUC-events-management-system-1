@@ -2,7 +2,7 @@ import { transporter , transporter2, transporter3 } from "./config/email.js";
 import dotenv from "dotenv"
 import bcrypt from "bcryptjs";
 import { verifying_token } from "./models/verifyingToken.js";
-import buildReceiptPDF from "./recieptutil.js";
+import buildReceiptPDF, { buildUserReceiptPDF } from "./recieptutil.js";
 import { generateAttendeePDF } from "./controllers/bazaarController.js";
 
 async function sendVerificationEmail(email){
@@ -113,5 +113,26 @@ async function sendQRCodeEmail(email, qrCodes){
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail };
+async function sendUserPaymentReciptEmail(email, transaction){
+    try {
+        const pdf = await buildUserReceiptPDF(transaction);
+        await transporter3.sendMail({
+            from: process.env.OFFICIAL_EMAIL,
+            to: email,
+            subject: `${transaction.event_name} Registration Payment Receipt`,
+            text: `Your payment of ${transaction.amount} USD has been received. Please find a payment receipt attached.`,
+            attachments: [{
+                filename: `receipt-${transaction._id || "invoice"}.pdf`,
+                content: pdf,
+                contentType: "application/pdf",
+                },
+            ],
+
+        });
+    } catch (err) {
+        return { message : "An error occurred while sending payment receipt email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendUserPaymentReciptEmail };
 export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail };
