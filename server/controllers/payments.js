@@ -9,7 +9,12 @@ import { user } from "../models/user.js";
 
 dotenv.config();
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+let stripe = null;
+if(process.env.STRIPE_SECRET_KEY){
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+}else{
+	console.warn("⚠️ Stripe disabled - STRIPE_SECRET_KEY not set");
+}
 
 export async function payWithStripe(req, res, next){
 

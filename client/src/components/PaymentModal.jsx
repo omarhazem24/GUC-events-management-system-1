@@ -7,7 +7,12 @@ import dotenv from "dotenv";
 
 dotenv.config;
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHED_KEY);
+let stripePromise = null;
+if(import.meta.env.VITE_STRIPE_PUBLISHED_KEY){
+  stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHED_KEY);
+}else{
+  console.warn("⚠️ Stripe disabled - STRIPE_SECRET_KEY not set");
+}
 
 export default function PaymentModal({ event, onClose, user }) {
   const [balance, setBalance] = useState(0);
