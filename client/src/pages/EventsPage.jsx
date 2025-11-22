@@ -7,7 +7,6 @@ import {
   getAllEvents,
   logoutUser,
   participateTrip,
-  searchEvents,
 } from "../api.js";
 import FeedbackModal from "../components/Feedback.jsx";
 import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
@@ -46,6 +45,8 @@ export default function EventsPage() {
   const [RegisterModalEvent, setRegisterModalEvent] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState("");
+  // archived toggle (Events Office only)
+  const [showArchived, setShowArchived] = useState(false);
 
   // Sort events by start date (or date fallback)
   const sortedEvents = [...events].sort((a, b) => {
@@ -141,40 +142,17 @@ export default function EventsPage() {
   // Fetching functions (use your API wrapper)
   // ---------------------------
 
-  async function loadAllEvents(upcoming) {
+  async function loadAllEvents() {
     setLoading(true);
     setMessage("");
     try {
-      const res = await getAllEvents({ upcoming: upcoming });
-      console.log(res.data);
+      const res = await getAllEvents();
       const grouped = res.data || {};
       setRawGroupedEvents(grouped);
       setEvents(flattenGroupedEvents(grouped));
-      setIsSearching(false);
     } catch (err) {
       console.error("loadAllEvents error", err);
       setMessage("Failed to load events.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function performSearch(name, types, upcoming) {
-    setLoading(true);
-    setMessage("");
-    try {
-      const res = await searchEvents({
-        name: name,
-        types: types,
-        upcoming: upcoming,
-      });
-      const grouped = res.data || {};
-      setRawGroupedEvents(grouped);
-      setEvents(flattenGroupedEvents(grouped));
-      setIsSearching(true);
-    } catch (err) {
-      console.error("performSearch error", err);
-      setMessage("Search failed.");
     } finally {
       setLoading(false);
     }
@@ -189,37 +167,21 @@ export default function EventsPage() {
   // - when searching: toggling only changes state to be included in payload when Confirm Search is clicked
   useEffect(() => {
     if (!user) return;
-    if (isSearching) return;
     // auto fetch
-    loadAllEvents(upcomingOnly);
+    loadAllEvents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upcomingOnly, isSearching, user]);
+  }, [user]);
 
   // ---------------------------
   // Handlers
   // ---------------------------
   const handleToggleFilter = (typeKey) => {
+    const normalized_key = typeKey.slice(0, -1);
     setFilters((prev) =>
-      prev.includes(typeKey)
-        ? prev.filter((t) => t !== typeKey)
-        : [...prev, typeKey]
+      prev.includes(normalized_key)
+        ? prev.filter((t) => t !== normalized_key)
+        : [...prev, normalized_key]
     );
-  };
-
-  const handleConfirmSearch = () => {
-    performSearch(searchText || "", filters, upcomingOnly);
-  };
-
-  const handleStopSearch = () => {
-    setSearchText("");
-    setFilters([]);
-    setUpcomingOnly(false);
-    loadAllEvents({ upcoming: false });
-  };
-
-  const openRegisterModal = (event) => {
-    setRegisterModalEvent(event);
-    setShowRegisterModal(true);
   };
 
   const confirmRegister = async () => {
@@ -246,15 +208,8 @@ export default function EventsPage() {
           user_id: user.id,
         });
       }
-      // refresh the current view: if searching, re-run search, else reload all with current upcoming flag
-      if (isSearching) {
-        await performSearch(searchText, filters, upcomingOnly);
-      } else {
-        await loadAllEvents(upcomingOnly);
-      }
       setMessage("Registration successful.");
     } catch (err) {
-      console.error("confirmRegister error", err);
       setMessage("Registration failed.");
     } finally {
       setActionLoading(false);
@@ -264,45 +219,37 @@ export default function EventsPage() {
     }
   };
 
-  const confirmUnregister = async (event) => {
-    if (!user) {
-      setMessage("You must be logged in to unregister.");
-      return;
-    }
-    setActionLoading(true);
-    setMessage("");
-    try {
-      if (event.event_type === "Trip") {
-        await participateTrip({
-          trip_id: event._id,
-          action: "leave",
-          user_id: user.id,
-        });
-      } else {
-        await attendWorkshop({
-          workshop_id: event._id,
-          action: "leave",
-          user_id: user.id,
-        });
-      }
-      if (isSearching) {
-        await performSearch({
-          name: searchText,
-          types: filters,
-          upcoming: upcomingOnly,
-        });
-      } else {
-        await loadAllEvents({ upcoming: upcomingOnly });
-      }
-      setMessage("Successfully unregistered.");
-    } catch (err) {
-      console.error("confirmUnregister error", err);
-      setMessage("Unregister failed.");
-    } finally {
-      setActionLoading(false);
-      loadAllEvents(upcomingOnly);
-    }
-  };
+  const filteredEvents = sortedEvents.filter((ev) => {
+
+    const name = ev.name.toLowerCase();
+
+    const professorNames = (ev.professors || []).map((p) => `${p.first_name} ${p.last_name || ""}`).join(" ").toLowerCase();
+
+    const matchesSearch = !searchText || name.includes(searchText.toLowerCase()) || professorNames.includes(searchText.toLowerCase());
+
+    const matchesType = filters.length === 0 || filters.includes(ev.event_type);
+
+    const isUpcoming = (() => {
+      const start = ev.start_date || ev.startDate || ev.startTime || null;
+
+      if (!start) return false;
+      return new Date(start) > new Date();
+
+    })();
+
+    const matchesUpcoming = !upcomingOnly || isUpcoming;
+
+    const isArchived = ev.archived === true;
+    const matchesArchived = user?.role === "Events Office" ? (showArchived ? isArchived : !isArchived) : !isArchived;
+
+    return (
+      matchesSearch &&
+      matchesType &&
+      matchesUpcoming &&
+      matchesArchived
+    );
+  });
+
 
   // ---------------------------
   // Render
@@ -345,12 +292,12 @@ export default function EventsPage() {
           <div className="filters-row">
             {EVENT_TYPE_KEYS.map((t) => (
               <label
-                key={t}
-                className={`filter-pill ${filters.includes(t) ? "active" : ""}`}
+                key={t.slice(0, -1)}
+                className={`filter-pill ${filters.includes(t.slice(0, -1)) ? "active" : ""}`}
               >
                 <input
                   type="checkbox"
-                  checked={filters.includes(t)}
+                  checked={filters.includes(t.slice(0, -1))}
                   onChange={() => handleToggleFilter(t)}
                 />
                 <span className="filter-label">{t}</span>
@@ -382,16 +329,21 @@ export default function EventsPage() {
               </button>
             </div>
 
-            <div className="buttons-row">
-              <button className="trips-btn" onClick={handleConfirmSearch}>
-                Confirm Search
-              </button>
-              {isSearching && (
-                <button className="trips-btn ghost" onClick={handleStopSearch}>
-                  Stop Searching
-                </button>
-              )}
-            </div>
+            {user?.role === "Events Office" && (
+              <label
+                className={`filter-pill ${showArchived ? "active" : ""}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={showArchived}
+                  onChange={() => setShowArchived((v) => !v)}
+                />
+                <span className="filter-label">
+                  Show Archived
+                </span>
+              </label>
+            )}
+
           </div>
         </section>
 
@@ -406,7 +358,7 @@ export default function EventsPage() {
               <h3>No events found.</h3>
             </div>
           ) : (
-            sortedEvents.map((ev) => {
+            filteredEvents.map((ev) => {
               const expanded = expandedId === ev._id;
               const full = eventIsFull(ev);
               const registered = userIsRegistered(ev);
@@ -450,6 +402,7 @@ export default function EventsPage() {
                           user={user}
                           setShowFeedback={setShowFeedback}
                           setSelectedEvent={setSelectedEvent}
+                          loadAllEvents={() => loadAllEvents()}
                         />
                       </div>
 
@@ -462,6 +415,7 @@ export default function EventsPage() {
                               { full && <span className="full-note">Event is full</span> } 
                             </>
                         )}
+                        { !["Events Office", "Vendor", "Admin"].includes(user.role) && (
                           <button
                             className="trips-btn secondary"
                             onClick={() => handleAddToFav(ev)}
@@ -470,6 +424,7 @@ export default function EventsPage() {
                           >
                             Add to Favorites
                           </button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -536,7 +491,7 @@ export default function EventsPage() {
 // --------------------
 // EventDetails component (varies by type)
 // --------------------
-function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
+function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllEvents }) {
   const t = (event.event_type || event.type || "").toLowerCase();
   if (t.includes("trip")) {
     return (
@@ -584,7 +539,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
           new Date() > new Date(event.endTime) && (
             <button
               className="trips-btn"
-              onClick={() => archiveEvent({ id: event._id, type: "trip" })}
+              onClick={() => { archiveEvent({ id: event._id, type: "trip" }); loadAllEvents(); } }
             >
               Archive
             </button>
@@ -639,7 +594,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
           new Date() > new Date(event.endDate) && (
             <button
               className="trips-btn"
-              onClick={() => archiveEvent({ id: event._id, type: "workshop" })}
+              onClick={() => { archiveEvent({ id: event._id, type: "workshop" }); loadAllEvents(); }}
             >
               Archive
             </button>
@@ -680,7 +635,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
           new Date() > new Date(event.end_date) && (
             <button
               className="trips-btn"
-              onClick={() => archiveEvent({ id: event._id, type: "bazaar" })}
+              onClick={() => { archiveEvent({ id: event._id, type: "bazaar" }); loadAllEvents(); }}
             >
               Archive
             </button>
@@ -735,7 +690,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             <button
               className="trips-btn"
               onClick={() =>
-                archiveEvent({ id: event._id, type: "conference" })
+                { archiveEvent({ id: event._id, type: "conference" }); loadAllEvents(); }
               }
             >
               Archive
@@ -777,7 +732,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             <button
               className="trips-btn"
               onClick={() =>
-                archiveEvent({ id: event._id, type: "gym session" })
+                { archiveEvent({ id: event._id, type: "gym session" }); loadAllEvents(); }
               }
             >
               Archive
@@ -821,7 +776,7 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent }) {
             <button
               className="trips-btn"
               onClick={() =>
-                archiveEvent({ id: event._id, type: "platform booth" })
+                { archiveEvent({ id: event._id, type: "platform booth" }); loadAllEvents(); }
               }
             >
               Archive

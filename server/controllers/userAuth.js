@@ -231,231 +231,30 @@ export async function logout(req, res, next) {
   }
 }
 
-export async function getEvents(req, res, next) {
-  try {
-    const upcoming = req.body.upcoming;
-    const events = upcoming ? await getUpcomingEvents() : await getAllEvents();
-    res.status(200).json(events);
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function getAllEvents() {
+export async function getAllEvents(req, res, next) {
   try {
     const events = {
-      bazaars: await Bazaar.find({ archived: "False" }),
+      bazaars: await Bazaar.find({}),
       //"gym_sessions": await GymSession.find({}),
       platform_booths: await PlatformApplication.find({
-        status: "approved",
-        archived: "False",
+        status: "approved"
       }),
-      trips: await Trip.find(
-        { archived: "False" },
+      trips: await Trip.find({},
         "-__v -participants.email -participants.password -participants.__v " +
           "-participants.verified -participants.state -participants.token -participants.company_name"
       ),
       workshops: await workShop.find(
-        { status: "Published", archived: "False" },
+        { status: "Published" },
         "-professors.password -__v -attendees.email " +
           "-attendees.password -attendees.__v " +
           "-attendees.verified -attendees.state " +
           "-attendees.token -attendees.company_name"
       ),
-      conferences: await conference.find({ archived: "False" }),
+      conferences: await conference.find({}),
     };
-    return events;
+    return res.status(200).json(events);
   } catch (err) {
-    return err;
-  }
-}
-
-async function getUpcomingEvents() {
-  try {
-    const now = new Date();
-    const events = {
-      bazaars: await Bazaar.find({
-        end_date: { $gte: now },
-        archived: "False",
-      }),
-      //"gym_sessions": await GymSession.find({dateTime: {$gte: now}}),
-      platform_booths: await PlatformApplication.find({
-        status: "approved",
-        end_date: { $gte: now },
-        archived: "False",
-      }),
-      trips: await Trip.find(
-        { endTime: { $gte: now }, archived: "False" },
-        "-__v -participants.email -participants.password -participants.__v " +
-          "-participants.verified -participants.state -participants.token -participants.company_name"
-      ),
-      workshops: await workShop.find(
-        { status: "Published", endDate: { $gte: now }, archived: "False" },
-        "-professors.password -__v -attendees.email " +
-          "-attendees.password -attendees.__v " +
-          "-attendees.verified -attendees.state " +
-          "-attendees.token -attendees.company_name"
-      ),
-      conferences: await conference.find({
-        endDate: { $gte: now },
-        archived: "False",
-      }),
-    };
-    return events;
-  } catch (err) {
-    return err;
-  }
-}
-
-export async function searchEvents(req, res, next) {
-  try {
-    const upcoming = req.body.upcoming;
-    const matches = upcoming
-      ? await searchUpcomingEvents(req.body.name, req.body.types)
-      : await searchAllEvents(req.body.name, req.body.types);
-    res.status(200).json(matches);
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function searchAllEvents(name, types) {
-  try {
-    const [first_name, last_name] = name.split(" ");
-    let event_name, reg_first_name, reg_last_name;
-    if (name === "") {
-      event_name = /.*/;
-      reg_first_name = /.*/;
-      reg_last_name = /.*/;
-    } else {
-      event_name = new RegExp(name, "i"); // match full name
-      reg_first_name = new RegExp(first_name, "i");
-      reg_last_name = new RegExp(last_name, "i");
-    }
-    const matches = {
-      bazaars: types.includes("Bazaars")
-        ? await Bazaar.find({ name: event_name })
-        : [],
-      //"gym_sessions": types.includes('Gym Session') ? await GymSession.find({}) : [],
-      platform_booths: types.includes("Platform Booths")
-        ? await PlatformApplication.find({
-            status: "approved",
-            name: event_name,
-            archived: "False",
-          })
-        : [],
-      trips: types.includes("Trips")
-        ? await Trip.find(
-            { name: event_name, archived: "False" },
-            "-__v -participants.email " +
-              "-participants.password -participants.__v " +
-              "-participants.verified -participants.state " +
-              "-participants.token -participants.company_name"
-          )
-        : [],
-      workshops: types.includes("Workshops")
-        ? await workShop.find(
-            {
-              status: "Published",
-              $or: [
-                { name: name },
-                {
-                  $and: [
-                    { "professors.first_name": reg_first_name },
-                    { "professors.last_name": reg_last_name },
-                  ],
-                },
-              ],
-              archived: "False",
-            },
-            "-professors.password -__v -attendees.email " +
-              "-attendees.password -attendees.__v " +
-              "-attendees.verified -attendees.state " +
-              "-attendees.token -attendees.company_name"
-          )
-        : [],
-      conferences: types.includes("Conferences")
-        ? await conference.find({
-            name: event_name,
-            archived: "False",
-          })
-        : [],
-    };
-    return matches;
-  } catch (err) {
-    return err;
-  }
-}
-
-async function searchUpcomingEvents(name, types) {
-  try {
-    const now = new Date();
-    const [first_name, last_name] = name.split(" ");
-    let event_name, reg_first_name, reg_last_name;
-    if (name === "") {
-      event_name = /.*/;
-      reg_first_name = /.*/;
-      reg_last_name = /.*/;
-    } else {
-      event_name = new RegExp(name, "i"); // match full name
-      reg_first_name = new RegExp(first_name, "i");
-      reg_last_name = new RegExp(last_name, "i");
-    }
-    const matches = {
-      bazaars: types.includes("Bazaars")
-        ? await Bazaar.find({ name: event_name, end_date: { $gte: now } })
-        : [],
-      //"gym_sessions": types.includes('Gym Session') ? await GymSession.find({dateTime: {$gte: now}}) : [],
-      platform_booths: types.includes("Platform Booths")
-        ? await PlatformApplication.find({
-            status: "approved",
-            name: event_name,
-            end_date: { $gte: now },
-            archived: "False",
-          })
-        : [],
-      trips: types.includes("Trips")
-        ? await Trip.find(
-            { name: event_name, endTime: { $gte: now }, archived: "False" },
-            "-__v -participants.email " +
-              "-participants.password -participants.__v " +
-              "-participants.verified -participants.state " +
-              "-participants.token -participants.company_name"
-          )
-        : [],
-      workshops: types.includes("Workshops")
-        ? await workShop.find(
-            {
-              status: "Published",
-              endDate: { $gte: now },
-              $or: [
-                { name: name },
-                {
-                  $and: [
-                    { "professors.first_name": reg_first_name },
-                    { "professors.last_name": reg_last_name },
-                  ],
-                },
-              ],
-              archived: "False",
-            },
-            "-professors.password -__v -attendees.email " +
-              "-attendees.password -attendees.__v " +
-              "-attendees.verified -attendees.state " +
-              "-attendees.token -attendees.company_name"
-          )
-        : [],
-      conferences: types.includes("Conferences")
-        ? await conference.find({
-            name: event_name,
-            endDate: { $gte: now },
-            archived: "False",
-          })
-        : [],
-    };
-    return matches;
-  } catch (err) {
-    return err;
+    return res.status(500).json(err);
   }
 }
 
@@ -560,7 +359,6 @@ export async function viewMyRegisteredEvents(req, res, next) {
 }
 
 export async function getUserNotifications(req, res, next) {
-  console.log(req);
   try {
     const doc = await notification.findOne({ email: req.body.email });
     const items =
@@ -590,26 +388,24 @@ export async function blockUser(req, res, next) {
 
 export async function archiveEvent(req, res, next) {
   const { id, type } = req.body;
-  console.log("id: ", id);
-  console.log("type: ", type);
   switch (type) {
     case "bazaar":
-      await Bazaar.findByIdAndUpdate(id, { archived: "True" });
+      await Bazaar.findByIdAndUpdate(id, { archived: true });
       break;
     case "conference":
-      await conference.findByIdAndUpdate(id, { archived: "True" });
+      await conference.findByIdAndUpdate(id, { archived: true });
       break;
     case "trip":
-      await Trip.findByIdAndUpdate(id, { archived: "True" });
+      await Trip.findByIdAndUpdate(id, { archived: true });
       break;
     case "workshop":
-      await workShop.findByIdAndUpdate(id, { archived: "True" });
+      await workShop.findByIdAndUpdate(id, { archived: true });
       break;
     case "gym session":
-      await GymSession.findByIdAndUpdate(id, { archived: "True" });
+      await GymSession.findByIdAndUpdate(id, { archived: true });
       break;
     case "platform booth":
-      await PlatformApplication.findByIdAndUpdate(id, { archived: "True" });
+      await PlatformApplication.findByIdAndUpdate(id, { archived: true });
       break;
   }
 }

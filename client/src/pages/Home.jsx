@@ -53,13 +53,15 @@ export default function Home() {
               >
                 Dashboard
               </button>
-              <button
-                onClick={() => navigate("/FavList")}
-                className="trips-btn primary"
-                style={{ marginRight: "8px" }}
-              >
-                Favourites List
-              </button>
+              { !["Events Office", "Admin", "Vendor"].includes(user.role) && (
+                <button
+                  onClick={() => navigate("/FavList")}
+                  className="trips-btn primary"
+                  style={{ marginRight: "8px" }}
+                >
+                  Favourites List
+                </button>
+              )}
               <button onClick={handleLogout} className="trips-btn danger">
                 Logout
               </button>

@@ -72,7 +72,7 @@ const bazaar_schema = new mongoose.Schema({
       message: "Attendees must be between 1 and 5.",
     },
   },
-  archived: { type: String, default: "False" },
+  archived: { type: Boolean, default: false },
   comments: { type: [comment_schema], default: [] },
   ratings: { type: [rating_schema], default: [] },
 });

@@ -18,7 +18,7 @@ const tripSchema = new mongoose.Schema(
     participants: { type: [participantSchema], default: [] },
     confirmed_participants: { type: [participantSchema], default: [] },
     registrationDeadline: { type: Date, required: true },
-    archived: { type: String, default: "False" },
+    archived: { type: Boolean, default: false },
     comments: { type: [comment_schema], default: [] },
     ratings: { type: [rating_schema], default: [] },
   },

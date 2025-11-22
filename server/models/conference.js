@@ -29,7 +29,7 @@ const conferenceSchema = new mongoose.Schema({
     type: String,
     default: "Events Office",
   },
-  archived: { type: String, default: "False" },
+  archived: { type: Boolean, default: false },
   comments: { type: [comment_schema], default: [] },
   ratings: { type: [rating_schema], default: [] },
 });

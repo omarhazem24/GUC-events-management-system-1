@@ -10,7 +10,6 @@ import {
   cancelLoyaltyProgramApplication,
   fetch,
   fetchByToken,
-  getEvents,
   getFavEvents,
   getUserNotifications,
   joinOrLeaveGymSession,
@@ -22,12 +21,12 @@ import {
   rateEvent,
   register,
   rejectLoyaltyProgram,
-  searchEvents,
   updateEmail,
   verifyEmail,
   viewMyRegisteredEvents,
   postComment,
-  viewWallet
+  viewWallet,
+  getAllEvents
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -40,8 +39,6 @@ router.post("/fetchByToken/:token", fetchByToken);
 router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);
-router.post("/events", getEvents);
-router.post("/search-events", searchEvents);
 router.patch("/joinOrLeaveTrip", joinOrLeaveTrip);
 router.patch("/joinOrLeaveWorkshop", joinOrLeaveWorkshop);
 router.patch("/joinOrLeaveGymSession", joinOrLeaveGymSession);
@@ -60,5 +57,6 @@ router.post("/add-to-fav", addToFavList);
 router.post("/get-fav-events", getFavEvents);
 router.post("/post-comment", postComment);
 router.post("/wallet", viewWallet);
+router.get("/all-events", getAllEvents);
 
 export default router;

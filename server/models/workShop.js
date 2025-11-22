@@ -45,7 +45,7 @@ const workShopSchema = new mongoose.Schema({
     type: String,
     default: "",
   },
-  archived: { type: String, default: "False" },
+  archived: { type: Boolean, default: false },
   comments: { type: [comment_schema], default: [] },
   ratings: { type: [rating_schema], default: [] },
 });

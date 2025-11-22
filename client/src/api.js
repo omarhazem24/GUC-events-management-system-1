@@ -88,8 +88,7 @@ export const deleteSuperUser = (email) =>
   API.post(`/admin/delete-superuser`, email);
 export const createSuperUser = (data) =>
   API.post(`/admin/create-superuser`, data);
-export const getAllEvents = (upcoming) => API.post("/user/events", upcoming);
-export const searchEvents = (data) => API.post("/user/search-events", data);
+
 export const participateTrip = (data) =>
   API.patch("/user/joinOrLeaveTrip", data);
 export const attendWorkshop = (data) =>
@@ -139,5 +138,7 @@ export const payWithCard = (data) => API.post("/user-payments/stripe", data);
 export const payWithWallet = (data) => API.post("/user-payments/wallet", data);
 
 export const refundEventPayment = (data) => API.post("/user-payments/refund", data);
+
+export const getAllEvents = () => API.get("/user/all-events");
 
 export default API;

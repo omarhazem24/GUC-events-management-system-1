@@ -12,7 +12,7 @@ const gymSessionSchema = new mongoose.Schema({
     type:{type:String,enum:["Yoga","Pilates","Aerobics","Zumba","Cross-circuit","Kick-Boxing"]},
     maxParticipants:{type:Number,required:true},
     participants:{ type: [participantSchema], default: []},
-    archived: {type: String, default: "False"},
+    archived: {type: Boolean, default: false},
     comments: {type: [comment_schema], default: []}
 },{timestamps: true });
 

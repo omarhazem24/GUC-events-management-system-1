@@ -51,7 +51,7 @@ const platform_application = new mongoose.Schema({
   },
 
   submitted_at: { type: Date, default: Date.now },
-  archived: { type: String, default: "False" },
+  archived: { type: Boolean, default: false },
   comments: { type: [comment_schema], default: [] },
   ratings: { type: [rating_schema], default: [] },
 });
