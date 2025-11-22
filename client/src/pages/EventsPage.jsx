@@ -454,45 +454,22 @@ export default function EventsPage() {
                       </div>
 
                       <div className="trip-actions">
-                        {showRegisterUI && (
-                          <>
-                            {registered ? (
-                              <button
-                                className="trips-btn"
-                                onClick={() => confirmUnregister(ev)}
-                                disabled={actionLoading}
-                              >
-                                Unregister
-                              </button>
-                            ) : full ? (
-                              <>
-                                <button className="trips-btn disabled" disabled>
-                                  Register
-                                </button>
-                                <span className="full-note">Event is full</span>
-                              </>
-                            ) : (
-                              <button
-                                className="trips-btn primary"
-                                onClick={() => {
-                                  setRegisterModalEvent(ev);
-                                  setShowRegisterModal(true);
-                                }}
-                                disabled={actionLoading}
-                              >
+                        {showRegisterUI && !registered && (
+                            <>
+                              <button className={`trips-btn ${full ? "disabled" : "primary"}`} disabled={full} onClick={ () => { setRegisterModalEvent(ev); setShowRegisterModal(true); }}>
                                 Register
                               </button>
-                            )}
-                            <button
-                              className="trips-btn secondary"
-                              onClick={() => handleAddToFav(ev)}
-                              disabled={actionLoading}
-                              style={{ marginLeft: "8px" }}
-                            >
-                              Add to Favorites
-                            </button>
-                          </>
+                              { full && <span className="full-note">Event is full</span> } 
+                            </>
                         )}
+                          <button
+                            className="trips-btn secondary"
+                            onClick={() => handleAddToFav(ev)}
+                            disabled={actionLoading}
+                            style={{ marginLeft: "8px" }}
+                          >
+                            Add to Favorites
+                          </button>
                       </div>
                     </div>
                   )}
