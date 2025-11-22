@@ -21,6 +21,7 @@ const CreateWorkShop = () => {
     funding_source: "GUC",
     extraResources: "",
     capacity: "",
+    price: "",
     regestirationDeadline: "",
   });
 
@@ -232,6 +233,17 @@ const CreateWorkShop = () => {
             type="number"
             name="capacity"
             value={formData.capacity}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="form-row">
+          <label>Registration Price ($)</label>
+          <input
+            type="number"
+            name="price"
+            value={formData.price}
             onChange={handleInputChange}
             required
           />

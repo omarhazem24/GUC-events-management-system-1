@@ -303,7 +303,7 @@
 
 .modal-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-evenly;
   gap: 8px;
   margin-top: 12px;
 }

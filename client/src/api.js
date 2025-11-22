@@ -132,4 +132,12 @@ export const uploadCompanyVerificationDocs = (vendorId, formData) =>
     },
   });
 
+export const viewWallet = (data) => API.post("/user/wallet", data);
+
+export const payWithCard = (data) => API.post("/user-payments/stripe", data);
+
+export const payWithWallet = (data) => API.post("/user-payments/wallet", data);
+
+export const refundEventPayment = (data) => API.post("/user-payments/refund", data);
+
 export default API;

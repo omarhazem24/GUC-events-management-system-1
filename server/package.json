@@ -4,12 +4,16 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "hook": 	"stripe listen --forward-to localhost:5000/user-payments/webhook",
+	  "dev:hook": "concurrently \"npm run dev\" \"npm run hook\""
+    
   },
   "dependencies": {
     "@stripe/stripe-js": "^8.5.2",
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
+    "body-parser": "^2.2.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "exceljs": "^4.4.0",
@@ -30,5 +34,8 @@
   },
   "author": "",
   "license": "ISC",
-  "description": ""
+  "description": "",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
 }

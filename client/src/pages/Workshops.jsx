@@ -110,6 +110,7 @@ const GetAllWorkshops = () => {
               <h4 style={{ margin: 0 }}>{workshop.name}</h4>
               <p><strong>Location:</strong> {workshop.location}</p>
               <p><strong>Faculty:</strong> {workshop.faculty}</p>
+              <p><strong>Registration Price:</strong> {workshop.price}</p>
               <p><strong>Start:</strong> {new Date(workshop.startDate).toLocaleDateString()}</p>
               <p><strong>End:</strong> {new Date(workshop.endDate).toLocaleDateString()}</p>
               <p>

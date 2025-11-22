@@ -6,10 +6,13 @@ import {
   myEvents,
   participateTrip,
   rateEvent,
+  refundEventPayment
 } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 import FeedbackModal from "../components/Feedback";
+import PaymentModal from "../components/PaymentModal";
+import ConfirmationModal from "../components/ConfirmationModal";
 
 export default function MyRegisteredEvents() {
   const { user, setUser, setToken } = useAuth();
@@ -28,18 +31,37 @@ export default function MyRegisteredEvents() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+
+  async function fetchRegisteredEvents() {
+    try {
+      const response = await myEvents({ user_id: user.id });
+      setEvents(response.data);
+    } catch (err) {
+      console.error("Error fetching registered events:", err);
+    }
+  }
+
   useEffect(() => {
     if (!user) return;
-    async function fetchRegisteredEvents() {
-      try {
-        const response = await myEvents({ user_id: user.id });
-        setEvents(response.data);
-      } catch (err) {
-        console.error("Error fetching registered events:", err);
-      }
-    }
+
     fetchRegisteredEvents();
+
   }, [user]);
+
+  const handleRefund = async (event) => {
+    
+    const payload = { 
+      email: user.email, event_type: event.event_type, event_name: event.name, event_id: event._id, 
+      registration_price: event.price, start_date: event.startDate || event.startTime
+    };
+
+    await refundEventPayment(payload)
+
+    fetchRegisteredEvents();
+
+  }
 
   const handleUnregister = async (type, id) => {
     try {
@@ -154,6 +176,9 @@ export default function MyRegisteredEvents() {
                   const now = new Date();
                   const end = new Date(event.endTime || event.endDate);
                   const isPast = end < now;
+                  const start = new Date(event.startTime || event.startDate);
+                  const started = start < now;
+                  const paid = event.confirmed_participants.some(confirmed => confirmed.email === user.email);
 
                   return (
                     <article key={event._id} className="trip-details">
@@ -225,14 +250,31 @@ export default function MyRegisteredEvents() {
                             ? "Hide Details"
                             : "View Details"}
                         </button>
-                        <button
+                        {!isPast && !paid && (<button
                           className="trips-btn danger"
                           onClick={() =>
                             handleUnregister(event.event_type, event._id)
                           }
                         >
                           Unregister
-                        </button>
+                        </button>)}
+                        { !paid && !started && (<button
+                          className="trips-btn"
+                          onClick={() => 
+                            { 
+                              setSelectedEvent(event);
+                              setShowPaymentModal(true);
+                            }
+                          }
+                        >
+                          Pay
+                        </button>)}
+                        { paid && !started && (<button
+                          className="trips-btn danger"
+                          onClick={() => { setShowConfirmationModal(true); setSelectedEvent(event); }}
+                        >
+                          Refund
+                        </button>)}
 
                         {/* ✅ Add Rating button for past events */}
                         {isPast && (
@@ -319,6 +361,11 @@ export default function MyRegisteredEvents() {
           inRegistered={true}
         />
       )}
+      { showPaymentModal && selectedEvent && (<PaymentModal onClose={ () => { setShowPaymentModal(false); setSelectedEvent(null); } } event={selectedEvent} user={ user } />)}
+      { showConfirmationModal && selectedEvent && (<ConfirmationModal onClose={ () => { setShowConfirmationModal(false); setSelectedEvent(null); } } 
+        onCancel={ () => { setShowConfirmationModal(false); setSelectedEvent(null); } } 
+        onConfirm={ () => { handleRefund(selectedEvent); setShowConfirmationModal(false); } }
+        text={"You will not be able to attend the event"} />)}
     </div>
   );
 }

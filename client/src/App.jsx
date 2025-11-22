@@ -36,6 +36,8 @@ import ViewGymSessions from "./pages/ViewGymSessions";
 import WorkshopDetails from "./pages/WorkShopDetails";
 import Workshops from "./pages/Workshops";
 import VendorFinancials from "./pages/VendorFinancials";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentCancel from "./pages/PaymentCancel";
 import { User } from "lucide-react";
 
 const router = createBrowserRouter([
@@ -311,6 +313,22 @@ const router = createBrowserRouter([
     path: "/user-financials",
     element: <VendorFinancials />,
   },
+  {
+    path: "/payment-success",
+    element: (
+      <ProtectedRoute allowedRoles={["Student", "TA", "Staff", "Professor"]}>
+        <PaymentSuccess />
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/payment-cancel",
+    element: (
+      <ProtectedRoute allowedRoles={["Student", "TA", "Staff", "Professor"]}>
+        <PaymentCancel />
+      </ProtectedRoute>
+    )
+  }
 ]);
 
 export default function App() {

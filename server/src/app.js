@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import morgan from "morgan";
+import bodyParser from "body-parser";
 
 import upload from "../config/upload.js";
 import path from "path";
@@ -34,6 +35,9 @@ import companyRouter from "../routes/companyRouter.js";
 import userPaymentRouter from "../routes/userPaymentRouter.js";
 
 const app = express();
+// ✅ Stripe webhook MUST come before any JSON parsing
+app.use('/user-payments/webhook', bodyParser.raw({ type: 'application/json' }));
+
 app.use(express.json());
 app.use(morgan("dev"));
 app.use(cors({ origin: "http://localhost:5173", credentials: false }));

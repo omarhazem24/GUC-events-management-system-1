@@ -116,11 +116,12 @@ async function sendQRCodeEmail(email, qrCodes){
 async function sendUserPaymentReciptEmail(email, transaction){
     try {
         const pdf = await buildUserReceiptPDF(transaction);
+        const amount = transaction.amount * -1;
         await transporter3.sendMail({
             from: process.env.OFFICIAL_EMAIL,
             to: email,
             subject: `${transaction.event_name} Registration Payment Receipt`,
-            text: `Your payment of ${transaction.amount} USD has been received. Please find a payment receipt attached.`,
+            text: `Your payment of ${amount} USD has been received. Please find a payment receipt attached.`,
             attachments: [{
                 filename: `receipt-${transaction._id || "invoice"}.pdf`,
                 content: pdf,

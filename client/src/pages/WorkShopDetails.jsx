@@ -222,6 +222,16 @@ function WorkshopDetails() {
         </div>
 
         <div className="form-row">
+          <label>Registration Price</label>
+          <input
+            type="number"
+            name="price"
+            value={workshop.price}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="form-row">
           <label>Registration Deadline:</label>
           <input
             type="date"
