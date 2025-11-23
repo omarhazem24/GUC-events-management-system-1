@@ -9,6 +9,7 @@ const CreateWorkShop = () => {
   const { user } = useAuth();
   const [professors, setProfessors] = useState([]);
   const [selectedProfessors, setSelectedProfessors] = useState([]);
+  const [allowedRoles, setAllowedRoles] = useState(['Student', 'Staff', 'Professor', 'TA']);
   const [formData, setFormData] = useState({
     name: "",
     location: "GUC Cairo",
@@ -67,6 +68,7 @@ const CreateWorkShop = () => {
         professors: professors.filter((p) =>
           selectedProfessors.includes(p.email)
         ),
+        allowedRoles,
         createdBy: email,
       };
       await createWorkShop(data);
@@ -247,6 +249,26 @@ const CreateWorkShop = () => {
             onChange={handleInputChange}
             required
           />
+          <label>Allowed Roles (who can register):</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
+            {['Student', 'Staff', 'Professor', 'TA'].map(role => (
+              <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={allowedRoles.includes(role)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setAllowedRoles([...allowedRoles, role])
+                    } else {
+                      setAllowedRoles(allowedRoles.filter(r => r !== role))
+                    }
+                  }}
+                  style={{ width: '18px', height: '18px', accentColor: 'var(--accent)' }}
+                />
+                <span>{role}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="form-row">

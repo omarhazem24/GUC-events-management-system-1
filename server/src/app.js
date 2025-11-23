@@ -33,6 +33,7 @@ import userRouter from "../routes/userRouter.js";
 import paymentRouter from "../routes/paymentRouter.js";
 import companyRouter from "../routes/companyRouter.js";
 import userPaymentRouter from "../routes/userPaymentRouter.js";
+import { attendeesReport, salesReport, nameSuggestions, exportRegistrations, generateEventQr, generateEventQrPdf } from "../controllers/reports.js";
 
 const app = express();
 // ✅ Stripe webhook MUST come before any JSON parsing
@@ -79,6 +80,17 @@ app.use("/payments", paymentRouter);
 
 // --- COMPANY --- //
 app.use("/company", companyRouter);
+// Reporting endpoints used by the client UI
+app.get("/reports/attendees", attendeesReport);
+app.get("/reports/sales", salesReport);
+// name suggestions for client-side autocomplete
+app.get("/user/name-suggestions", nameSuggestions);
+// Export registrations Excel
+app.get("/reports/export-registrations", exportRegistrations);
+// QR code for visitor registration (png)
+app.get("/reports/qr", generateEventQr);
+// QR code wrapped in PDF
+app.get("/reports/qr-pdf", generateEventQrPdf);
 
 
 //multer setup for file uploads

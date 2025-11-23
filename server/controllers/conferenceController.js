@@ -4,6 +4,23 @@ import mongoose from "mongoose";
 export async function createConference(req, res, next) {
   try {
     const newConference = await conference.create(req.body);
+    // Notify relevant users about new conference
+    try {
+      const { user } = await import("../models/user.js");
+      const { notification } = await import("../models/notifications.js");
+      const recipients = await user.find({ role: { $in: ["Student", "Staff", "TA", "Professor", "Events Office"] } }).lean();
+      const title = `New Conference: ${newConference.name || "Conference"}`;
+      const message = `A new conference (${newConference.name || "Conference"}) was added. Check it out.`;
+      for (const r of recipients) {
+        await notification.findOneAndUpdate(
+          { email: r.email },
+          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+          { upsert: true, new: true }
+        );
+      }
+    } catch (notifErr) {
+      console.error("Failed to send conference notifications:", notifErr);
+    }
     res.status(200).json({
       message: "Conference created successfully.",
       conference: newConference,

@@ -6,6 +6,21 @@ const GymSessionsDetailsReadOnly = ({ gymSession, onJoinLeave, isRegistered, but
         <p><strong>Date & Time:</strong> {gymSession.dateTime}</p>
         <p><strong>Duration (min):</strong> {gymSession.Duration}</p>
         <p><strong>Max Participants:</strong> {gymSession.maxParticipants}</p>
+        {gymSession.allowedRoles && gymSession.allowedRoles.length > 0 && (
+          <p><strong>Allowed Roles:</strong> 
+            <span style={{ 
+              marginLeft: '8px',
+              padding: '4px 8px',
+              background: 'var(--accent)',
+              color: 'white',
+              borderRadius: '6px',
+              fontSize: '0.85em',
+              fontWeight: '500'
+            }}>
+              {gymSession.allowedRoles.join(', ')}
+            </span>
+          </p>
+        )}
       </div>
       {typeof onJoinLeave === 'function' && (
         <div style={{ marginTop: 8 }}>

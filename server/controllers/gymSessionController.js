@@ -25,8 +25,25 @@ export async function getGymSession(req,res,next){
 export async function createGymSession(req,res,next){
     const {location,dateTime,Duration,type,maxParticipants} = req.body
     try{
-        const gymSession = await GymSession.create({location,dateTime,Duration,type,maxParticipants})
-        res.status(200).json(gymSession)
+                const gymSession = await GymSession.create({location,dateTime,Duration,type,maxParticipants})
+                // notify users about new gym session
+                try {
+                    const { user } = await import("../models/user.js");
+                    const { notification } = await import("../models/notifications.js");
+                    const recipients = await user.find({ role: { $in: ["Student", "Staff", "TA", "Professor", "Events Office"] } }).lean();
+                    const title = `New Gym Session: ${gymSession.location || 'Gym Session'}`;
+                    const message = `A new gym session (${gymSession.location || 'Gym Session'}) was added. Check it out.`;
+                    for (const r of recipients) {
+                        await notification.findOneAndUpdate(
+                            { email: r.email },
+                            { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+                            { upsert: true, new: true }
+                        );
+                    }
+                } catch (notifErr) {
+                    console.error('Failed to send gym session notifications:', notifErr);
+                }
+                res.status(200).json(gymSession)
     } catch (error){
         res.status(400).json({error: error.message})
     }

@@ -159,6 +159,22 @@ export async function acceptWorkshop(req, res, next) {
       { upsert: true, new: true }
     );
 
+    // Notify all students/staff/TAs/professors/events office about published workshop
+    try {
+      const recipients = await user.find({ role: { $in: ["Student", "Staff", "TA", "Professor", "Events Office"] } }).lean();
+      const title = `New Workshop: ${records.name || 'Workshop'}`;
+      const message = `A new workshop (${records.name || 'Workshop'}) is now published. Check it out.`;
+      for (const r of recipients) {
+        await notification.findOneAndUpdate(
+          { email: r.email },
+          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+          { upsert: true, new: true }
+        );
+      }
+    } catch (notifErr) {
+      console.error('Failed to send published workshop notifications:', notifErr);
+    }
+
     // console.log(records);
     res.status(200).json({ workShops: records });
   } catch (err) {
@@ -195,11 +211,34 @@ export async function rejectWorkshop(req, res, next) {
 
 export async function requestWorkshopEdits(req, res, next) {
   try {
-    const records = await workShop.findByIdAndUpdate(req.params.id, {
+    const updateData = {
       status: "Needs Edits",
       editRequest: req.body.editRequest,
-    });
-    // console.log(records);
+    };
+    
+    // If allowedRoles is provided, update it
+    if (req.body.allowedRoles) {
+      updateData.allowedRoles = req.body.allowedRoles;
+    }
+    
+    const records = await workShop.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    
+    // Notify the creator about the edit request
+    await notification.findOneAndUpdate(
+      { email: records.createdBy },
+      {
+        $push: {
+          notifications: {
+            title: "Workshop Needs Edits",
+            message: `The workshop you created (${records.name}) requires edits. Reason: ${req.body.editRequest || 'Please review'}`,
+            read: false,
+            createdAt: new Date(),
+          },
+        },
+      },
+      { upsert: true, new: true }
+    );
+    
     res.status(200).json({ workShops: records });
   } catch (err) {
     next(err);

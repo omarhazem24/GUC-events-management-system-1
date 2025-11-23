@@ -1,13 +1,13 @@
 {
   "name": "server",
   "version": "1.0.0",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "hook": 	"stripe listen --forward-to localhost:5000/user-payments/webhook",
-	  "dev:hook": "concurrently \"npm run dev\" \"npm run hook\""
-    
+    "hook": "stripe listen --forward-to localhost:5000/user-payments/webhook",
+    "dev:hook": "concurrently \"npm run dev\" \"npm run hook\""
   },
   "dependencies": {
     "@stripe/stripe-js": "^8.5.2",

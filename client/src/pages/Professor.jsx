@@ -100,7 +100,7 @@ const Professor = () => {
 
         <article
           className="trip-details"
-          onClick={() => navigate("/CreateWorkShop")}
+          onClick={() => navigate("/createWorkShop")}
           role="button"
           tabIndex={0}
           style={{ textAlign: "center" }}

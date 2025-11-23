@@ -3,15 +3,12 @@ import "../css/Feedback.css"
 import { viewWallet, payWithCard, payWithWallet } from "../api";
 import { useNavigate } from "react-router-dom";
 import { loadStripe } from "@stripe/stripe-js";
-import dotenv from "dotenv";
-
-dotenv.config;
 
 let stripePromise = null;
 if(import.meta.env.VITE_STRIPE_PUBLISHED_KEY){
   stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHED_KEY);
 }else{
-  console.warn("⚠️ Stripe disabled - STRIPE_SECRET_KEY not set");
+  console.warn("⚠️ Stripe disabled - VITE_STRIPE_PUBLISHED_KEY not set");
 }
 
 export default function PaymentModal({ event, onClose, user }) {

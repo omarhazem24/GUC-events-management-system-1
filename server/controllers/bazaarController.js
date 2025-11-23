@@ -5,12 +5,29 @@ import path from "path";
 import { sendNotificationEmail, sendQRCodeEmail } from "../utility.js";
 import QRCode from "qrcode";
 import PDFDocument from "pdfkit";
+import { notification } from "../models/notifications.js";
 
 const { user } = await import("../models/user.js");
 
 export async function createBazaar(req, res, next) {
   try {
     const bazaar = await Bazaar.create(req.body);
+    // Notify Students/Staff/TA/Professors/Events Office about new bazaar
+    try {
+      const recipients = await user.find({ role: { $in: ["Student", "Staff", "TA", "Professor", "Events Office"] } }).lean();
+      const title = `New Bazaar: ${bazaar.name || "Bazaar"}`;
+      const message = `A new bazaar (${bazaar.name || "Bazaar"}) was added. Check it out.`;
+      for (const r of recipients) {
+        await notification.findOneAndUpdate(
+          { email: r.email },
+          { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+          { upsert: true, new: true }
+        );
+      }
+    } catch (notifErr) {
+      console.error("Failed to send bazaar notifications:", notifErr);
+    }
+
     res.status(201).json({
       message: "Bazaar created successfully.",
       bazaar,

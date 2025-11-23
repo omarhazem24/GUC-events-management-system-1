@@ -13,6 +13,11 @@ const gymSessionSchema = new mongoose.Schema({
     maxParticipants:{type:Number,required:true},
     participants:{ type: [participantSchema], default: []},
     archived: {type: Boolean, default: false},
+    allowedRoles: {
+      type: [String],
+      enum: ["Student", "Staff", "Professor", "TA", "Events Office", "Admin"],
+      default: ["Student", "Staff", "Professor", "TA"],
+    },
     comments: {type: [comment_schema], default: []}
 },{timestamps: true });
 

@@ -8,6 +8,7 @@ export default function ConferenceForm() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [allowedRoles, setAllowedRoles] = useState(['Student', 'Staff', 'Professor', 'TA']);
   const [formData, setFormData] = useState({
     name: "",
     startDate: "",
@@ -25,7 +26,12 @@ export default function ConferenceForm() {
   useEffect(() => {
     if(!user) return;
     if (id) {
-      getConference(id).then((res) => setFormData(res.data.conference));
+      getConference(id).then((res) => {
+        setFormData(res.data.conference);
+        if (res.data.conference.allowedRoles) {
+          setAllowedRoles(res.data.conference.allowedRoles);
+        }
+      });
     }
   }, [id, user]);
 
@@ -35,10 +41,11 @@ export default function ConferenceForm() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const dataToSend = { ...formData, allowedRoles };
     if (id) {
-      await updateConference(id, formData);
+      await updateConference(id, dataToSend);
     } else {
-      await createConference(formData);
+      await createConference(dataToSend);
     }
     navigate("/conferences");
   }
@@ -131,6 +138,28 @@ export default function ConferenceForm() {
           onChange={handleChange}
           placeholder="Extra Resources"
         />
+        
+        <label>Allowed Roles (who can register):</label>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+          {['Student', 'Staff', 'Professor', 'TA'].map(role => (
+            <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={allowedRoles.includes(role)}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setAllowedRoles([...allowedRoles, role])
+                  } else {
+                    setAllowedRoles(allowedRoles.filter(r => r !== role))
+                  }
+                }}
+                style={{ width: '18px', height: '18px', accentColor: 'var(--accent)' }}
+              />
+              <span>{role}</span>
+            </label>
+          ))}
+        </div>
+        
         <div className="trip-actions">
           <button
             type="button"

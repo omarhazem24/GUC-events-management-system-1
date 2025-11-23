@@ -18,6 +18,7 @@ const GetAllWorkshops = () => {
   const [loading, setLoading] = useState(true);
   const [editRequestVisible, setEditRequestVisible] = useState(null);
   const [editText, setEditText] = useState("");
+  const [editAllowedRoles, setEditAllowedRoles] = useState([]);
 
   useEffect(() => {
     if(!user) return;
@@ -57,17 +58,29 @@ const GetAllWorkshops = () => {
   };
 
   const handleRequestEdits = async (id) => {
-    await requestWorkshopEdits(id, { editRequest: editText });
+    const payload = { editRequest: editText };
+    if (editAllowedRoles.length > 0) {
+      payload.allowedRoles = editAllowedRoles;
+    }
+    await requestWorkshopEdits(id, payload);
     setWorkshops((prev) =>
       prev.map((w) =>
         w._id === id
-          ? { ...w, status: "Needs Edits", editRequest: editText }
+          ? { ...w, status: "Needs Edits", editRequest: editText, allowedRoles: editAllowedRoles.length > 0 ? editAllowedRoles : w.allowedRoles }
           : w
       )
     );
     setEditRequestVisible(null);
     setEditText("");
+    setEditAllowedRoles([]);
     navigate("/getAllWorkshops");
+  };
+  
+  const openEditRequest = (workshop) => {
+    setEditRequestVisible(workshop._id);
+    setEditText("");
+    // Initialize with current allowedRoles or default
+    setEditAllowedRoles(workshop.allowedRoles || ['Student', 'Staff', 'Professor', 'TA']);
   };
 
   const handleDelete = async (id) => {
@@ -125,6 +138,21 @@ const GetAllWorkshops = () => {
               </p>
               <p><strong>Description:</strong> {workshop.Description}</p>
               <p><strong>Attendees:</strong> {workshop.attendees ? workshop.attendees.length : 0} / {workshop.capacity}</p>
+              {workshop.allowedRoles && workshop.allowedRoles.length > 0 && (
+                <p><strong>Allowed Roles:</strong> 
+                  <span style={{ 
+                    marginLeft: '8px',
+                    padding: '4px 8px',
+                    background: 'var(--accent)',
+                    color: 'white',
+                    borderRadius: '6px',
+                    fontSize: '0.85em',
+                    fontWeight: '500'
+                  }}>
+                    {workshop.allowedRoles.join(', ')}
+                  </span>
+                </p>
+              )}
 
               {workshop.status === "Published" && (!workshop.attendees || workshop.attendees.length === 0) && (
                 <div className="trip-actions">
@@ -136,18 +164,42 @@ const GetAllWorkshops = () => {
                 <div className="trip-actions">
                   <button className="trips-btn success" onClick={() => handleAccept(workshop._id)}>Accept</button>
                   <button className="trips-btn danger" onClick={() => handleReject(workshop._id)}>Reject</button>
-                  <button className="trips-btn" onClick={() => setEditRequestVisible(editRequestVisible === workshop._id ? null : workshop._id)}>Request Edits</button>
+                  <button className="trips-btn" onClick={() => editRequestVisible === workshop._id ? setEditRequestVisible(null) : openEditRequest(workshop)}>Request Edits</button>
                 </div>
               )}
 
               {editRequestVisible === workshop._id && (
                 <div className="create" style={{ marginTop: 12 }}>
+                  <label>Edit Request Message:</label>
                   <textarea
                     placeholder="Enter your edit request..."
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
                   />
+                  
+                  <label style={{ marginTop: 12 }}>Restrict to Allowed Roles:</label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                    {['Student', 'Staff', 'Professor', 'TA'].map(role => (
+                      <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={editAllowedRoles.includes(role)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setEditAllowedRoles([...editAllowedRoles, role])
+                            } else {
+                              setEditAllowedRoles(editAllowedRoles.filter(r => r !== role))
+                            }
+                          }}
+                          style={{ width: '18px', height: '18px', accentColor: 'var(--accent)' }}
+                        />
+                        <span>{role}</span>
+                      </label>
+                    ))}
+                  </div>
+                  
                   <div className="trip-actions">
+                    <button className="trips-btn ghost" onClick={() => { setEditRequestVisible(null); setEditText(""); setEditAllowedRoles([]); }}>Cancel</button>
                     <button className="trips-btn primary" onClick={() => handleRequestEdits(workshop._id)}>Submit Request</button>
                   </div>
                 </div>

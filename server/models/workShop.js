@@ -41,6 +41,12 @@ const workShopSchema = new mongoose.Schema({
     default: "Pending",
   },
 
+  allowedRoles: {
+    type: [String],
+    enum: ["Student", "Staff", "Professor", "TA", "Events Office", "Admin"],
+    default: ["Student", "Staff", "Professor", "TA"],
+  },
+
   editRequest: {
     type: String,
     default: "",

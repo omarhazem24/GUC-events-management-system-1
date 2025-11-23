@@ -9,6 +9,7 @@ const GymSessionsForm = () =>{
     const [Duration, setDuration] = useState('')
     const [type, setType] = useState('')
     const [maxParticipants, setMaxParticipants] = useState('')
+    const [allowedRoles, setAllowedRoles] = useState(['Student', 'Staff', 'Professor', 'TA'])
     const [error, setError] = useState(null)
     const [emptyFields, setEmptyFields] = useState([])
 
@@ -34,7 +35,8 @@ const GymSessionsForm = () =>{
             dateTime,
             Duration: Number(Duration),
             type,
-            maxParticipants: Number(maxParticipants)
+            maxParticipants: Number(maxParticipants),
+            allowedRoles
         }
 
         const response = await fetch('http://localhost:5000/gymSessions', {
@@ -109,6 +111,28 @@ const GymSessionsForm = () =>{
                 value={maxParticipants}
                 className={emptyFields.includes('maxParticipants')? 'error' : ''}
             />
+            
+            <label>Allowed Roles (who can register):</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+                {['Student', 'Staff', 'Professor', 'TA'].map(role => (
+                    <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                        <input
+                            type="checkbox"
+                            checked={allowedRoles.includes(role)}
+                            onChange={(e) => {
+                                if (e.target.checked) {
+                                    setAllowedRoles([...allowedRoles, role])
+                                } else {
+                                    setAllowedRoles(allowedRoles.filter(r => r !== role))
+                                }
+                            }}
+                            style={{ width: '18px', height: '18px', accentColor: 'var(--accent)' }}
+                        />
+                        <span>{role}</span>
+                    </label>
+                ))}
+            </div>
+            
             <button>Add Gym Session</button>
             {error && <div className="error"> {error} </div>}
         </form>

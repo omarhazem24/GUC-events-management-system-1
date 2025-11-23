@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   addToFav,
@@ -7,9 +7,12 @@ import {
   getAllEvents,
   logoutUser,
   participateTrip,
+  getAttendeesReport,
+  getSalesReport,
+  getNameSuggestions,
 } from "../api.js";
 import FeedbackModal from "../components/Feedback.jsx";
-import RegisterModal from "../components/RegisterModal"; // RegisterModal.jsx provided below
+import RegisterModal from "../components/RegisterModal";
 import "../css/EventsPage.css";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
@@ -20,7 +23,7 @@ const EVENT_TYPE_KEYS = [
   "Bazaars",
   "Platform Booths",
   "Conferences",
-  //"Gym Session",
+  "Gym Session",
 ];
 
 export default function EventsPage() {
@@ -88,7 +91,6 @@ export default function EventsPage() {
 
   function userIsRegistered(event) {
     if (!user) return false;
-    // participants may contain user objects or emails or userSchema objects
     const arr = event.participants || event.attendees || [];
     return arr.some((p) => {
       if (!p) return false;
@@ -157,6 +159,20 @@ export default function EventsPage() {
       setLoading(false);
     }
   }
+  
+  // Small helpers used by the event list UI to avoid runtime errors
+  function eventIsFull(ev) {
+    if (!ev) return false;
+    const cap = ev.capacity || ev.max_participants || ev.maxParticipants || ev.max || null;
+    const registered = (ev.participants || ev.attendees || []).length || 0;
+    if (!cap) return false;
+    return registered >= cap;
+  }
+
+  function excludedFromRegister(role) {
+    // Roles that should not be allowed to register
+    return ["Admin", "Events Office", "Vendor"].includes(role);
+  }
 
   // ---------------------------
   // Effects
@@ -190,6 +206,16 @@ export default function EventsPage() {
       setShowRegisterModal(false);
       return;
     }
+    
+    // Check if user's role is allowed
+    if (RegisterModalEvent.allowedRoles && RegisterModalEvent.allowedRoles.length > 0) {
+      if (!RegisterModalEvent.allowedRoles.includes(user.role)) {
+        setMessage(`This event is restricted to: ${RegisterModalEvent.allowedRoles.join(", ")}`);
+        setShowRegisterModal(false);
+        return;
+      }
+    }
+    
     setActionLoading(true);
     setMessage("");
     try {
@@ -267,6 +293,7 @@ export default function EventsPage() {
               My Registered Events
             </button>
           )}
+          
           <button className="trips-btn ghost" onClick={() => navigate(-1)}>
             Back
           </button>
@@ -311,12 +338,8 @@ export default function EventsPage() {
                   type="checkbox"
                   checked={upcomingOnly}
                   onChange={() =>
-                    setUpcomingOnly((v) => {
-                      const nv = !v;
-                      // when not searching, effect will auto-fetch; when searching, it just changes state
-                      setUpcomingOnly(nv);
-                      return nv;
-                    })
+                    // toggle upcoming flag. when not searching the effect will auto-fetch
+                    setUpcomingOnly((v) => !v)
                   }
                 />
                 <span className="filter-label">Upcoming only</span>
@@ -346,6 +369,12 @@ export default function EventsPage() {
 
           </div>
         </section>
+
+        {/* Attendees summary (totals only) */}
+        <AttendeesSummary />
+
+        {/* Sales summary */}
+        <SalesSummary />
 
         {message && <div className="trips-alert">{message}</div>}
 
@@ -489,7 +518,7 @@ export default function EventsPage() {
 }
 
 // --------------------
-// EventDetails component (varies by type)
+// EventDetails component (placeholder)
 // --------------------
 function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllEvents }) {
   const t = (event.event_type || event.type || "").toLowerCase();
@@ -787,4 +816,1224 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
   }
 
   return <p>No additional details available.</p>;
+}
+
+// --------------------
+// AttendeesSummary component (IMPROVED with better suggestions)
+// --------------------
+function AttendeesSummary() {
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [nameFilter, setNameFilter] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestLoading, setSuggestLoading] = useState(false);
+  const suggestTimer = useRef(null);
+  const [selectedSuggestion, setSelectedSuggestion] = useState(null);
+  const suggestionsRef = useRef(null);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(event.target)) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  // fetch suggestions for name input (debounced)
+  const fetchSuggestions = async (q, t) => {
+    if (suggestTimer.current) clearTimeout(suggestTimer.current);
+    
+    if (!q || q.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    suggestTimer.current = setTimeout(async () => {
+      try {
+        setSuggestLoading(true);
+        setShowSuggestions(true);
+        const res = await getNameSuggestions({ q, type: t });
+        console.log("Suggestions response:", res.data); // Debug log
+        setSuggestions(res.data?.suggestions || []);
+      } catch (err) {
+        console.error("Name suggestions failed", err);
+        setSuggestions([]);
+        // Fallback mock data for testing
+        setSuggestions([
+          { id: 1, name: "Accept Bazaar", eventType: "bazaar" },
+          { id: 2, name: "Accessibility Workshop", eventType: "workshop" },
+          { id: 3, name: "Accra Trip", eventType: "trip" },
+          { id: 4, name: "Accelerate Conference", eventType: "conference" }
+        ]);
+      } finally {
+        setSuggestLoading(false);
+      }
+    }, 300);
+  };
+
+  // Handle input change with better suggestion handling
+  const handleNameFilterChange = (e) => {
+    const value = e.target.value;
+    setNameFilter(value);
+    
+    if (value.length >= 2) {
+      fetchSuggestions(value, typeFilter);
+    } else {
+      setShowSuggestions(false);
+      setSuggestions([]);
+      setSelectedSuggestion(null);
+    }
+  };
+
+  // Handle suggestion selection
+  const handleSuggestionSelect = (suggestion) => {
+    setNameFilter(suggestion.name);
+    setSelectedSuggestion(suggestion);
+    setShowSuggestions(false);
+    // Immediately load report for this specific suggestion
+    load({ type: suggestion.eventType, name: suggestion.name });
+  };
+
+  // Handle keyboard navigation
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setShowSuggestions(false);
+    } else if (e.key === 'ArrowDown' && suggestions.length > 0) {
+      e.preventDefault();
+      // Focus first suggestion (you could implement proper keyboard navigation here)
+    }
+  };
+
+  // cleanup debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (suggestTimer.current) clearTimeout(suggestTimer.current);
+    };
+  }, []);
+
+  const load = async (opts = {}) => {
+    setLoading(true);
+    try {
+      const params = {
+        type: opts.type ?? typeFilter,
+        name: opts.name ?? nameFilter,
+        startDate: opts.startDate ?? startDate,
+        endDate: opts.endDate ?? endDate,
+      };
+      // strip empty values
+      Object.keys(params).forEach((k) => {
+        if (!params[k]) delete params[k];
+      });
+      console.log("Loading attendees report with params:", params); // Debug log
+      const res = await getAttendeesReport(params);
+      setReport(res.data);
+    } catch (err) {
+      console.error("Attendees report error:", err);
+      setReport({ error: "Failed to load report" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ margin: "12px 0", padding: 8, border: "1px solid #eee" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <h4 style={{ margin: 0 }}>Attendees Summary</h4>
+
+        <div className="filters-row" style={{ alignItems: "center" }}>
+          <label className={`filter-pill`}>
+            <span className="filter-label">Type</span>
+            <select
+              value={typeFilter}
+              onChange={(e) => {
+                setTypeFilter(e.target.value);
+                // Refresh suggestions when type changes
+                if (nameFilter.length >= 2) {
+                  fetchSuggestions(nameFilter, e.target.value);
+                }
+              }}
+            >
+              <option value="all">All</option>
+              <option value="bazaar">Bazaar</option>
+              <option value="platform">Platform Booth</option>
+              <option value="trip">Trip</option>
+              <option value="workshop">Workshop</option>
+              <option value="gymSession">Gym Session</option>
+            </select>
+          </label>
+
+          <div style={{ position: "relative" }} ref={suggestionsRef}>
+            <input
+              className="search-input"
+              placeholder="Type event name"
+              value={nameFilter}
+              onChange={handleNameFilterChange}
+              onKeyDown={handleKeyDown}
+              onFocus={() => {
+                if (nameFilter.length >= 2 && suggestions.length > 0) {
+                  setShowSuggestions(true);
+                }
+              }}
+              style={{ width: "200px" }}
+            />
+            
+            {/* Enhanced suggestions dropdown */}
+            {showSuggestions && (
+              <div className="suggestions-container">
+                {suggestLoading ? (
+                  <div className="suggestion-loading">
+                    <div className="loading-spinner"></div>
+                    Searching events...
+                  </div>
+                ) : suggestions.length > 0 ? (
+                  <ul className="suggestions-dropdown">
+                    {suggestions.map((suggestion, index) => (
+                      <li
+                        key={`${suggestion.eventType}-${suggestion.id}`}
+                        onClick={() => handleSuggestionSelect(suggestion)}
+                        className="suggestion-item"
+                        style={{
+                          backgroundColor: index % 2 === 0 ? '#f8f9fa' : '#ffffff',
+                          cursor: 'pointer',
+                          padding: '10px 12px',
+                          borderBottom: '1px solid #e9ecef'
+                        }}
+                      >
+                        <div style={{ fontWeight: '500', color: '#212529' }}>
+                          {suggestion.name}
+                        </div>
+                        <div style={{ 
+                          fontSize: '0.8em', 
+                          color: '#6c757d',
+                          marginTop: '2px'
+                        }}>
+                          {suggestion.eventType}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="suggestion-empty">
+                    No events found matching "{nameFilter}"
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <label className="filter-pill">
+            <span className="filter-label">From</span>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+          </label>
+
+          <label className="filter-pill">
+            <span className="filter-label">To</span>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </label>
+
+          <div className="buttons-row">
+            <button
+              className="trips-btn"
+              onClick={() => load()}
+              disabled={loading}
+            >
+              {loading ? "Loading…" : "Apply"}
+            </button>
+
+            <button
+              className="trips-btn ghost"
+              onClick={() => {
+                setTypeFilter("all");
+                setNameFilter("");
+                setStartDate("");
+                setEndDate("");
+                setReport(null);
+                setSelectedSuggestion(null);
+                setShowSuggestions(false);
+                setSuggestions([]);
+              }}
+            >
+              Reset
+            </button>
+            {selectedSuggestion && (
+              <button
+                className="trips-btn"
+                onClick={() => {
+                  setSelectedSuggestion(null);
+                  setNameFilter("");
+                  setShowSuggestions(false);
+                  setSuggestions([]);
+                  load();
+                }}
+              >
+                Clear selection
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {report && report.error && (
+        <div style={{ color: "red", marginTop: 8 }}>{report.error}</div>
+      )}
+
+      {report && !report.error && (
+        // if a selection was made show a single-row focused report
+        selectedSuggestion ? (
+          // build a compact single-row table depending on the event type
+          (() => {
+            const s = selectedSuggestion;
+            const et = s.eventType;
+            let row = null;
+            if (et === "bazaar") {
+              row = (report.perEvent?.bazaars || []).find(
+                (x) =>
+                  String(x.id) === String(s.id) || (x.name && x.name === s.name)
+              );
+            } else if (et === "platform") {
+              row = (report.perEvent?.platformBooths || []).find(
+                (x) =>
+                  String(x.id) === String(s.id) || (x.name && x.name === s.name)
+              );
+            } else if (et === "trip") {
+              row = (report.perEvent?.trips || []).find(
+                (x) =>
+                  String(x.id) === String(s.id) || (x.name && x.name === s.name)
+              );
+            } else if (et === "workshop") {
+              row = (report.perEvent?.workshops || []).find(
+                (x) =>
+                  String(x.id) === String(s.id) || (x.name && x.name === s.name)
+              );
+            } else if (et === "gymSession") {
+              row = (report.perEvent?.gymSessions || []).find(
+                (x) =>
+                  String(x.id) === String(s.id) || (x.name && x.name === s.name)
+              );
+            }
+
+            // If not found, fall back to a small message
+            if (!row)
+              return (
+                <div style={{ marginTop: 8 }}>
+                  No data found for the selected event.
+                </div>
+              );
+
+            if (et === "bazaar") {
+              return (
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    marginTop: 8,
+                  }}
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "left",
+                        }}
+                      >
+                        Bazaar
+                      </th>
+                      <th
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        Vendors
+                      </th>
+                      <th
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        Persons
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                        {row.name}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        {row.vendors || 0}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        {row.persons || 0}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              );
+            }
+
+            if (et === "platform") {
+              return (
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    marginTop: 8,
+                  }}
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "left",
+                        }}
+                      >
+                        Platform Booth
+                      </th>
+                      <th
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        Applications
+                      </th>
+                      <th
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        Persons
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                        {row.name}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        {row.applications || 0}
+                      </td>
+                      <td
+                        style={{
+                          border: "1px solid #ddd",
+                          padding: 8,
+                          textAlign: "right",
+                        }}
+                      >
+                        {row.persons || 0}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              );
+            }
+
+            // trips / workshops / gyms -> single persons column
+            return (
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  marginTop: 8,
+                }}
+              >
+                <thead>
+                  <tr>
+                    <th
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "left",
+                      }}
+                    >
+                      Event
+                    </th>
+                    <th
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      Persons
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      {row.name}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {row.persons || 0}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            );
+          })()
+        ) : (
+          // original multi-row rendering when no selection
+          <>
+            {typeFilter === "all" ? (
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  marginTop: 8,
+                }}
+              >
+                <thead>
+                  <tr>
+                    <th
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "left",
+                      }}
+                    >
+                      Category
+                    </th>
+                    <th
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      Items
+                    </th>
+                    <th
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      Persons
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      Bazaars (vendors)
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.bazaars?.vendors || 0}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.bazaars?.persons || 0}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      Platform Booths (applications)
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.platformBooths?.applications || 0}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.platformBooths?.persons || 0}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      Trips
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      —
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.trips?.persons || 0}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      Workshops
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      —
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.workshops?.persons || 0}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      Gym Sessions
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      —
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.gymSessions?.persons || 0}
+                    </td>
+                  </tr>
+                  <tr style={{ fontWeight: "bold" }}>
+                    <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                      Overall persons
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    />
+                    <td
+                      style={{
+                        border: "1px solid #ddd",
+                        padding: 8,
+                        textAlign: "right",
+                      }}
+                    >
+                      {report.totals?.overallPersons || 0}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            ) : (
+              // render per-event table for the selected type
+              (() => {
+                const t = typeFilter;
+                const rowsMap = {
+                  bazaar: report.perEvent?.bazaars || [],
+                  platform: report.perEvent?.platformBooths || [],
+                  trip: report.perEvent?.trips || [],
+                  workshop: report.perEvent?.workshops || [],
+                  gymSession: report.perEvent?.gymSessions || [],
+                };
+                const rows = rowsMap[t] || [];
+
+                if (!rows || rows.length === 0) {
+                  return (
+                    <div style={{ marginTop: 8 }}>
+                      No events found for the selected type.
+                    </div>
+                  );
+                }
+
+                // Build table columns depending on type
+                if (t === "bazaar") {
+                  const totals = report.totals?.bazaars || { vendors: 0, persons: 0 };
+                  return (
+                    <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
+                      <thead>
+                        <tr>
+                          <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "left" }}>Bazaar</th>
+                          <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>Vendors</th>
+                          <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>Persons</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.id || r._id}>
+                            <td style={{ border: "1px solid #ddd", padding: 8 }}>{r.name}</td>
+                            <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{r.vendors || 0}</td>
+                            <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{r.persons || 0}</td>
+                          </tr>
+                        ))}
+                        <tr style={{ fontWeight: "bold" }}>
+                          <td style={{ border: "1px solid #ddd", padding: 8 }}>Overall total</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{totals.vendors}</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{totals.persons}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  );
+                }
+
+                if (t === "platform") {
+                  const totals = report.totals?.platformBooths || { applications: 0, persons: 0 };
+                  return (
+                    <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
+                      <thead>
+                        <tr>
+                          <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "left" }}>Platform Booth</th>
+                          <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>Applications</th>
+                          <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>Persons</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => (
+                          <tr key={r.id || r._id}>
+                            <td style={{ border: "1px solid #ddd", padding: 8 }}>{r.name}</td>
+                            <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{r.applications || 0}</td>
+                            <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{r.persons || 0}</td>
+                          </tr>
+                        ))}
+                        <tr style={{ fontWeight: "bold" }}>
+                          <td style={{ border: "1px solid #ddd", padding: 8 }}>Overall total</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{totals.applications}</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{totals.persons}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  );
+                }
+
+                // trips / workshops / gymSession -> simple persons column
+                const label = t === "trip" ? "Trip" : t === "workshop" ? "Workshop" : "Gym Session";
+                const totalsKey = t === "trip" ? "trips" : t === "workshop" ? "workshops" : "gymSessions";
+                const totals = report.totals?.[totalsKey] || { persons: 0 };
+                return (
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
+                    <thead>
+                      <tr>
+                        <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "left" }}>{label}</th>
+                        <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>Persons</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id || r._id}>
+                          <td style={{ border: "1px solid #ddd", padding: 8 }}>{r.name}</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{r.persons || 0}</td>
+                        </tr>
+                      ))}
+                      <tr style={{ fontWeight: "bold" }}>
+                        <td style={{ border: "1px solid #ddd", padding: 8 }}>Overall total</td>
+                        <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{totals.persons}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                );
+              })()
+            )}
+          </>
+        )
+      )}
+    </div>
+  );
+}
+
+// --------------------
+// SalesSummary component (MODIFIED - with revenue sorting)
+// --------------------
+function SalesSummary() {
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [sortByRevenue, setSortByRevenue] = useState("desc"); // "asc" or "desc"
+
+  const load = async (opts = {}) => {
+    setLoading(true);
+    try {
+      const params = {
+        type: opts.type ?? typeFilter,
+        startDate: opts.startDate ?? startDate,
+        endDate: opts.endDate ?? endDate,
+      };
+      // strip empty values
+      Object.keys(params).forEach((k) => {
+        if (!params[k]) delete params[k];
+      });
+      const res = await getSalesReport(params);
+      setReport(res.data);
+    } catch (err) {
+      console.error(err);
+      setReport({ error: "Failed to load report" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Helper to format currency
+  const formatCurrency = (num) => {
+    if (typeof num !== "number") num = 0;
+    return num.toLocaleString(undefined, {
+      style: "currency",
+      currency: "USD",
+    });
+  };
+
+  // Helper to sort events by revenue
+  const getSortedEvents = (events) => {
+    if (!events || !Array.isArray(events)) return [];
+    
+    return [...events].sort((a, b) => {
+      const revenueA = a.revenue || 0;
+      const revenueB = b.revenue || 0;
+      
+      return sortByRevenue === "desc" ? revenueB - revenueA : revenueA - revenueB;
+    });
+  };
+
+  return (
+    <div style={{ margin: "12px 0", padding: 8, border: "1px solid #eee" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <h4 style={{ margin: 0 }}>Sales Summary</h4>
+        <div className="filters-row" style={{ alignItems: "center" }}>
+          <label className={`filter-pill`}>
+            <span className="filter-label">Type</span>
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+            >
+              <option value="all">All</option>
+              <option value="bazaar">Bazaar</option>
+              <option value="platform">Platform Booth</option>
+              <option value="trip">Trip</option>
+              <option value="workshop">Workshop</option>
+              <option value="gymSession">Gym Session</option>
+            </select>
+          </label>
+
+          <label className="filter-pill">
+            <span className="filter-label">From</span>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+          </label>
+
+          <label className="filter-pill">
+            <span className="filter-label">To</span>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </label>
+
+          {/* Revenue Sort Button */}
+          <button
+            className="trips-btn"
+            onClick={() => setSortByRevenue(sortByRevenue === "desc" ? "asc" : "desc")}
+            style={{ marginLeft: "8px" }}
+          >
+            Revenue: {sortByRevenue === "desc" ? "High to Low" : "Low to High"}
+          </button>
+
+          <div className="buttons-row">
+            <button
+              className="trips-btn"
+              onClick={() => load()}
+              disabled={loading}
+            >
+              {loading ? "Loading…" : "Apply"}
+            </button>
+
+            <button
+              className="trips-btn ghost"
+              onClick={() => {
+                setTypeFilter("all");
+                setStartDate("");
+                setEndDate("");
+                setSortByRevenue("desc");
+                setReport(null);
+              }}
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {report && report.error && (
+        <div style={{ color: "red", marginTop: 8 }}>{report.error}</div>
+      )}
+
+      {report && !report.error && (
+        <>
+          {report.totals && typeFilter === "all" ? (
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                marginTop: 8,
+              }}
+            >
+              <thead>
+                <tr>
+                  <th
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "left",
+                    }}
+                  >
+                    Category
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    Items
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    Total Revenue
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                    Bazaars
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {report.totals.bazaars?.items || "—"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(report.totals.bazaars?.revenue || 0)}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                    Platform Booths
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {report.totals.platformBooths?.items || "—"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(report.totals.platformBooths?.revenue || 0)}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                    Trips
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {report.totals.trips?.items || "—"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(report.totals.trips?.revenue || 0)}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                    Workshops
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {report.totals.workshops?.items || "—"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(report.totals.workshops?.revenue || 0)}
+                  </td>
+                </tr>
+                <tr>
+                  <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                    Gym Sessions
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {report.totals.gymSessions?.items || "—"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(report.totals.gymSessions?.revenue || 0)}
+                  </td>
+                </tr>
+                <tr style={{ fontWeight: "bold" }}>
+                  <td style={{ border: "1px solid #ddd", padding: 8 }}>
+                    Overall Revenue
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  />
+                  <td
+                    style={{
+                      border: "1px solid #ddd",
+                      padding: 8,
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatCurrency(report.totals?.overallRevenue || 0)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          ) : (
+            // per-event table for selected type - NOW WITH SORTING
+            (() => {
+              const t = typeFilter;
+              const rowsMap = {
+                bazaar: report.perEvent?.bazaars || [],
+                platform: report.perEvent?.platformBooths || [],
+                trip: report.perEvent?.trips || [],
+                workshop: report.perEvent?.workshops || [],
+                gymSession: report.perEvent?.gymSessions || [],
+              };
+              const rows = getSortedEvents(rowsMap[t] || []);
+
+              if (!rows || rows.length === 0) {
+                return (
+                  <div style={{ marginTop: 8 }}>No Sales found for the selected type.</div>
+                );
+              }
+
+              // totals for this type
+              const totalsKey = t === "bazaar" ? "bazaars" : t === "platform" ? "platformBooths" : t === "trip" ? "trips" : t === "workshop" ? "workshops" : "gymSessions";
+              const totals = report.totals?.[totalsKey] || { items: 0, revenue: 0 };
+
+              // bazaars/platform -> tickets + revenue
+              if (t === "bazaar" || t === "platform") {
+                return (
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
+                    <thead>
+                      <tr>
+                        <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "left" }}>{t === "bazaar" ? "Bazaar" : "Platform Booth"}</th>
+                        <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>Items</th>
+                        <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>
+                          Revenue
+                          {sortByRevenue === "desc" ? " ▼" : " ▲"}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id || r._id}>
+                          <td style={{ border: "1px solid #ddd", padding: 8 }}>{r.name}</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{r.tickets || r.items || r.itemsSold || 0}</td>
+                          <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{formatCurrency(r.revenue || 0)}</td>
+                        </tr>
+                      ))}
+                      <tr style={{ fontWeight: "bold" }}>
+                        <td style={{ border: "1px solid #ddd", padding: 8 }}>Overall total</td>
+                        <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{totals.items}</td>
+                        <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{formatCurrency(totals.revenue || 0)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                );
+              }
+
+              // trips/workshops/gyms -> show revenue (or items if provided)
+              return (
+                <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
+                  <thead>
+                    <tr>
+                      <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "left" }}>Event</th>
+                      <th style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>
+                        Revenue
+                        {sortByRevenue === "desc" ? " ▼" : " ▲"}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.id || r._id}>
+                        <td style={{ border: "1px solid #ddd", padding: 8 }}>{r.name}</td>
+                        <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{formatCurrency(r.revenue || 0)}</td>
+                      </tr>
+                    ))}
+                    <tr style={{ fontWeight: "bold" }}>
+                      <td style={{ border: "1px solid #ddd", padding: 8 }}>Overall total</td>
+                      <td style={{ border: "1px solid #ddd", padding: 8, textAlign: "right" }}>{formatCurrency(totals.revenue || 0)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              );
+            })()
+          )}
+        </>
+      )}
+    </div>
+  );
 }

@@ -22,6 +22,7 @@ import {
   register,
   rejectLoyaltyProgram,
   updateEmail,
+  createNotification,
   verifyEmail,
   viewMyRegisteredEvents,
   postComment,
@@ -46,6 +47,7 @@ router.post("/my-registered-events", viewMyRegisteredEvents);
 router.post("/notify-cancel", cancellationEmail);
 router.patch("/update-email", updateEmail);
 router.post("/getUserNotifications", getUserNotifications);
+router.post("/create-notification", createNotification);
 router.post("/blockUser", blockUser);
 router.post("/archive-event", archiveEvent);
 router.post("/apply-loyalty-program", applyLoyaltyProgram);

@@ -24,8 +24,25 @@ export async function getTrip(req,res,next){
 export async function createTrip(req,res,next){
     const {name,location,price,startTime,endTime,shortDesc,capacity, participants, registrationDeadline} = req.body
     try{
-        const trip = await Trip.create({name,location,price,startTime,endTime,shortDesc,capacity, participants, registrationDeadline})
-        res.status(200).json(trip)
+                const trip = await Trip.create({name,location,price,startTime,endTime,shortDesc,capacity, participants, registrationDeadline})
+                // notify relevant users about new trip
+                try {
+                    const { user } = await import("../models/user.js");
+                    const { notification } = await import("../models/notifications.js");
+                    const recipients = await user.find({ role: { $in: ["Student", "Staff", "TA", "Professor", "Events Office"] } }).lean();
+                    const title = `New Trip: ${trip.name || 'Trip'}`;
+                    const message = `A new trip (${trip.name || 'Trip'}) was added. Check it out.`;
+                    for (const r of recipients) {
+                        await notification.findOneAndUpdate(
+                            { email: r.email },
+                            { $push: { notifications: { title, message, read: false, createdAt: new Date() } } },
+                            { upsert: true, new: true }
+                        );
+                    }
+                } catch (notifErr) {
+                    console.error('Failed to send trip notifications:', notifErr);
+                }
+                res.status(200).json(trip)
     } catch (error){
         res.status(400).json({error: error.message})
     }

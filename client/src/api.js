@@ -4,6 +4,29 @@ const API = axios.create({
   baseURL: "http://localhost:5000", // backend base URL
 });
 
+// Add request interceptor to include auth token
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Add response interceptor for better error handling
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error("API Error:", error);
+    return Promise.reject(error);
+  }
+);
+
 export const registerUser = (data) => API.post("/user/register", data);
 export const loginUser = (data) => API.post("/user/login", data);
 export const logoutUser = (data) => API.post("/user/logout", data);
@@ -99,6 +122,53 @@ export const myEvents = (id) => API.post("/user/my-registered-events", id);
 export const getUserNotifications = (data) =>
   API.post("/user/getUserNotifications", data);
 
+export const createNotification = (data) =>
+  API.post("/user/create-notification", data);
+
+// Reporting and Event Office helpers
+export const getAttendeesReport = (params) =>
+  API.get("/reports/attendees", { params });
+
+export const getSalesReport = (params) =>
+  API.get("/reports/sales", { params });
+
+export const getNameSuggestions = (params) =>
+  API.get("/user/name-suggestions", { params });
+
+// Exports / binary downloads
+export const exportRegistrations = (params) =>
+  API.get("/reports/export-registrations", { 
+    params, 
+    responseType: "blob",
+    timeout: 30000 // 30 second timeout for large files
+  });
+
+export const getEventQr = (params) =>
+  API.get("/reports/qr", { 
+    params, 
+    responseType: "blob" 
+  });
+
+export const getEventQrPdf = (params) =>
+  API.get("/reports/qr-pdf", { 
+    params, 
+    responseType: "blob" 
+  });
+
+// Events Office Tools API endpoints
+export const exportToXLSX = (params) =>
+  API.get("/reports/export-xlsx", { 
+    params, 
+    responseType: "blob",
+    timeout: 30000 // 30 second timeout for large files
+  });
+
+export const generateQRCode = (params) =>
+  API.get("/reports/generate-qr", { 
+    params, 
+    responseType: "blob" 
+  });
+
 export const blockUser = (data) => API.post("/user/blockUser", data);
 export const archiveEvent = (data) => API.post("/user/archive-event", data);
 export const updateEmail = (data) => API.patch("/user/update-email", data);
@@ -116,7 +186,6 @@ export const rateEvent = (data) => API.post("/user/rateEvent", data);
 export const addToFav = (data) => API.post("/user/add-to-fav", data);
 export const getFavEvents = (data) => API.post("/user/get-fav-events", data);
 export const postComment = (data) => API.post("/user/post-comment", data);
-
 
 export const createPaymentInvoice = (data) => API.post("/payments", data);
 export const getPaymentInvoicesByVendor = (id) => API.get(`/payments/${id}`);

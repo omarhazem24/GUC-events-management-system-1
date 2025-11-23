@@ -23,6 +23,21 @@ const TripDetails = ({trip, onEdit}) =>{
             <p><strong>Short Description:</strong>{trip.shortDesc}</p>
             <p><strong>Capacity:</strong>{trip.capacity}</p>
             <p><strong>Registration Deadline:</strong>{trip.registrationDeadline}</p>
+            {trip.allowedRoles && trip.allowedRoles.length > 0 && (
+                <p><strong>Allowed Roles:</strong> 
+                    <span style={{ 
+                        marginLeft: '8px',
+                        padding: '4px 8px',
+                        background: 'var(--accent)',
+                        color: 'white',
+                        borderRadius: '6px',
+                        fontSize: '0.85em',
+                        fontWeight: '500'
+                    }}>
+                        {trip.allowedRoles.join(', ')}
+                    </span>
+                </p>
+            )}
             <div className="trip-actions">
                 {now < tripStart && (
                   <button onClick={() => onEdit(trip)} className="trips-btn primary">Edit</button>

@@ -30,6 +30,11 @@ const conferenceSchema = new mongoose.Schema({
     default: "Events Office",
   },
   archived: { type: Boolean, default: false },
+  allowedRoles: {
+    type: [String],
+    enum: ["Student", "Staff", "Professor", "TA", "Events Office", "Admin"],
+    default: ["Student", "Staff", "Professor", "TA"],
+  },
   comments: { type: [comment_schema], default: [] },
   ratings: { type: [rating_schema], default: [] },
 });

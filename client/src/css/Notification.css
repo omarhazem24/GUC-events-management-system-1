@@ -1,73 +1,231 @@
-.notifications-page {
-  min-height: 100vh;
-  background-color: #f9fafb;
-  padding: 2rem;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* Notification Page Animations - Matching Website Theme */
+
+/* Fade-in and slide-up animation for notification cards */
+@keyframes notificationSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.notifications-title {
-  font-size: 1.875rem;
-  font-weight: 700;
-  color: #1f2937;
-  margin-bottom: 1.5rem;
+/* Pulse animation for new/unread notifications */
+@keyframes notificationPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(91, 140, 255, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(91, 140, 255, 0);
+  }
 }
 
-.no-notifications {
-  color: #6b7280;
-  text-align: center;
-  margin-top: 6rem;
-  font-size: 1.1rem;
+/* Shimmer effect for loading */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
 }
 
-.notifications-list {
-  display: grid;
-  gap: 1rem;
+/* Gentle float animation for cards on hover */
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
-.notification-card {
-  background: white;
-  border-radius: 12px;
-  padding: 1rem 1.25rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+/* Notification cards with staggered animation */
+.trip-details {
+  animation: notificationSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  position: relative;
+  overflow: hidden;
 }
 
-.notification-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+/* Stagger animation for each notification card */
+.trip-details:nth-child(1) { animation-delay: 0.05s; }
+.trip-details:nth-child(2) { animation-delay: 0.1s; }
+.trip-details:nth-child(3) { animation-delay: 0.15s; }
+.trip-details:nth-child(4) { animation-delay: 0.2s; }
+.trip-details:nth-child(5) { animation-delay: 0.25s; }
+.trip-details:nth-child(6) { animation-delay: 0.3s; }
+.trip-details:nth-child(7) { animation-delay: 0.35s; }
+.trip-details:nth-child(8) { animation-delay: 0.4s; }
+.trip-details:nth-child(n+9) { animation-delay: 0.45s; }
+
+/* Shimmer effect overlay for notification cards */
+.trip-details::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(91, 140, 255, 0.08),
+    transparent
+  );
+  transition: left 0.5s ease;
+  pointer-events: none;
 }
 
-.notification-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #111827;
-  margin-bottom: 0.25rem;
+.trip-details:hover::before {
+  left: 100%;
 }
 
-.notification-message {
-  font-size: 0.95rem;
-  color: #374151;
-  line-height: 1.5;
+/* Enhanced hover state with gentle float */
+.trip-details:hover {
+  animation: gentleFloat 1.5s ease-in-out infinite;
 }
 
+/* Pulse animation for reminder notifications (optional - add class to reminders) */
+.trip-details.reminder {
+  animation: notificationSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+             notificationPulse 2s ease-in-out infinite 1s;
+}
+
+/* Create form animation */
+.create {
+  animation: notificationSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: 0.1s;
+}
+
+/* Events list animation */
+.trips > div:last-child {
+  animation: notificationSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: 0.2s;
+}
+
+/* Header animation */
+.trips-header {
+  animation: notificationSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Loader container */
 .loader-container {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column;
   height: 100vh;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 1.1rem;
+  animation: notificationSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .loader-icon {
-  width: 24px;
-  height: 24px;
-  margin-right: 0.5rem;
-  animation: spin 1s linear infinite;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 1rem;
+  animation: spin 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  color: var(--accent);
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* No notifications state */
+.no-notifications {
+  color: var(--muted);
+  text-align: center;
+  margin-top: 3rem;
+  font-size: 1.1rem;
+  animation: notificationSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: 0.2s;
+  padding: 3rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--accent) 8%, var(--card)),
+    color-mix(in oklab, var(--accent-2) 8%, var(--card))
+  );
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* Form input animations */
+.create input:focus,
+.create select:focus,
+.create textarea:focus {
+  animation: inputFocus 0.3s ease;
+}
+
+@keyframes inputFocus {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Button press animation */
+.trips-btn:active {
+  animation: buttonPress 0.15s ease;
+}
+
+@keyframes buttonPress {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Events list items animation */
+.trips > div:last-child ul li {
+  animation: notificationSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition: all 0.2s ease;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.trips > div:last-child ul li:nth-child(1) { animation-delay: 0.05s; }
+.trips > div:last-child ul li:nth-child(2) { animation-delay: 0.08s; }
+.trips > div:last-child ul li:nth-child(3) { animation-delay: 0.11s; }
+.trips > div:last-child ul li:nth-child(4) { animation-delay: 0.14s; }
+.trips > div:last-child ul li:nth-child(5) { animation-delay: 0.17s; }
+.trips > div:last-child ul li:nth-child(n+6) { animation-delay: 0.2s; }
+
+.trips > div:last-child ul li:hover {
+  background: var(--card-hover);
+  transform: translateX(4px);
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+}
+
+/* Section headers animation */
+.trips h3, .trips h4 {
+  animation: notificationSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Responsive: reduce animations on mobile */
+@media (max-width: 768px) {
+  .trip-details:hover {
+    animation: none;
+  }
+  
+  .trip-details::before {
+    display: none;
   }
 }

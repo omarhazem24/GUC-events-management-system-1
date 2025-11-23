@@ -43,6 +43,14 @@ export default function ViewGymSessions() {
     const isRegistered = (session.participants || []).some(p => (p._id && String(p._id) === String(user.id)) || (p.id && String(p.id) === String(user.id)));
     const action = isRegistered ? 'remove' : 'add';
 
+    // Check if user's role is allowed (only when registering, not when leaving)
+    if (action === 'add' && session.allowedRoles && session.allowedRoles.length > 0) {
+      if (!session.allowedRoles.includes(user.role)) {
+        showNotification(`This gym session is restricted to: ${session.allowedRoles.join(", ")}`, 'error');
+        return;
+      }
+    }
+
     try {
       const res = await attendGymSession({ gym_session_id: session._id, action, user_id: user.id });
       if (res?.data?.message) {
@@ -66,7 +74,8 @@ export default function ViewGymSessions() {
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
-      showNotification('An error occurred while updating registration', 'error');
+      const errorMsg = err.response?.data?.error || 'An error occurred while updating registration';
+      showNotification(errorMsg, 'error');
     }
   }
 
