@@ -17,7 +17,8 @@ import {
   rejectWorkshop,
   requestWorkshopEdits,
   updateWorkShop,
-  deleteWorkshop
+  deleteWorkshop,
+  sendCompletionCertificates
 } from "../controllers/workShop.js";
 
 import adminRouter from "../routes/adminRouter.js";
@@ -74,6 +75,7 @@ app.post("/acceptWorkshop/:id", acceptWorkshop);
 app.post("/rejectWorkshop/:id", rejectWorkshop);
 app.post("/requestWorkshopEdits/:id", requestWorkshopEdits);
 app.delete("/workShops/:id", deleteWorkshop);
+app.post("/send-workshop-certificates", sendCompletionCertificates);
 
 // --- PAYMENTS --- //
 app.use("/payments", paymentRouter);

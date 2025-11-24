@@ -224,5 +224,6 @@ export const createPoll = (data) => API.post("/polls", data);
 export const voteOnPoll = (data) => API.post("/polls/vote", data);
 export const closePoll = (id) => API.post(`/polls/${id}/close`);
 export const getPendingBoothApplications = () => API.get("/polls/pending-applications");
+export const sendCertificates = (data) => API.post("/send-workshop-certificates", data);
 
 export default API;

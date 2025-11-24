@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 import { notification } from "../models/notifications.js";
 import { user } from "../models/user.js";
 import { workShop } from "../models/workShop.js";
+import { createCanvas, loadImage } from 'canvas';
+import { sendCertificateEmail } from "../utility.js";
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export async function createWorkShop(req, res, next) {
   try {
@@ -243,4 +250,44 @@ export async function requestWorkshopEdits(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+export async function sendCompletionCertificates(req, res, next){
+  const { name, participants, created_by } = req.body;
+
+  // Now build a safe absolute path
+  const imagePath = path.join(__dirname, '../assets/Certificate Template.png');
+
+  const template = await loadImage(imagePath);
+
+  for (const participant of participants) {
+			// Create image in memory
+			const canvas = createCanvas(template.width, template.height);
+			const ctx = canvas.getContext('2d');
+
+			ctx.drawImage(template, 0, 0);
+
+      ctx.font = '100px Arial';
+			ctx.fillStyle = '#000';
+
+      ctx.fillText(name, 600, 525);
+
+			ctx.font = '90px Arial';
+			ctx.fillStyle = '#000';
+
+			ctx.fillText(participant.first_name + " " + participant.last_name, 950, 700);
+
+			ctx.font = '80px Arial';
+			ctx.fillStyle = '#000';
+
+      ctx.fillText(created_by, 975, 1200);
+
+			// Convert image to buffer (in memory)
+			const buffer = canvas.toBuffer('image/png');
+
+      sendCertificateEmail(participant.email, buffer);
+  }
+
+  return res.status(200).json({ message: "Successfully sent certificates to attendees" });
+
 }

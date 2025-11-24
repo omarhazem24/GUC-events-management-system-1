@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getProfessorWorkShops, logoutUser } from "../api";
+import { getProfessorWorkShops, logoutUser, sendCertificates } from "../api";
 import "../css/Professor.css";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
@@ -165,6 +165,14 @@ const Professor = () => {
                   )}
                 </p>
                 <div className="trip-actions">
+                  { ws.status === "Published" && new Date(ws.endDate) <= new Date() && (
+                    <button
+                      className="trips-btn primary"
+                      onClick={() => sendCertificates({ name: ws.name, participants: ws.confirmed_participants, created_by: ws.createdBy })}
+                    >
+                      Send Certificates
+                    </button>
+                  ) }
                   <button
                     className="trips-btn primary"
                     onClick={() => navigate(`/professor/${ws._id}/attendees`)}

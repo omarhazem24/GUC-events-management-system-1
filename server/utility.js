@@ -135,5 +135,23 @@ async function sendUserPaymentReciptEmail(email, transaction){
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendUserPaymentReciptEmail };
-export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail };
+async function sendCertificateEmail(email, certificate){
+    try{
+        await transporter.sendMail({
+            from: process.env.OFFICIAL_EMAIL,
+            to: email,
+            subject: `Certificate of Completion`,
+            text: `Congratulations on completing your workshop, kindly find attached your certificate of completion`,
+            attachments: [{
+                filename: `Completion Certificate.png`,
+                content: certificate
+                }
+            ]
+        });
+    }catch(err){
+        return { message: "An error occurred while sending certificate email, please contact an admin" }
+    }
+}
+
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendUserPaymentReciptEmail, sendCertificateEmail };
+export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendCertificateEmail };
