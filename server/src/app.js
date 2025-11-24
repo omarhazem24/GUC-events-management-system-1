@@ -4,9 +4,6 @@ import morgan from "morgan";
 import bodyParser from "body-parser";
 
 import upload from "../config/upload.js";
-import path from "path";
-import { fileURLToPath } from "url";
-import { uploadsDir } from "../config/upload.js";
 
 import { getAllUsers, sendEmail } from "../controllers/admin.js";
 import { boom, meow, verifyEmail } from "../controllers/userAuth.js";
@@ -34,6 +31,7 @@ import paymentRouter from "../routes/paymentRouter.js";
 import companyRouter from "../routes/companyRouter.js";
 import userPaymentRouter from "../routes/userPaymentRouter.js";
 import { attendeesReport, salesReport, nameSuggestions, exportRegistrations, generateEventQr, generateEventQrPdf } from "../controllers/reports.js";
+import fileRouter from "../routes/fileRouter.js";
 
 const app = express();
 // ✅ Stripe webhook MUST come before any JSON parsing
@@ -102,10 +100,7 @@ app.post("/upload", upload.single("file"), (req, res) => {
   res.json({ filePath: req.file.path });
 });
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname  = path.dirname(__filename);
-app.use("/uploads", express.static(uploadsDir));
-
+app.use("/files", fileRouter);
 
 // Error-handling middleware (must be last)
 app.use((err, req, res, next) => {

@@ -27,7 +27,7 @@ const application_schema = new mongoose.Schema({
       }
   },
     ids: {
-        type: [String],
+        type: [{ type: mongoose.Schema.Types.ObjectId, ref: "File" }],
         validate: {
             validator(v) { return Array.isArray(v) && v.length <= this.names.length; },
             message: "IDs array length must match names array length."

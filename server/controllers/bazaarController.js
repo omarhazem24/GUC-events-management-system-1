@@ -1,7 +1,7 @@
 import { Application } from "../models/application.js";
 import { Bazaar } from "../models/bazaar.js";
 import { PlatformApplication } from "../models/platformBooth.js";
-import path from "path";
+import { formatFileResponse, persistUploadedFiles } from "../config/fileService.js";
 import { sendNotificationEmail, sendQRCodeEmail } from "../utility.js";
 import QRCode from "qrcode";
 import PDFDocument from "pdfkit";
@@ -124,8 +124,6 @@ export async function applyBazaar(req, res, next) {
     const vendor = await user.findById(vendorId).lean();
     if (!vendor) return res.status(404).json({ message: "Vendor not found" });
 
-    const ids = (req.files || []).map(f => `/uploads/${path.basename(f.path)}`);
-
     const application = await Application.create({
       bazaar: bazaar._id,
       bazaar_name: bazaar.name,
@@ -134,10 +132,28 @@ export async function applyBazaar(req, res, next) {
       booth_size: req.body.booth_size,
       names,
       emails,
-      ids,
+      ids: [],
     });
 
-    return res.status(201).json({ message: "Application submitted", application });
+    let savedFiles = [];
+    if (Array.isArray(req.files) && req.files.length) {
+      savedFiles = await persistUploadedFiles(req.files, {
+        ownerId: vendorId,
+        relatedEntityType: "BazaarApplication",
+        relatedEntityId: application._id,
+        category: "Bazaar Attendee ID",
+      });
+      application.ids = savedFiles.map((doc) => doc._id);
+      await application.save();
+    }
+
+    const response = await Application.findById(application._id).lean();
+
+    return res.status(201).json({
+      message: "Application submitted",
+      application: response,
+      documents: savedFiles.map(formatFileResponse),
+    });
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ message: "You already applied for this bazaar" });
     next(err);
@@ -186,13 +202,30 @@ export async function applyPlatformBooth(req, res, next) {
       booth_size: req.body.booth_size,
       names: req.body.names,
       emails: req.body.emails,
-      ids: (req.files || []).map(f => `/uploads/${path.basename(f.path)}`),
+      ids: [],
       start_date: req.body.start_date,
       end_date: req.body.end_date,
       setup_duration: req.body.setup_duration,
       setup_location: req.body.setup_location,
     });
-    res.status(201).json({ message: "Application submitted", application });
+
+    let savedFiles = [];
+    if (Array.isArray(req.files) && req.files.length) {
+      savedFiles = await persistUploadedFiles(req.files, {
+        ownerId: req.body.vendor_id,
+        relatedEntityType: "PlatformApplication",
+        relatedEntityId: application._id,
+        category: "Booth Attendee ID",
+      });
+      application.ids = savedFiles.map((doc) => doc._id);
+      await application.save();
+    }
+
+    res.status(201).json({
+      message: "Application submitted",
+      application: await PlatformApplication.findById(application._id).lean(),
+      documents: savedFiles.map(formatFileResponse),
+    });
   } catch (err) {
     next(err);
   }

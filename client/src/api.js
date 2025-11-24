@@ -210,4 +210,10 @@ export const refundEventPayment = (data) => API.post("/user-payments/refund", da
 
 export const getAllEvents = () => API.get("/user/all-events");
 
+export const getCompanyDocuments = (vendorId) =>
+  API.get(`/company/${vendorId}/docs`);
+
+export const getFileDownloadUrl = (fileId) =>
+  fileId ? `${API.defaults.baseURL}/files/${fileId}` : null;
+
 export default API;

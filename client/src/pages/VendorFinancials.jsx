@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getPaymentInvoicesByVendor,
   updatePaymentInvoiceStatus,
   uploadCompanyVerificationDocs,
+  getCompanyDocuments,
+  getFileDownloadUrl,
 } from "../api";
 import useAuth from "../hooks/useAuth";
 import "../css/Bazaars.css";
@@ -23,6 +25,8 @@ export default function VendorFinancials() {
   const [logoFile, setLogoFile] = useState(null);
   const [uploadingDocs, setUploadingDocs] = useState(false);
   const [docsNotice, setDocsNotice] = useState(null); // { type: "success" | "error", text: string }
+  const [companyDocs, setCompanyDocs] = useState({});
+  const [docsLoading, setDocsLoading] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -41,6 +45,31 @@ export default function VendorFinancials() {
       }
     })();
   }, [user]);
+
+  const fetchCompanyDocs = useCallback(async () => {
+    if (!user) {
+      setCompanyDocs({});
+      return;
+    }
+    setDocsLoading(true);
+    try {
+      const vendorId = user._id ?? user.id;
+      const res = await getCompanyDocuments(vendorId);
+      setCompanyDocs(res.data?.documents || {});
+    } catch (err) {
+      if (err.response?.status === 404) {
+        setCompanyDocs({});
+      } else {
+        console.error(err);
+      }
+    } finally {
+      setDocsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchCompanyDocs();
+  }, [fetchCompanyDocs]);
 
   const markPaid = async (inv) => {
     try {
@@ -134,6 +163,9 @@ export default function VendorFinancials() {
       if (logoFile) formData.append("logo", logoFile);
 
       await uploadCompanyVerificationDocs(vendorId, formData);
+      await fetchCompanyDocs();
+      setTaxCardFile(null);
+      setLogoFile(null);
 
       setDocsNotice({
         type: "success",
@@ -148,6 +180,51 @@ export default function VendorFinancials() {
     } finally {
       setUploadingDocs(false);
     }
+  };
+
+  const handleViewDocument = (doc) => {
+    if (!doc?.id) return;
+    const url = getFileDownloadUrl(doc.id);
+    if (url) window.open(url, "_blank", "noopener");
+  };
+
+  const renderDocStatus = (doc, emptyText) => {
+    if (docsLoading) {
+      return (
+        <small style={{ display: "block", opacity: 0.7 }}>
+          Checking documents...
+        </small>
+      );
+    }
+
+    if (!doc) {
+      return (
+        <small style={{ display: "block", opacity: 0.6 }}>{emptyText}</small>
+      );
+    }
+
+    return (
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          alignItems: "center",
+          marginTop: 6,
+          flexWrap: "wrap",
+        }}
+      >
+        <small style={{ opacity: 0.8 }}>
+          Uploaded {doc.uploadDate ? new Date(doc.uploadDate).toLocaleString() : ""}
+        </small>
+        <button
+          className="bzr-btn ghost"
+          style={{ padding: "2px 12px", fontSize: 12 }}
+          onClick={() => handleViewDocument(doc)}
+        >
+          View
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -292,6 +369,10 @@ export default function VendorFinancials() {
                   Selected: {taxCardFile.name}
                 </small>
               )}
+              {renderDocStatus(
+                companyDocs?.tax_card,
+                "No tax card uploaded yet."
+              )}
             </li>
             <li
               style={{
@@ -310,6 +391,10 @@ export default function VendorFinancials() {
                 <small style={{ display: "block", opacity: 0.8 }}>
                   Selected: {logoFile.name}
                 </small>
+              )}
+              {renderDocStatus(
+                companyDocs?.logo,
+                "No company logo uploaded yet."
               )}
             </li>
           </ul>

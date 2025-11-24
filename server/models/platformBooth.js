@@ -30,7 +30,7 @@ const platform_application = new mongoose.Schema({
     },
   },
   ids: {
-    type: [String],
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: "File" }],
     validate: {
       validator(v) {
         return Array.isArray(v) && v.length <= this.names.length;
