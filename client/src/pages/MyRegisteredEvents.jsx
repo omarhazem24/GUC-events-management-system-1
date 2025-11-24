@@ -6,13 +6,15 @@ import {
   myEvents,
   participateTrip,
   rateEvent,
-  refundEventPayment
+  refundEventPayment,
+  viewWallet
 } from "../api";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 import FeedbackModal from "../components/Feedback";
 import PaymentModal from "../components/PaymentModal";
 import ConfirmationModal from "../components/ConfirmationModal";
+import Wallet from "../components/Wallet";
 
 export default function MyRegisteredEvents() {
   const { user, setUser, setToken } = useAuth();
@@ -38,6 +40,10 @@ export default function MyRegisteredEvents() {
   const [message, setMessage] = useState("");
   const [feedback, setFeedback] = useState("");
 
+  const [showWallet, setShowWallet] = useState(false);
+  const [balance, setBalance] = useState(null);
+  const [transactions, setTransactions] = useState(null);
+
   async function fetchRegisteredEvents() {
     try {
       const response = await myEvents({ user_id: user.id });
@@ -47,10 +53,18 @@ export default function MyRegisteredEvents() {
     }
   }
 
+  async function getWallet() {
+    const response = await viewWallet({ email: user.email });
+    setTransactions(response.data.wallet.transaction_history);
+    setBalance(response.data.wallet.balance);
+  }
+
   useEffect(() => {
     if (!user) return;
 
     fetchRegisteredEvents();
+
+    getWallet();
 
   }, [user]);
 
@@ -154,6 +168,9 @@ export default function MyRegisteredEvents() {
         <nav>
           <button onClick={() => navigate("/")} className="trips-btn">
             Home
+          </button>
+          <button onClick={() => setShowWallet(true)} className="trips-btn">
+            Wallet
           </button>
           <button onClick={() => navigate("/events")} className="trips-btn">
             All Events
@@ -389,6 +406,7 @@ export default function MyRegisteredEvents() {
         onConfirm={ () => { handleRefund(selectedEvent); setShowConfirmationModal(false); } }
         text={"You will not be able to attend the event"} />)}
       { feedbackModal && <ConfirmationModal title={feedback} text={message} onCancel={() => setFeedbackModal(false) } onConfirm={ () => setFeedbackModal(false) } /> }
+      { showWallet && transactions && balance !== null && <Wallet onClose={ () => setShowWallet(false) } transactions={transactions} balance={balance} />}
     </div>
   );
 }

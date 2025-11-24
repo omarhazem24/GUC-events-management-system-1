@@ -30,12 +30,17 @@ export default function PaymentModal({ event, onClose, user }) {
   }
 
   async function payWalletSequence(){
-    const response = await payWithWallet({
-      email: user.email, first_name: user.first_name, last_name: user.last_name, 
-      event_type: event.event_type, event_name: event.name, event_id: event._id, registration_price: event.price
-    })
 
-    if(response.status == 200){ navigate("/payment-success"); return }
+    try{
+      const response = await payWithWallet({
+        email: user.email, first_name: user.first_name, last_name: user.last_name, 
+        event_type: event.event_type, event_name: event.name, event_id: event._id, registration_price: event.price
+      })
+
+      if(response.status == 200){ navigate("/payment-success"); return }
+    }catch(err){
+      navigate("/payment-failure"); 
+    }
 
     navigate("/payment-failure"); 
 
@@ -50,12 +55,6 @@ export default function PaymentModal({ event, onClose, user }) {
     const response = await payWithCard(payload);
 
     const session = await response.data;
-
-    // const stripe = await stripePromise;
-
-    // await stripe.redirectToCheckout({
-    //   sessionId: response.data.id
-    // })
 
     window.location.href = session.url;
 
