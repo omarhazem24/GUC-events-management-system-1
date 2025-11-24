@@ -75,6 +75,25 @@ export default function EventsPage() {
     navigate("/");
   };
 
+  const goToDashboard = () => {
+    switch(user.role){
+      case "Admin": navigate("/admin");
+        break;
+      case "Events Office": navigate("/event-office-dashboard");
+        break;
+      case "Student": navigate("/student-dashboard");
+        break;
+      case "Professor": navigate("/professor");
+        break;
+      case "TA": navigate("/TADashboard");
+        break;
+      case "Staff": navigate("/StaffDashboard");
+        break;
+      default: navigate("/");
+        break;
+    }
+  }
+
   function flattenGroupedEvents(grouped) {
     // grouped is an object: { Workshop: [...], Trip: [...], ... }
     const result = [];
@@ -294,8 +313,8 @@ export default function EventsPage() {
             </button>
           )}
           
-          <button className="trips-btn ghost" onClick={() => navigate(-1)}>
-            Back
+          <button className="trips-btn ghost" onClick={() => goToDashboard()}>
+            Dashboard
           </button>
           <button onClick={() => navigate("/")} className="trips-btn">
             Home
