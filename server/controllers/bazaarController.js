@@ -1,6 +1,7 @@
 import { Application } from "../models/application.js";
 import { Bazaar } from "../models/bazaar.js";
 import { PlatformApplication } from "../models/platformBooth.js";
+import File from "../models/file.js";
 import { formatFileResponse, persistUploadedFiles } from "../config/fileService.js";
 import { sendNotificationEmail, sendQRCodeEmail } from "../utility.js";
 import QRCode from "qrcode";
@@ -86,6 +87,30 @@ export async function viewBazaar(req, res, next) {
     const bazaar = await Bazaar.findById(id).lean();
 
     if (!bazaar) return res.status(404).json({ message: "Bazaar not found" });
+
+    // For each attendee, try to fetch their Application to get document IDs if missing
+    if (Array.isArray(bazaar.attendees)) {
+      for (const attendee of bazaar.attendees) {
+        // Check if attendee has ids (could be at attendee.ids or attendee.emails?.ids)
+        const hasIds = (attendee.ids && Array.isArray(attendee.ids) && attendee.ids.length > 0) ||
+                      (attendee.emails?.ids && Array.isArray(attendee.emails.ids) && attendee.emails.ids.length > 0);
+        
+        if (!hasIds && attendee.vendor_id) {
+          const application = await Application.findOne({
+            bazaar: id,
+            vendor_id: attendee.vendor_id
+          }).populate("ids").lean();
+          
+          if (application && Array.isArray(application.ids) && application.ids.length > 0) {
+            // Ensure ids field exists at the correct level
+            attendee.ids = application.ids.map(id => typeof id === 'object' ? id._id?.toString() || id.toString() : id.toString());
+          }
+        } else if (hasIds && Array.isArray(attendee.ids)) {
+          // Ensure ids are strings
+          attendee.ids = attendee.ids.map(id => id.toString());
+        }
+      }
+    }
 
     res.status(200).json({ bazaar });
   } catch (err) {
@@ -357,8 +382,8 @@ export async function handleVendorRequest(req, res, next) {
 
 export async function getAllApplications(req, res, next) {
   try {
-    const bazaar_records = await Application.find();
-    const booth_records = await PlatformApplication.find();
+    const bazaar_records = await Application.find().populate("ids").lean();
+    const booth_records = await PlatformApplication.find().populate("ids").lean();
     const all_records = [...bazaar_records, ...booth_records];
     res.status(200).json(all_records);
   } catch (err) {
@@ -390,6 +415,7 @@ export async function acceptApplication(req, res, next) {
       booth_size: app.booth_size,
       names: app.names,
       emails: app.emails,
+      ids: Array.isArray(app.ids) ? app.ids.map(id => id.toString()) : [],
       status: "Accepted",
       requestDate: app.submitted_at,
     });

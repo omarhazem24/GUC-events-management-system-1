@@ -56,6 +56,11 @@ export default function StaffDashboard() {
           <h4>View Events</h4>
           <p>Explore workshops, trips, bazaars, and more across the campus.</p>
         </article>
+
+        <article className="trip-details" onClick={() => navigate("/polls")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Vote in Polls</h4>
+          <p>Vote for vendors to set up booths in the platform.</p>
+        </article>
       </main>
 
       <div style={{ marginTop: 16 }}>

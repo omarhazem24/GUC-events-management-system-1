@@ -7,15 +7,18 @@ import {
   rejectApplication,
   rejectBoothApplication,
   createPaymentInvoice,
+  getFileDownloadUrl,
 } from "../api";
 import "../css/Trips.css";
 import "../css/Workshops.css"; // Reuse your existing card styles
 import useAuth from "../hooks/useAuth";
+import VendorDetails from "../components/VendorDetails";
 
 const Applications = () => {
   const { user } = useAuth();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedVendor, setSelectedVendor] = useState(null);
   const navigate = useNavigate();
 
   const toInvoicePayload = (app) => {
@@ -79,12 +82,6 @@ const Applications = () => {
         <section className="trips-list">
           {applications.map((app) => (
             <article key={app._id} className="trip-details">
-              {/* { app.bazaar_name &&
-              <p>
-                <strong>Bazaar ID:</strong>{" "}
-                {app.bazaar?._id || app.bazaar || "N/A"}
-              </p>
-              } */}
               { app.event_type === "Platform Booth" &&
                 <p>
                   <strong>Platform Booth Name:</strong> {app.name|| "N/A"}
@@ -126,6 +123,18 @@ const Applications = () => {
                     {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
                   </span>
                 </p>
+              )}
+
+              {/* View Documents Button */}
+              {(user?.role === "Events Office" || user?.role === "Admin") && (
+                <div style={{ marginTop: 12, marginBottom: 12 }}>
+                  <button
+                    className="trips-btn ghost"
+                    onClick={() => setSelectedVendor(app)}
+                  >
+                    View/Download Documents
+                  </button>
+                </div>
               )}
 
               {app.status === "pending" && (
@@ -186,6 +195,13 @@ const Applications = () => {
             </article>
           ))}
         </section>
+      )}
+      
+      {selectedVendor && (
+        <VendorDetails
+          vendor={selectedVendor}
+          onClose={() => setSelectedVendor(null)}
+        />
       )}
     </div>
   );

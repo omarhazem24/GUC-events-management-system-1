@@ -256,20 +256,23 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
             <div className="bzr-field">
               <span>Schedule</span>
               <div className="bzr-rows">
-                <div className="bzr-row" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr" }}>
+                <div className="bzr-row" style={{ gridTemplateColumns: "1fr 1fr" }}>
                   <input
                     type="text"
                     placeholder="Setup duration (e.g., 60m)"
                     value={setup_duration}
                     onChange={(e) => setSetupDuration(e.target.value)}
                   />
-                  <input
-                    type="text"
-                    placeholder="Setup location (optional)"
-                    value={setup_location}
-                    onChange={(e) => setSetupLocation(e.target.value)}
-                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 8px", border: "1px solid #e0e0e0", borderRadius: 4, background: setup_location ? "#f0f8ff" : "transparent" }}>
+                    <span style={{ fontSize: 14, fontWeight: 500, opacity: 0.7 }}>Location:</span>
+                    <span style={{ fontSize: 16, fontWeight: 600, color: setup_location ? "#2196F3" : "#999" }}>
+                      {setup_location || "Not selected"}
+                    </span>
+                  </div>
                 </div>
+              </div>
+              <div style={{ marginTop: 8 }}>
+                <small style={{ opacity: 0.7 }}>Click on the map below to select a location (A, B, C, or D)</small>
               </div>
             </div>
 
@@ -283,7 +286,76 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
             </div>
           </form>
 
-          <img src={Platformimage} className="platform-image" alt="Platform" />
+          <div style={{ position: "relative", display: "inline-block" }}>
+            {/* Clickable map areas */}
+            <div style={{ position: "relative", display: "inline-block" }}>
+              <img 
+                src={Platformimage} 
+                className="platform-image" 
+                alt="Platform Map - Click A, B, C, or D to select location" 
+                style={{ 
+                  display: "block",
+                  maxWidth: "100%",
+                  height: "auto",
+                  userSelect: "none",
+                  pointerEvents: "none"
+                }}
+              />
+              {/* Clickable areas for each location */}
+              {["A", "B", "C", "D"].map((location) => {
+                // Define positions for each location (top-left, top-right, bottom-left, bottom-right)
+                const positions = {
+                  A: { top: "25%", left: "32%", width: "10%", height: "10%" },
+                  D: { top: "25%", right: "32%", width: "10%", height: "10%" },
+                  B: { bottom: "36%", left: "32%", width: "10%", height: "10%" },
+                  C: { bottom: "36%", right: "32%", width: "10%", height: "10%" }
+                };
+                const pos = positions[location];
+                const isSelected = setup_location === location;
+                
+                return (
+                  <div
+                    key={location}
+                    onClick={() => setSetupLocation(location)}
+                    style={{
+                      position: "absolute",
+                      ...pos,
+                      cursor: "pointer",
+                      border: isSelected ? "3px solid #2196F3" : "2px dashed transparent",
+                      borderRadius: 8,
+                      background: isSelected ? "rgba(33, 150, 243, 0.15)" : "rgba(255, 255, 255, 0.05)",
+                      transition: "all 0.2s ease",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: isSelected ? 32 : 24,
+                      fontWeight: "bold",
+                      color: isSelected ? "#2196F3" : "#666",
+                      boxShadow: isSelected ? "0 0 15px rgba(33, 150, 243, 0.5)" : "none",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isSelected) {
+                        e.currentTarget.style.background = "rgba(33, 150, 243, 0.1)";
+                        e.currentTarget.style.border = "2px dashed #2196F3";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isSelected) {
+                        e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+                        e.currentTarget.style.border = "2px dashed transparent";
+                      }
+                    }}
+                    title={`Click to select location ${location}`}
+                  >
+                    {location}
+                    {isSelected && (
+                      <span style={{ marginLeft: 8, fontSize: 16 }}>✓</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

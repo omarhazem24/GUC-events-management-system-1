@@ -216,4 +216,13 @@ export const getCompanyDocuments = (vendorId) =>
 export const getFileDownloadUrl = (fileId) =>
   fileId ? `${API.defaults.baseURL}/files/${fileId}` : null;
 
+// Poll API endpoints
+export const getAllPolls = () => API.get("/polls");
+export const getActivePolls = () => API.get("/polls/active");
+export const getPoll = (id) => API.get(`/polls/${id}`);
+export const createPoll = (data) => API.post("/polls", data);
+export const voteOnPoll = (data) => API.post("/polls/vote", data);
+export const closePoll = (id) => API.post(`/polls/${id}/close`);
+export const getPendingBoothApplications = () => API.get("/polls/pending-applications");
+
 export default API;

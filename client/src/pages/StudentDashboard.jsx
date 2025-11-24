@@ -66,6 +66,11 @@ export default function StudentDashboard() {
           <p>Explore workshops, trips, bazaars, and more across the campus.</p>
         </article>
 
+        <article className="trip-details" onClick={() => navigate("/polls")} role="button" tabIndex={0} style={{ textAlign: "center" }}>
+          <h4>Vote in Polls</h4>
+          <p>Vote for vendors to set up booths in the platform.</p>
+        </article>
+
         <h2>Promo Codes</h2>
         <ViewLoyalty />
       </main>

@@ -119,6 +119,17 @@ const Professor = () => {
           <h4>View Gym Sessions</h4>
           <p>Browse upcoming sessions, check capacity, and secure your spot.</p>
         </article>
+
+        <article
+          className="trip-details"
+          onClick={() => navigate("/polls")}
+          role="button"
+          tabIndex={0}
+          style={{ textAlign: "center" }}
+        >
+          <h4>Vote in Polls</h4>
+          <p>Vote for vendors to set up booths in the platform.</p>
+        </article>
       </section>
 
       {/* My workshops listing section */}

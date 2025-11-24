@@ -30,6 +30,7 @@ import userRouter from "../routes/userRouter.js";
 import paymentRouter from "../routes/paymentRouter.js";
 import companyRouter from "../routes/companyRouter.js";
 import userPaymentRouter from "../routes/userPaymentRouter.js";
+import pollRouter from "../routes/pollRouter.js";
 import { attendeesReport, salesReport, nameSuggestions, exportRegistrations, generateEventQr, generateEventQrPdf } from "../controllers/reports.js";
 import fileRouter from "../routes/fileRouter.js";
 
@@ -49,6 +50,7 @@ app.use("/conferences", conferenceRoutes);
 app.use("/admin", adminRouter);
 app.use("/user", userRouter);
 app.use("/user-payments", userPaymentRouter);
+app.use("/polls", pollRouter);
 
 // Base test routes
 app.get("/", meow);

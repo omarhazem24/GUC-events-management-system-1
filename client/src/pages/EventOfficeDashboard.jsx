@@ -370,6 +370,28 @@ const EventOfficeDashboard = () => {
           <h4>View Events</h4>
           <p>Browse all events</p>
         </article>
+
+        <article
+          className="trip-details"
+          onClick={() => navigate("/create-poll")}
+          role="button"
+          tabIndex={0}
+          style={{ textAlign: "center" }}
+        >
+          <h4>Create Poll</h4>
+          <p>Create a poll for vendors requesting booths during same durations</p>
+        </article>
+
+        <article
+          className="trip-details"
+          onClick={() => navigate("/polls")}
+          role="button"
+          tabIndex={0}
+          style={{ textAlign: "center" }}
+        >
+          <h4>View Polls</h4>
+          <p>View and manage polls</p>
+        </article>
       </main>
 
       <div style={{ marginTop: 16, padding: "0 16px" }}>

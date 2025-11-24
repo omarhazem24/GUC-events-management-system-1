@@ -38,6 +38,8 @@ import Workshops from "./pages/Workshops";
 import VendorFinancials from "./pages/VendorFinancials";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
+import Polls from "./pages/Polls";
+import CreatePoll from "./pages/CreatePoll";
 import { User } from "lucide-react";
 
 const router = createBrowserRouter([
@@ -326,6 +328,22 @@ const router = createBrowserRouter([
     element: (
       <ProtectedRoute allowedRoles={["Student", "TA", "Staff", "Professor"]}>
         <PaymentCancel />
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/polls",
+    element: (
+      <ProtectedRoute allowedRoles={["Student", "Staff", "TA", "Professor", "Events Office", "Admin"]}>
+        <Polls />
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/create-poll",
+    element: (
+      <ProtectedRoute allowedRoles={["Events Office", "Admin"]}>
+        <CreatePoll />
       </ProtectedRoute>
     )
   }
