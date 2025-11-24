@@ -30,6 +30,18 @@ const GymSessionsForm = () =>{
             return
         }
 
+        // Validation: Duration and maxParticipants must be greater than 0
+        if (Number(Duration) < 1) {
+            setError('Duration must be at least 1 minute');
+            setEmptyFields(['Duration']);
+            return;
+        }
+        if (Number(maxParticipants) < 1) {
+            setError('Max participants must be at least 1');
+            setEmptyFields(['maxParticipants']);
+            return;
+        }
+
         const gymSession = {
             location,
             dateTime,
@@ -49,7 +61,7 @@ const GymSessionsForm = () =>{
         const json = await response.json()
         if(!response.ok){
             setError(json.error)
-            setEmptyFields(json.emptyFields)
+            setEmptyFields(json.emptyFields || [])
         }
         if(response.ok){
             setLocation('')

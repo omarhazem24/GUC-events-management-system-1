@@ -165,6 +165,7 @@ export default function ViewGymSessions() {
                 onJoinLeave={handleJoinLeave}
                 isRegistered={isRegistered}
                 buttonDisabled={!user}
+                userRole={user?.role}
               />
             )
           })

@@ -2,7 +2,12 @@ import mongoose from "mongoose";
 import { userSchema, user } from "./user.js";
 import { comment_schema } from "./comments.js";
 
-const participantSchema = new mongoose.Schema(userSchema.obj);
+// Clone the user schema without the unique constraint on email for participants
+const participantSchemaObj = { ...userSchema.obj };
+if (participantSchemaObj.email) {
+    participantSchemaObj.email = { ...participantSchemaObj.email, unique: false };
+}
+const participantSchema = new mongoose.Schema(participantSchemaObj);
 
 const gymSessionSchema = new mongoose.Schema({
     location:{type: String, required: true},

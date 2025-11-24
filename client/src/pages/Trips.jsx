@@ -61,6 +61,41 @@ const Trips = () => {
     if (!editId) return
     setSaving(true)
     setError(null)
+    
+    // Validation: price and capacity must be greater than 0
+    if (Number(form.price) <= 0) {
+      setError('Price must be greater than 0');
+      setSaving(false);
+      return;
+    }
+    if (Number(form.capacity) <= 0) {
+      setError('Capacity must be greater than 0');
+      setSaving(false);
+      return;
+    }
+
+    // Validation: startTime must be before endTime
+    if (form.startTime && form.endTime) {
+      const start = new Date(form.startTime);
+      const end = new Date(form.endTime);
+      if (start >= end) {
+        setError('Start time must be before end time.');
+        setSaving(false);
+        return;
+      }
+    }
+
+    // Validation: registrationDeadline must be before startTime
+    if (form.registrationDeadline && form.startTime) {
+      const regDeadline = new Date(form.registrationDeadline);
+      const start = new Date(form.startTime);
+      if (regDeadline >= start) {
+        setError('Registration deadline must be before start time.');
+        setSaving(false);
+        return;
+      }
+    }
+
     try {
       const payload = {
         ...form,

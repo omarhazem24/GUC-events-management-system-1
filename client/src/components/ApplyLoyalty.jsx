@@ -52,9 +52,9 @@ export default function ApplyLoyalty() {
 			setError("Please fill in all required fields");
 			return;
 		}
-		if (Number(discountRate) < 0 || Number(discountRate) > 100) {
+		if (Number(discountRate) < 1 || Number(discountRate) > 100) {
+			setError("Discount rate must be between 1 and 100");
 			setEmptyFields(["discountRate"]);
-			setError("Discount must be between 0 and 100");
 			return;
 		}
 		if (!user) {

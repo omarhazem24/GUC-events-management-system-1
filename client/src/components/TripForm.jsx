@@ -37,6 +37,18 @@ const TripForm = () =>{
             return;
         }
 
+        // Validation: price and capacity must be greater than 0
+        if (Number(price) <= 0) {
+            setError('Price must be greater than 0');
+            setEmptyFields(['price']);
+            return;
+        }
+        if (Number(capacity) <= 0) {
+            setError('Capacity must be greater than 0');
+            setEmptyFields(['capacity']);
+            return;
+        }
+
         // Validation: startTime must be before endTime
         const start = new Date(startTime);
         const end = new Date(endTime);
@@ -117,6 +129,7 @@ const TripForm = () =>{
             <label>Price:</label>
             <input
                 type="number"
+                step="0.01"
                 onChange={(e)=> setPrice(e.target.value)}
                 value={price}
                 className={emptyFields?.includes('price')? 'error' : ''}

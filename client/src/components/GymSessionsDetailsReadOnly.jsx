@@ -1,4 +1,7 @@
-const GymSessionsDetailsReadOnly = ({ gymSession, onJoinLeave, isRegistered, buttonDisabled }) => {
+const GymSessionsDetailsReadOnly = ({ gymSession, onJoinLeave, isRegistered, buttonDisabled, userRole }) => {
+  const showButtons = userRole !== 'Events Office';
+  const showAllowedRoles = userRole === 'Events Office';
+  
   return (
     <div className="trip-details" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div>
@@ -6,7 +9,7 @@ const GymSessionsDetailsReadOnly = ({ gymSession, onJoinLeave, isRegistered, but
         <p><strong>Date & Time:</strong> {gymSession.dateTime}</p>
         <p><strong>Duration (min):</strong> {gymSession.Duration}</p>
         <p><strong>Max Participants:</strong> {gymSession.maxParticipants}</p>
-        {gymSession.allowedRoles && gymSession.allowedRoles.length > 0 && (
+        {showAllowedRoles && gymSession.allowedRoles && gymSession.allowedRoles.length > 0 && (
           <p><strong>Allowed Roles:</strong> 
             <span style={{ 
               marginLeft: '8px',
@@ -22,7 +25,7 @@ const GymSessionsDetailsReadOnly = ({ gymSession, onJoinLeave, isRegistered, but
           </p>
         )}
       </div>
-      {typeof onJoinLeave === 'function' && (
+      {showButtons && typeof onJoinLeave === 'function' && (
         <div style={{ marginTop: 8 }}>
           <button
             className="trips-btn"
