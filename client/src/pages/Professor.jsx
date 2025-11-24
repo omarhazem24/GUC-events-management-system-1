@@ -5,6 +5,7 @@ import "../css/Professor.css";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
 import ViewLoyalty from "../components/ViewLoyalty";
+import ConfirmationModal from "../components/ConfirmationModal";
 
 const Professor = () => {
   const { user, setUser, setToken } = useAuth();
@@ -12,6 +13,9 @@ const Professor = () => {
   const [workshops, setWorkshops] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [message, setMessage] = useState("");
+  const [feedbackModal, setFeedbackModal] = useState(false);
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -51,6 +55,25 @@ const Professor = () => {
     fetchData();
   }, [user]);
 
+  const handleSendCertificates = async (name, participants, created_by) => {
+
+    try {
+      const res = await sendCertificates({ name: name, participants: participants, created_by: created_by });
+
+      if(res.status == 200){
+        setFeedback("Success");
+        setMessage("Certificate mails sent to workshop participants successfully");
+      }
+
+    }catch(err){
+      setMessage("An error occurred while sending the certificate emails, please contact an admin");
+      setFeedback("Error");
+    }
+
+    setFeedbackModal(true);
+
+  }
+
   const formatDate = (dateString) => {
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -87,6 +110,7 @@ const Professor = () => {
 
       {/* Quick actions section */}
       <section className="trips-list">
+        { feedbackModal && <ConfirmationModal title={feedback} text={message} onCancel={() => setFeedbackModal(false)} onConfirm={() => setFeedbackModal(false)} /> }
         <article
           className="trip-details"
           onClick={() => navigate("/events")}
@@ -168,7 +192,7 @@ const Professor = () => {
                   { ws.status === "Published" && new Date(ws.endDate) <= new Date() && (
                     <button
                       className="trips-btn primary"
-                      onClick={() => sendCertificates({ name: ws.name, participants: ws.confirmed_participants, created_by: ws.createdBy })}
+                      onClick={() => handleSendCertificates(ws.name, ws.confirmed_participants, ws.createdBy) }
                     >
                       Send Certificates
                     </button>

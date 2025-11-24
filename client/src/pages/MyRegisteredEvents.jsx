@@ -34,6 +34,10 @@ export default function MyRegisteredEvents() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
 
+  const [feedbackModal, setFeedbackModal] = useState(false);
+  const [message, setMessage] = useState("");
+  const [feedback, setFeedback] = useState("");
+
   async function fetchRegisteredEvents() {
     try {
       const response = await myEvents({ user_id: user.id });
@@ -57,7 +61,25 @@ export default function MyRegisteredEvents() {
       registration_price: event.price, start_date: event.startDate || event.startTime
     };
 
-    await refundEventPayment(payload)
+    try {
+      const res = await refundEventPayment(payload);
+
+      if (res.status === 200) {
+        setMessage("Successfully refunded the amount to your wallet");
+        setFeedback("Success");
+      }
+
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setMessage(err.response.data.message);
+        setFeedback("Failure");
+      } else {
+        setMessage("Something went wrong during the refund process, please contact an admin");
+        setFeedback("Error");
+      }
+
+    }
+    setFeedbackModal(true);
 
     fetchRegisteredEvents();
 
@@ -366,6 +388,7 @@ export default function MyRegisteredEvents() {
         onCancel={ () => { setShowConfirmationModal(false); setSelectedEvent(null); } } 
         onConfirm={ () => { handleRefund(selectedEvent); setShowConfirmationModal(false); } }
         text={"You will not be able to attend the event"} />)}
+      { feedbackModal && <ConfirmationModal title={feedback} text={message} onCancel={() => setFeedbackModal(false) } onConfirm={ () => setFeedbackModal(false) } /> }
     </div>
   );
 }
