@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   getPaymentInvoicesByVendor,
   updatePaymentInvoiceStatus,
@@ -45,6 +46,12 @@ export default function VendorFinancials() {
       }
     })();
   }, [user]);
+
+  const navigate = useNavigate();
+
+  const redirect = async () => {
+    navigate("/vendor");
+  };
 
   const fetchCompanyDocs = useCallback(async () => {
     if (!user) {
@@ -264,7 +271,7 @@ export default function VendorFinancials() {
             </button>
           </div>
 
-          <button className="bzr-btn">Export</button>
+          <button className="bzr-btn" onClick={() => redirect()}>Dashboard</button>
 
           {filtersOpen && (
             <div
