@@ -395,37 +395,30 @@ const EventOfficeDashboard = () => {
       </main>
 
       <div style={{ marginTop: 16, padding: "0 16px" }}>
-        <h2>Event Office Tools</h2>
 
-        {/* XLSX Export Field - Simplified */}
-        <div style={{ 
-          border: "1px solid #e0e0e0", 
-          padding: 20, 
-          marginBottom: 20, 
-          borderRadius: 8,
-          background: "white",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-        }}>
-          <h4 style={{ marginTop: 0, marginBottom: 16, color: "#333" }}>Export Registrations</h4>
+        {/* XLSX Export Field */}
+        <article className="trip-details" style={{ marginBottom: 20 }}>
+          <h4>Export Registrations</h4>
           
           <div style={{ 
             display: "flex", 
             gap: 16, 
-            alignItems: "center", 
-            flexWrap: "wrap" 
+            alignItems: "flex-end", 
+            flexWrap: "wrap",
+            marginTop: 12
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontWeight: 500, color: "#555" }}>Event Type:</span>
+            <div className="create" style={{ 
+              flex: "0 0 auto",
+              padding: 0,
+              border: "none",
+              background: "transparent",
+              boxShadow: "none",
+              margin: 0
+            }}>
+              <label>Event Type:</label>
               <select 
                 value={exportType} 
                 onChange={(e) => setExportType(e.target.value)}
-                style={{
-                  padding: "8px 12px",
-                  border: "1px solid #ddd",
-                  borderRadius: 4,
-                  fontSize: "14px",
-                  minWidth: 120
-                }}
               >
                 <option value="bazaar">Bazaar</option>
                 <option value="platform">Booth</option>
@@ -439,61 +432,37 @@ const EventOfficeDashboard = () => {
               className="trips-btn primary"
               onClick={handleExport}
               disabled={exporting}
-              style={{ 
-                minWidth: 140,
-                padding: "10px 20px",
-                fontSize: "14px",
-                fontWeight: 500
-              }}
+              style={{ marginBottom: "20px" }}
             >
               {exporting ? "Exporting…" : "Export XLSX"}
             </button>
           </div>
-          <p style={{ 
-            marginTop: 12, 
-            marginBottom: 0, 
-            fontSize: "12px", 
-            color: "#666",
-            fontStyle: "italic"
-          }}>
-            Exports all registrations for the selected event type
-          </p>
-        </div>
+        </article>
 
         {/* QR Code Generator Field */}
-        <div style={{ 
-          border: "1px solid #e0e0e0", 
-          padding: 20, 
-          marginBottom: 20, 
-          borderRadius: 8,
-          background: "white",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-        }}>
-          <h4 style={{ marginTop: 0, marginBottom: 16, color: "#333" }}>Generate QR Codes</h4>
+        <article className="trip-details" style={{ marginBottom: 20 }}>
+          <h4>Generate QR Codes</h4>
           
-          <div style={{ 
+          <div className="create" style={{ 
             display: "flex", 
             gap: 16, 
-            alignItems: "center", 
-            flexWrap: "wrap" 
+            alignItems: "flex-end", 
+            flexWrap: "wrap",
+            marginTop: 12,
+            padding: 0,
+            border: "none",
+            background: "transparent",
+            boxShadow: "none"
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontWeight: 500, color: "#555" }}>Type:</span>
+            <div style={{ flex: "0 0 auto", margin: 0 }}>
+              <label style={{ marginBottom: "8px" }}>Type:</label>
               <select 
                 value={qrType} 
                 onChange={(e) => {
                   setQrType(e.target.value);
-                  // Refresh suggestions when type changes
                   if (qrEventName.length >= 2) {
                     fetchQrSuggestions(qrEventName, e.target.value);
                   }
-                }}
-                style={{
-                  padding: "8px 12px",
-                  border: "1px solid #ddd",
-                  borderRadius: 4,
-                  fontSize: "14px",
-                  minWidth: 120
                 }}
               >
                 <option value="bazaar">Bazaar</option>
@@ -501,9 +470,10 @@ const EventOfficeDashboard = () => {
               </select>
             </div>
 
-            <div style={{ position: "relative", minWidth: 300 }} ref={qrSuggestionsRef}>
+            <div style={{ position: "relative", flex: "1 1 300px", minWidth: 250, margin: 0 }} ref={qrSuggestionsRef}>
+              <label style={{ marginBottom: "8px" }}>Event Name:</label>
               <input
-                className="search-input"
+                type="text"
                 placeholder="Search event by name..."
                 value={qrEventName}
                 onChange={(e) => handleQrNameChange(e.target.value)}
@@ -511,14 +481,6 @@ const EventOfficeDashboard = () => {
                   if (qrEventName.length >= 2 && qrSuggestions.length > 0) {
                     setShowQrSuggestions(true);
                   }
-                }}
-                required
-                style={{
-                  width: "100%",
-                  padding: "8px 12px",
-                  border: "1px solid #ddd",
-                  borderRadius: 4,
-                  fontSize: "14px"
                 }}
               />
               {showQrSuggestions && (
@@ -528,14 +490,15 @@ const EventOfficeDashboard = () => {
                   left: 0,
                   right: 0,
                   background: "white",
-                  border: "1px solid #ddd",
-                  borderRadius: "0 0 4px 4px",
-                  maxHeight: 200,
+                  border: "1px solid var(--border)",
+                  borderRadius: 6,
+                  maxHeight: 240,
                   overflowY: "auto",
                   zIndex: 1000,
-                  margin: 0,
-                  padding: 0,
-                  listStyle: "none"
+                  margin: "4px 0 0 0",
+                  padding: "4px",
+                  listStyle: "none",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.15)"
                 }}>
                   {qrSuggestions.length > 0 ? (
                     qrSuggestions.map((suggestion) => (
@@ -546,22 +509,25 @@ const EventOfficeDashboard = () => {
                           setShowQrSuggestions(false);
                         }}
                         style={{
-                          padding: "8px 12px",
-                          borderBottom: "1px solid #f0f0f0",
+                          padding: "10px 12px",
+                          borderRadius: 4,
                           cursor: "pointer",
                           display: "flex",
-                          justifyContent: "space-between"
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          transition: "background 0.15s ease"
                         }}
                         onMouseEnter={(e) => e.target.style.background = "#f5f5f5"}
-                        onMouseLeave={(e) => e.target.style.background = "white"}
+                        onMouseLeave={(e) => e.target.style.background = "transparent"}
                       >
-                        <div style={{ fontWeight: 500 }}>{suggestion.name}</div>
+                        <div style={{ fontWeight: 500, fontSize: "14px" }}>{suggestion.name}</div>
                         <div style={{ 
                           fontSize: "12px", 
                           color: "#666",
                           background: "#f0f0f0",
-                          padding: "2px 6px",
-                          borderRadius: 3
+                          padding: "3px 8px",
+                          borderRadius: 4,
+                          fontWeight: 500
                         }}>
                           {suggestion.eventType}
                         </div>
@@ -569,9 +535,10 @@ const EventOfficeDashboard = () => {
                     ))
                   ) : (
                     <li style={{
-                      padding: "8px 12px",
-                      color: '#666',
+                      padding: "12px",
+                      color: '#999',
                       fontStyle: 'italic',
+                      textAlign: "center",
                       fontSize: "14px"
                     }}>
                       No events found
@@ -585,26 +552,12 @@ const EventOfficeDashboard = () => {
               className="trips-btn primary"
               onClick={handleQr}
               disabled={qrLoading || !qrEventName}
-              style={{ 
-                minWidth: 160,
-                padding: "10px 20px",
-                fontSize: "14px",
-                fontWeight: 500
-              }}
+              style={{ marginBottom: "20px" }}
             >
               {qrLoading ? "Generating…" : "Generate QR Code"}
             </button>
           </div>
-          <p style={{ 
-            marginTop: 12, 
-            marginBottom: 0, 
-            fontSize: "12px", 
-            color: "#666",
-            fontStyle: "italic"
-          }}>
-            Search for a specific event to generate its QR code
-          </p>
-        </div>
+        </article>
 
         <h2>Promo Codes</h2>
         <ViewLoyalty />

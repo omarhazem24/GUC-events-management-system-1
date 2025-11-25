@@ -77,14 +77,13 @@
   border-radius: 20px;
   color: white;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s, background 0.3s;
+  transition: background 0.3s;
   cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.2);
   text-align: center;
 }
 
 .dashboard-card:hover {
-  transform: translateY(-5px);
   background: rgba(255, 255, 255, 0.2);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
 }
