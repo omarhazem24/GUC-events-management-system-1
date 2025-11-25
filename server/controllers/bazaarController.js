@@ -435,7 +435,7 @@ export async function acceptApplication(req, res, next) {
 
     sendNotificationEmail(vendor.email, true);
 
-    QRs = await createAttendeeQRCodes(app.bazaar, app.vendor_id);
+    const QRs = await createAttendeeQRCodes(1, app.bazaar, app.vendor_id);
     sendQRCodeEmail(vendor.email, QRs);
 
     return res.status(200).json(app);
@@ -461,7 +461,7 @@ export async function acceptBoothApplication(req, res, next) {
 
     sendNotificationEmail(vendor.email, true);
 
-    const QRs = await createAttendeeQRCodes(records._id, records.vendor_id);
+    const QRs = await createAttendeeQRCodes(0, records._id, records.vendor_id);
     console.log("Generated QR Codes 2222:", QRs);
     sendQRCodeEmail(vendor.email, QRs);
 
@@ -526,18 +526,29 @@ export async function viewPlatformApplications(req, res, next) {
   }
 }
 
-export async function createAttendeeQRCodes(id, vendor_id) {
+export async function createAttendeeQRCodes(tag, id, vendor_id) {
   try {
-    const bazaar = await Bazaar.findById(id);
-    const booth = await PlatformApplication.findOne({ vendor_id, status: "approved" });
+    let bazaar = null;
+    let application = null;
+    let booth = null;
+    if (tag === 1) {
+      bazaar = await Bazaar.findById(id);
+      application = await Application.findOne({ bazaar: id, vendor_id,  status: "approved" });
+    } else if (tag === 0) {
+      booth = await PlatformApplication.findOne({ vendor_id, status: "approved" });
+    }
 
-    if (!bazaar && !booth) {
+    console.log("Creating QR codes for vendor_id:", vendor_id);
+    console.log("Bazaar found:", bazaar);
+    console.log("Application found:", application);
+    console.log("Booth found:", booth);
+
+    if (!application && !booth) {
       throw new Error("No approved participation found for the given vendor.");
     }
 
-    const isBazaar = !!bazaar;
-    const eventName = isBazaar ? bazaar.bazaar_name : booth.name;
-    const attendee_names = isBazaar ? bazaar.names || [] : booth.names || [];
+    const attendee_names = application ? application.names : booth.names;
+    const eventName = bazaar ? bazaar.name : booth.name ? booth.name : "Platform Booth";
 
     const qrCodes = [];
 
