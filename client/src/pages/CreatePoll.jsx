@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getPendingBoothApplications, createPoll } from "../api";
 import useAuth from "../hooks/useAuth";
 import "../css/Bazaars.css";
+import "../css/Trips.css"
 
 export default function CreatePoll() {
   const { user } = useAuth();
@@ -168,7 +169,7 @@ export default function CreatePoll() {
       {error && <div className="bzr-alert danger">{error}</div>}
 
       <form onSubmit={handleSubmit} style={{ maxWidth: 800, margin: "18px auto 0" }}>
-        <div className="bzr-card">
+        <div className="create">
           <div className="bzr-card-head">
             <h2>Poll Details</h2>
           </div>
@@ -201,7 +202,7 @@ export default function CreatePoll() {
               />
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <div className="create" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div>
                 <label style={{ display: "block", marginBottom: 4, fontWeight: 500 }}>
                   Poll Start Date *
@@ -260,7 +261,7 @@ export default function CreatePoll() {
                       key={app._id}
                       style={{
                         padding: 12,
-                        border: isSelected ? "2px solid #2196F3" : "1px solid #e0e0e0",
+                        border: isSelected ? "2px solid #212ff3ff" : "1px solid #e0e0e0",
                         borderRadius: 8,
                         background: isSelected ? "#f0f7ff" : "white",
                         cursor: "pointer",
@@ -272,7 +273,7 @@ export default function CreatePoll() {
                         }
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div className="bzr-card-poll-header" style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -283,7 +284,7 @@ export default function CreatePoll() {
                           }}
                           disabled={selectedApps.length > 0 && !hasOverlap}
                         />
-                        <div style={{ flex: 1 }}>
+                        <div className="bzr-card-poll" style={{ flex: 1 }}>
                           <strong>{app.company_name}</strong>
                           <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>
                             <div>Booth Size: {app.booth_size}</div>

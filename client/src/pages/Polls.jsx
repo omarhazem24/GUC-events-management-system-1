@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { getActivePolls, voteOnPoll } from "../api";
 import useAuth from "../hooks/useAuth";
 import "../css/Bazaars.css";
+import "../css/Trips.css"
+
 
 export default function Polls() {
   const { user } = useAuth();
@@ -154,7 +156,7 @@ export default function Polls() {
                   </li>
                 </ul>
 
-                <div style={{ marginTop: 16 }}>
+                <div className="create" style={{ marginTop: 16 }}>
                   <strong>Vendors:</strong>
                   <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 8 }}>
                     {poll.vendors.map((vendor) => {
@@ -167,12 +169,12 @@ export default function Polls() {
                           key={vendor.vendor_id}
                           style={{
                             padding: 12,
-                            border: isUserVote ? "2px solid #4CAF50" : "1px solid #e0e0e0",
+                            border: isUserVote ? "2px solid #4CAF50" : "1px solid rgba(91, 140, 255, 0.4);",
                             borderRadius: 8,
-                            background: isUserVote ? "#f0f8f0" : "white"
+                            background: isUserVote ? "#69c868ff" : "#0f1729"
                           }}
-                        >
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                        > 
+                          <div className='bzr-card-poll' style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                             <div>
                               <strong>{vendor.company_name}</strong>
                               <small style={{ display: "block", opacity: 0.7 }}>
