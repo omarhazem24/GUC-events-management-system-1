@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
+import API, {
   getPaymentInvoicesByVendor,
   updatePaymentInvoiceStatus,
   uploadCompanyVerificationDocs,
@@ -102,16 +102,21 @@ export default function VendorFinancials() {
     console.log("view receipt for", inv);
     if (!inv?._id) return;
     try {
-      const res = await fetch(`/api/invoices/${inv._id}/receipt`, {
+      const baseUrl = API?.defaults?.baseURL || "";
+      const requestUrl = `${baseUrl}/api/invoices/${inv._id}/receipt`;
+
+      const res = await fetch(requestUrl, {
         method: "GET",
-        credentials: "include",
         headers: { Accept: "application/pdf" },
       });
+
       if (!res.ok) throw new Error(`Failed to fetch receipt (${res.status})`);
+
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") || "";
       const match = cd.match(/filename\*?=(?:UTF-8'')?"?([^";\n]+)/i);
       const filename = match ? decodeURIComponent(match[1]) : `receipt-${inv._id}.pdf`;
+
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
