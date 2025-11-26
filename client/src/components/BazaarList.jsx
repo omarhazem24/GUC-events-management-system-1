@@ -1,11 +1,14 @@
 import { useBazaars } from "../context/BazaarContext";
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import { viewBazaars } from "../api";
 import "../css/Bazaars.css";
+
+const PAGE_SIZE = 9;
 
 const BazaarList = () => {
   const { bazaars = [], loading, error, selectBazaar, fetchBazaarById, setBazaars, setLoading, setError } = useBazaars();
   const [vendorId, setVendorId] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const fetchBazaars = async () => {
     setLoading(true);
@@ -13,6 +16,7 @@ const BazaarList = () => {
     try {
       const res = await viewBazaars();
       setBazaars(res?.data?.bazaars || []);
+      setCurrentPage(1);
     } catch (err) {
       setError(err?.response?.data?.message || err.message || "Failed to fetch bazaars");
     } finally {
@@ -27,6 +31,14 @@ const BazaarList = () => {
     await fetchBazaarById(bazaar._id);
   };
 
+  const totalPages = Math.max(1, Math.ceil((bazaars?.length || 0) / PAGE_SIZE));
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const currentBazaars = bazaars.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const goPrev = () => setCurrentPage((p) => Math.max(1, p - 1));
+  const goNext = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
+  const goTo = (n) => setCurrentPage(() => Math.min(Math.max(1, n), totalPages));
+
   return (
     <div className="bzr-shell">
       <header className="bzr-header">
@@ -34,6 +46,9 @@ const BazaarList = () => {
           <h1>Bazaars</h1>
           <p>Browse available events.</p>
         </div>
+        <button onClick={fetchBazaars} className="bzr-btn">
+          Refresh
+        </button>
       </header>
 
       {error && <div className="bzr-alert">{error}</div>}
@@ -48,15 +63,22 @@ const BazaarList = () => {
                 <div className="sk-actions" />
               </article>
             ))
-          : bazaars.length === 0
+          : currentBazaars.length === 0
           ? (
             <div className="bzr-empty">
               <h3>No bazaars yet</h3>
               <p>Check back soon.</p>
             </div>
           )
-          : bazaars.map((bazaar) => (
-              <article className="bzr-card" key={bazaar._id} onClick={() => handleOpen(bazaar)} onKeyDown={(e) => e.key === "Enter" && handleOpen(b)}>
+          : currentBazaars.map((bazaar) => (
+              <article
+                className="bzr-card"
+                key={bazaar._id}
+                role="button"
+                tabIndex={0}
+                onClick={() => handleOpen(bazaar)}
+                onKeyDown={(e) => e.key === "Enter" && handleOpen(bazaar)}
+              >
                 <div className="bzr-card-head">
                   <h2>{bazaar.name || "Untitled Bazaar"}</h2>
                   <span className="bzr-badge">
@@ -99,6 +121,18 @@ const BazaarList = () => {
               </article>
             ))}
       </main>
+
+      {bazaars.length > PAGE_SIZE && (
+        <div className="bzr-pager">
+          <button className="pager-btn" onClick={goPrev} disabled={currentPage === 1} aria-label="Previous page">‹</button>
+          <div className="pager-info">
+            <button className="pager-page" onClick={() => goTo(1)} disabled={currentPage === 1}>First</button>
+            <span>Page {currentPage} of {totalPages}</span>
+            <button className="pager-page" onClick={() => goTo(totalPages)} disabled={currentPage === totalPages}>Last</button>
+          </div>
+          <button className="pager-btn" onClick={goNext} disabled={currentPage === totalPages} aria-label="Next page">›</button>
+        </div>
+      )}
     </div>
   );
 };

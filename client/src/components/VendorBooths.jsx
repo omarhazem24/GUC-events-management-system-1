@@ -4,22 +4,16 @@ import BoothApplication from "./BoothApplication";
 import ApplicationDetails from "./ApplicationDetails";
 import "../css/Bazaars.css";
 
-// const getDefaultVendorId = () => {
-//   try {
-//     const stored = JSON.parse(localStorage.getItem("user"));
-//     return stored?.vendor_id || stored?._id || stored?.id || "";
-//   } catch {
-//     return "";
-//   }
-// };
+const PAGE_SIZE = 9;
 
 const VendorBooths = ({ vendorId }) => {
-  // const [vendor_id] = useState(vendorId ?? getDefaultVendorId());
   const [apps, setApps] = useState([]);
   const [showBoothApp, setShowBoothApp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [ selectedApp, setSelectedApp ] = useState(null);
+
+  const [appsPage, setAppsPage] = useState(1);
 
   const fetchApps = async () => {
     setLoading(true);
@@ -33,6 +27,7 @@ const VendorBooths = ({ vendorId }) => {
         data ||
         [];
       setApps(Array.isArray(list) ? list : []);
+      setAppsPage(1);
     } catch (e) {
       setError(e.response?.data?.message || e.message);
     } finally {
@@ -42,6 +37,10 @@ const VendorBooths = ({ vendorId }) => {
 
   useEffect(() => {
     if (vendorId) fetchApps();
+    else {
+      setApps([]);
+      setAppsPage(1);
+    }
   }, [vendorId]);
 
   const skeletons = Array.from({ length: 6 }).map((_, i) => (
@@ -64,6 +63,13 @@ const VendorBooths = ({ vendorId }) => {
     <span className={`bzr-status ${status}`}>{status[0].toUpperCase() + status.slice(1)}</span>
   );
 
+  const appsTotalPages = Math.max(1, Math.ceil((apps?.length || 0) / PAGE_SIZE));
+  const appsStart = (appsPage - 1) * PAGE_SIZE;
+  const appsCurrent = apps.slice(appsStart, appsStart + PAGE_SIZE);
+  const appsGoPrev = () => setAppsPage((p) => Math.max(1, p - 1));
+  const appsGoNext = () => setAppsPage((p) => Math.min(appsTotalPages, p + 1));
+  const appsGoTo = (n) => setAppsPage(() => Math.min(Math.max(1, n), appsTotalPages));
+
   return (
     <div className="bzr-shell">
       <div className="bzr-header">
@@ -77,8 +83,8 @@ const VendorBooths = ({ vendorId }) => {
           </button>
 
           <button className="bzr-button" onClick={fetchApps} disabled={loading} aria-label="Refresh list">
-          {loading ? "Refreshing..." : "Refresh"}
-        </button>
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
         </div>
       </div>
 
@@ -90,7 +96,7 @@ const VendorBooths = ({ vendorId }) => {
           ? skeletons
           : apps.length === 0
           ? <Empty />
-          : apps.map((app) => (
+          : appsCurrent.map((app) => (
               <article className="bzr-card" 
                     key={app._id}
                     role="button"
@@ -146,8 +152,20 @@ const VendorBooths = ({ vendorId }) => {
                   flag={'booth'}
                 />
             )}
-            
+
       </main>
+
+      {apps.length > PAGE_SIZE && (
+        <div className="bzr-pager">
+          <button className="pager-btn" onClick={appsGoPrev} disabled={appsPage === 1} aria-label="Previous page">‹</button>
+          <div className="pager-info">
+            <button className="pager-page" onClick={() => appsGoTo(1)} disabled={appsPage === 1}>First</button>
+            <span>Page {appsPage} of {appsTotalPages}</span>
+            <button className="pager-page" onClick={() => appsGoTo(appsTotalPages)} disabled={appsPage === appsTotalPages}>Last</button>
+          </div>
+          <button className="pager-btn" onClick={appsGoNext} disabled={appsPage === appsTotalPages} aria-label="Next page">›</button>
+        </div>
+      )}
 
       {showBoothApp && (
         <BoothApplication

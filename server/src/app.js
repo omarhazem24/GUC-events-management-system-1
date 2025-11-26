@@ -34,6 +34,7 @@ import userPaymentRouter from "../routes/userPaymentRouter.js";
 import pollRouter from "../routes/pollRouter.js";
 import { attendeesReport, salesReport, nameSuggestions, exportRegistrations, generateEventQr, generateEventQrPdf } from "../controllers/reports.js";
 import fileRouter from "../routes/fileRouter.js";
+import invoicesRouter from "../routes/invoicesRouter.js";
 
 const app = express();
 // ✅ Stripe webhook MUST come before any JSON parsing
@@ -94,6 +95,7 @@ app.get("/reports/qr", generateEventQr);
 // QR code wrapped in PDF
 app.get("/reports/qr-pdf", generateEventQrPdf);
 
+app.use("/api/invoices", invoicesRouter);
 
 //multer setup for file uploads
 //moved to upload.js

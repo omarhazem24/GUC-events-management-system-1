@@ -25,7 +25,7 @@ export default function VendorFinancials() {
   const [taxCardFile, setTaxCardFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
   const [uploadingDocs, setUploadingDocs] = useState(false);
-  const [docsNotice, setDocsNotice] = useState(null); // { type: "success" | "error", text: string }
+  const [docsNotice, setDocsNotice] = useState(null);
   const [companyDocs, setCompanyDocs] = useState({});
   const [docsLoading, setDocsLoading] = useState(false);
 
@@ -94,8 +94,35 @@ export default function VendorFinancials() {
       );
     } catch (e) {
       console.error(e);
-      // you can also make this inline later if you want
       alert("Failed to update status.");
+    }
+  };
+
+  const handleViewReceipt = async (inv) => {
+    console.log("view receipt for", inv);
+    if (!inv?._id) return;
+    try {
+      const res = await fetch(`/api/invoices/${inv._id}/receipt`, {
+        method: "GET",
+        credentials: "include",
+        headers: { Accept: "application/pdf" },
+      });
+      if (!res.ok) throw new Error(`Failed to fetch receipt (${res.status})`);
+      const blob = await res.blob();
+      const cd = res.headers.get("content-disposition") || "";
+      const match = cd.match(/filename\*?=(?:UTF-8'')?"?([^";\n]+)/i);
+      const filename = match ? decodeURIComponent(match[1]) : `receipt-${inv._id}.pdf`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Unable to download receipt.");
     }
   };
 
@@ -479,10 +506,9 @@ export default function VendorFinancials() {
                 </li>
               </ul>
 
-              <div className="bzr-card-actions">
-                <button className="bzr-btn ghost">Details</button>
+              <div style={{ justifyContent: "flex-start" }} className="bzr-card-actions">
                 {r.status === "Paid" ? (
-                  <button className="bzr-btn">View receipt</button>
+                  <button className="bzr-btn" onClick={() => handleViewReceipt(r)}>View receipt</button>
                 ) : (
                   <button
                     className="bzr-btn primary"

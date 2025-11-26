@@ -167,6 +167,18 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
     }
   };
 
+  const visuallyHidden = {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    padding: 0,
+    margin: "-1px",
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    border: 0,
+  };
+
   return (
     <div className="bzr-modal-overlay" onClick={onClose} style={{ zIndex: 70 }}>
       <div
@@ -287,7 +299,6 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
           </form>
 
           <div style={{ position: "relative", display: "inline-block" }}>
-            {/* Clickable map areas */}
             <div style={{ position: "relative", display: "inline-block" }}>
               <img 
                 src={Platformimage} 
@@ -301,9 +312,7 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                   pointerEvents: "none"
                 }}
               />
-              {/* Clickable areas for each location */}
               {["A", "B", "C", "D"].map((location) => {
-                // Define positions for each location (top-left, top-right, bottom-left, bottom-right)
                 const positions = {
                   A: { top: "25%", left: "32%", width: "10%", height: "10%" },
                   D: { top: "25%", right: "32%", width: "10%", height: "10%" },
@@ -316,7 +325,11 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                 return (
                   <div
                     key={location}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Select location ${location}`}
                     onClick={() => setSetupLocation(location)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSetupLocation(location); }}
                     style={{
                       position: "absolute",
                       ...pos,
@@ -332,6 +345,7 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                       fontWeight: "bold",
                       color: isSelected ? "#2196F3" : "#666",
                       boxShadow: isSelected ? "0 0 15px rgba(33, 150, 243, 0.5)" : "none",
+                      outline: "none"
                     }}
                     onMouseEnter={(e) => {
                       if (!isSelected) {
@@ -347,7 +361,7 @@ const BoothApplication = ({ vendorId, onClose, onSuccess }) => {
                     }}
                     title={`Click to select location ${location}`}
                   >
-                    {location}
+                    <span style={visuallyHidden}>{location}</span>
                     {isSelected && (
                       <span style={{ marginLeft: 8, fontSize: 16 }}>✓</span>
                     )}

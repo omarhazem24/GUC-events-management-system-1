@@ -131,7 +131,8 @@ const BazaarsPage = () => {
     }
   };
 
-  const openEdit = (bazaar) => {
+  const openEdit = (bazaar, e) => {
+    e.stopPropagation(); // Prevent event from bubbling to parent card
     setEditId(bazaar._id);
     setForm({
       name: bazaar.name || "",
@@ -322,13 +323,16 @@ const BazaarsPage = () => {
                 )}
 
                 <div className="bzr-card-actions">
-                  <button className="bzr-btn" onClick={() => openEdit(bazaar)}>
+                  <button className="bzr-btn" onClick={(e) => openEdit(bazaar, e)}>
                     Edit
                   </button>
                   {bazaar.attendee_count === 0 && (
                     <button
                       className="bzr-btn danger"
-                      onClick={() => handleDelete(bazaar._id)}
+                      onClick={(e) => {
+                        e.stopPropagation(); // Also prevent for delete button
+                        handleDelete(bazaar._id);
+                      }}
                       disabled={deletingId === bazaar._id}
                     >
                       {deletingId === bazaar._id ? "Deleting…" : "Delete"}

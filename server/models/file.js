@@ -21,6 +21,8 @@ const fileSchema = new mongoose.Schema(
         "Booth Attendee ID",
         "Company Tax Card",
         "Company Logo",
+        "Payment Invoice",
+        "Other",
       ],
       required: true,
     },
