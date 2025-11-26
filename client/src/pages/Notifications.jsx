@@ -197,11 +197,11 @@ const Notifications = () => {
       )}
 
       <div style={{ marginTop: 20 }}>
-        <h3>Events (old & new)</h3>
+        <h3 style={{ color: "var(--text)" }}>Events (old & new)</h3>
         {eventsLoading ? (
-          <div>Loading events…</div>
+          <div style={{ color: "var(--muted)" }}>Loading events…</div>
         ) : events.length === 0 ? (
-          <div>No events found.</div>
+          <div style={{ color: "var(--muted)" }}>No events found.</div>
         ) : (
           (() => {
             const now = new Date();
@@ -230,13 +230,13 @@ const Notifications = () => {
             return (
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
-                  <h4>Upcoming / Ongoing</h4>
-                  <ul>
+                  <h4 style={{ color: "var(--text)" }}>Upcoming / Ongoing</h4>
+                  <ul style={{ color: "var(--text)" }}>
                     {upcoming.map((e) => (
                       <li key={e._id || e.id} style={{ marginBottom: 8 }}>
                         <strong>{e.name || e.title || "Unnamed"}</strong>
-                        <div style={{ fontSize: 12, color: "#555" }}>{e.__group}</div>
-                        <div style={{ fontSize: 12, color: "#333" }}>
+                        <div style={{ fontSize: 12, color: "var(--muted)" }}>{e.__group}</div>
+                        <div style={{ fontSize: 12, color: "var(--text)" }}>
                           {String(byEnd(e) || "")}
                         </div>
                       </li>
@@ -244,13 +244,13 @@ const Notifications = () => {
                   </ul>
                 </div>
                 <div>
-                  <h4>Past</h4>
-                  <ul>
+                  <h4 style={{ color: "var(--text)" }}>Past</h4>
+                  <ul style={{ color: "var(--text)" }}>
                     {past.map((e) => (
                       <li key={e._id || e.id} style={{ marginBottom: 8 }}>
                         <strong>{e.name || e.title || "Unnamed"}</strong>
-                        <div style={{ fontSize: 12, color: "#555" }}>{e.__group}</div>
-                        <div style={{ fontSize: 12, color: "#333" }}>
+                        <div style={{ fontSize: 12, color: "var(--muted)" }}>{e.__group}</div>
+                        <div style={{ fontSize: 12, color: "var(--text)" }}>
                           {String(byEnd(e) || "")}
                         </div>
                       </li>

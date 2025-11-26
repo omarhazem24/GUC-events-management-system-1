@@ -70,10 +70,11 @@ export default function StudentDashboard() {
           <h4>Vote in Polls</h4>
           <p>Vote for vendors to set up booths in the platform.</p>
         </article>
-
-        <h2>Promo Codes</h2>
-        <ViewLoyalty />
       </main>
+      <div style={{ marginTop: 16 }}>
+      <h2>Promo Codes</h2>
+        <ViewLoyalty />
+      </div>
     </div>
   );
 }

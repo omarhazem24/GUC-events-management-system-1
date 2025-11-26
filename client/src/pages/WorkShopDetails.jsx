@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllProfessors, getWorkShop, updateWorkShop } from "../api";
-import "../css/CreateWorkShop.css";
+import "../css/Trips.css";
 import useAuth from "../hooks/useAuth.js";
 
 function WorkshopDetails() {
@@ -71,20 +71,22 @@ function WorkshopDetails() {
     }
   };
 
-  if (!workshop) return <p style={{ color: "white" }}>Loading...</p>;
+  if (!workshop) return <p style={{ color: "var(--text)", textAlign: "center", marginTop: 20 }}>Loading...</p>;
 
   return (
-    <div className="create-workshop-page">
-      <header className="create-workshop-header">
-        <h1>Edit Workshop</h1>
-        <div className="header-buttons">
-          <button onClick={() => navigate(-1)} className="logout-button">
-            Back
+    <div className="trips">
+      <header className="trips-header">
+        <div className="trips-title">
+          <h1>Edit Workshop</h1>
+        </div>
+        <div className="trips-actions">
+          <button onClick={() => navigate(-1)} className="trips-btn ghost">
+            ← Back
           </button>
         </div>
       </header>
 
-      <form className="workshop-form">
+      <div className="create" style={{ marginTop: 16 }}>
         <div className="form-row">
           <label>Name:</label>
           <input
@@ -161,20 +163,59 @@ function WorkshopDetails() {
 
         <div className="form-row">
           <label>Professors:</label>
-          <div className="professor-list">
+          <div style={{ 
+            display: "flex", 
+            flexDirection: "column", 
+            gap: 12, 
+            padding: "12px",
+            background: "var(--panel)",
+            border: "1px solid var(--border)",
+            borderRadius: "8px",
+            maxHeight: "300px",
+            overflowY: "auto"
+          }}>
             {professors.length > 0 ? (
               professors.map((prof) => (
-                <label key={prof._id} className="professor-item">
+                <label 
+                  key={prof._id} 
+                  style={{ 
+                    display: "flex", 
+                    alignItems: "center", 
+                    gap: 10, 
+                    color: "var(--text)",
+                    cursor: "pointer",
+                    padding: "8px",
+                    borderRadius: "6px",
+                    transition: "background 0.15s ease"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.background = "var(--card-hover)"}
+                  onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                >
                   <input
                     type="checkbox"
                     checked={selectedProfessors.includes(prof.email)}
                     onChange={() => handleProfessorSelect(prof.email)}
+                    style={{ 
+                      width: "18px", 
+                      height: "18px", 
+                      cursor: "pointer",
+                      accentColor: "var(--accent)",
+                      flexShrink: 0,
+                      margin: 0
+                    }}
                   />
-                  {prof.first_name} {prof.last_name} ({prof.email})
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 500 }}>
+                      {prof.first_name} {prof.last_name}
+                    </span>
+                    <span style={{ color: "var(--muted)", fontSize: "14px" }}>
+                      ({prof.email})
+                    </span>
+                  </div>
                 </label>
               ))
             ) : (
-              <p>No professors found</p>
+              <p style={{ color: "var(--muted)", margin: 0 }}>No professors found</p>
             )}
           </div>
         </div>
@@ -241,12 +282,12 @@ function WorkshopDetails() {
           />
         </div>
 
-        <button type="button" className="submit-button" onClick={handleSave}>
+        <button type="button" className="trips-btn primary" onClick={handleSave} style={{ marginTop: 12 }}>
           Save Changes
         </button>
-      </form>
 
-      {message && <p className="message">{message}</p>}
+        {message && <p style={{ marginTop: 12, color: message.includes("success") ? "var(--accent)" : "var(--danger)" }}>{message}</p>}
+      </div>
     </div>
   );
 }

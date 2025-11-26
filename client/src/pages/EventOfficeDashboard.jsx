@@ -402,7 +402,7 @@ const EventOfficeDashboard = () => {
           
           <div style={{ 
             display: "flex", 
-            gap: 16, 
+            gap: 10, 
             alignItems: "flex-end", 
             flexWrap: "wrap",
             marginTop: 12
@@ -440,7 +440,7 @@ const EventOfficeDashboard = () => {
         </article>
 
         {/* QR Code Generator Field */}
-        <article className="trip-details" style={{ marginBottom: 20 }}>
+        <article className="trip-details" style={{ marginBottom: 20, overflow: "visible" }}>
           <h4>Generate QR Codes</h4>
           
           <div className="create" style={{ 
@@ -489,16 +489,16 @@ const EventOfficeDashboard = () => {
                   top: "100%",
                   left: 0,
                   right: 0,
-                  background: "white",
+                  background: "var(--card)",
                   border: "1px solid var(--border)",
-                  borderRadius: 6,
+                  borderRadius: 12,
                   maxHeight: 240,
                   overflowY: "auto",
                   zIndex: 1000,
                   margin: "4px 0 0 0",
                   padding: "4px",
                   listStyle: "none",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.15)"
+                  boxShadow: "var(--shadow)"
                 }}>
                   {qrSuggestions.length > 0 ? (
                     qrSuggestions.map((suggestion) => (
@@ -510,23 +510,24 @@ const EventOfficeDashboard = () => {
                         }}
                         style={{
                           padding: "10px 12px",
-                          borderRadius: 4,
+                          borderRadius: 8,
                           cursor: "pointer",
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
-                          transition: "background 0.15s ease"
+                          transition: "background 0.15s ease",
+                          color: "var(--text)"
                         }}
-                        onMouseEnter={(e) => e.target.style.background = "#f5f5f5"}
+                        onMouseEnter={(e) => e.target.style.background = "var(--card-hover)"}
                         onMouseLeave={(e) => e.target.style.background = "transparent"}
                       >
                         <div style={{ fontWeight: 500, fontSize: "14px" }}>{suggestion.name}</div>
                         <div style={{ 
                           fontSize: "12px", 
-                          color: "#666",
-                          background: "#f0f0f0",
+                          color: "var(--muted)",
+                          background: "var(--panel)",
                           padding: "3px 8px",
-                          borderRadius: 4,
+                          borderRadius: 6,
                           fontWeight: 500
                         }}>
                           {suggestion.eventType}
@@ -536,7 +537,7 @@ const EventOfficeDashboard = () => {
                   ) : (
                     <li style={{
                       padding: "12px",
-                      color: '#999',
+                      color: 'var(--muted)',
                       fontStyle: 'italic',
                       textAlign: "center",
                       fontSize: "14px"
