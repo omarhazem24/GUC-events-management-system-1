@@ -554,18 +554,16 @@ export async function createAttendeeQRCodes(tag, id, vendor_id) {
 
     console.log("Generating QR codes for:", attendee_names);
 
-    // for (const name of attendee_names) {
-    //   const qrData = {
-    //     name,
-    //     vendor_id,
-    //     eventName,
-    //   };
+    for (const name of attendee_names) {
+      const qrData = {
+        name,
+        vendor_id,
+        eventName,
+      };
 
-    //   const qr = await QRCode.toDataURL(JSON.stringify(qrData));
-    //   qrCodes.push({ name, qr });
-    // }
-    const qr = await QRCode.toDataURL("https://www.guc.edu.eg/");
-    qrCodes.push({ eventName, qr });
+      const qr = await QRCode.toDataURL(JSON.stringify(qrData));
+      qrCodes.push({ name, qr });
+    }
 
     console.log("Generated QR codes:", qrCodes);
     return qrCodes;

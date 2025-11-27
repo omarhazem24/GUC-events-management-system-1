@@ -555,9 +555,7 @@ export async function generateEventQr(req, res, next) {
     if (!type) return res.status(400).json({ error: "type is required" });
     // build a URL that the QR will encode; frontend handles visitor registration route
     // If id omitted, encode a generic registration URL for the type
-    const url = id
-      ? `http://localhost:5173/visitor-register?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`
-      : `http://localhost:5173/visitor-register?type=${encodeURIComponent(type)}`;
+    const url = "https://www.guc.edu.eg/";
     
     const dataUrl = await QRCode.toDataURL(url, { errorCorrectionLevel: "H", type: "image/png", margin: 2 });
     // dataUrl is like 'data:image/png;base64,...'
