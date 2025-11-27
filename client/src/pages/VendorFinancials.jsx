@@ -485,7 +485,7 @@ export default function VendorFinancials() {
                   <strong>{r.location || r.setup_location || "—"}</strong>
                 </li>
                 <li>
-                  <span>Fee (L.E)</span>
+                  <span>Fee ($)</span>
                   <strong>{fmtMoney(r.fee)}</strong>
                 </li>
                 <li>

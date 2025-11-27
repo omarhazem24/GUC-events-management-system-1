@@ -181,7 +181,7 @@ export async function attendeesReport(req, res, next) {
       gymSessions: computeSimpleTotals(perGym),
     };
     totals.overallPersons = totals.bazaars.persons + totals.platformBooths.persons + totals.trips.persons + totals.workshops.persons + totals.gymSessions.persons;
-
+    
     return res.json({ totals, perEvent: { bazaars: perBazaar, platformBooths: perPlatform, trips: perTrip, workshops: perWorkshop, gymSessions: perGym } });
   } catch (err) {
     console.error("Attendees report error:", err);

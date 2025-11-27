@@ -21,13 +21,10 @@ async function buildReceiptPDF(invoice) {
           const filename = `receipt-${invoice._id}.pdf`;
           const absolutePath = path.join(receiptsDir, filename);
 
-          // Write PDF to disk
           await fs.promises.writeFile(absolutePath, buffer);
 
-          // Create DB record if vendor_id exists
           if (invoice.vendor_id) {
             try {
-              // Ensure vendor_id is a valid ObjectId
               const ownerId = mongoose.Types.ObjectId.isValid(invoice.vendor_id)
                 ? invoice.vendor_id
                 : new mongoose.Types.ObjectId(invoice.vendor_id);
@@ -49,7 +46,6 @@ async function buildReceiptPDF(invoice) {
               });
             } catch (dbErr) {
               console.error("Failed to save receipt file record:", dbErr);
-              // Don't fail the entire operation if DB save fails
             }
           }
 
@@ -59,7 +55,6 @@ async function buildReceiptPDF(invoice) {
         }
       });
 
-      // Generate PDF content
       doc.fontSize(18).text("Payment Receipt", { align: "left" });
       doc.moveDown(0.5);
       
@@ -83,9 +78,9 @@ async function buildReceiptPDF(invoice) {
       doc.moveDown();
 
       const fmt = (n) => (typeof n === "number" ? n.toFixed(2) : "—");
-      doc.fontSize(12).text("Amount", { underline: true });
+      doc.fontSize(24).text(`${fmt(invoice.fee)} $`, { align: "left" });
       doc.moveDown(0.3);
-      doc.fontSize(24).text(`${fmt(invoice.fee)} L.E`, { align: "left" });
+      doc.fontSize(12).text("Amount", { underline: true });
       doc.moveDown();
 
       doc.fontSize(10).fillColor("#666")
