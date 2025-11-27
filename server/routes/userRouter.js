@@ -8,8 +8,11 @@ import {
   boom,
   cancellationEmail,
   cancelLoyaltyProgramApplication,
+  createNotification,
+  deleteComment,
   fetch,
   fetchByToken,
+  getAllEvents,
   getFavEvents,
   getUserNotifications,
   joinOrLeaveGymSession,
@@ -18,16 +21,14 @@ import {
   login,
   logout,
   meow,
+  postComment,
   rateEvent,
   register,
   rejectLoyaltyProgram,
   updateEmail,
-  createNotification,
   verifyEmail,
   viewMyRegisteredEvents,
-  postComment,
   viewWallet,
-  getAllEvents
 } from "../controllers/userAuth.js";
 
 const router = Router();
@@ -60,5 +61,6 @@ router.post("/get-fav-events", getFavEvents);
 router.post("/post-comment", postComment);
 router.post("/wallet", viewWallet);
 router.get("/all-events", getAllEvents);
+router.post("/delete-comment", deleteComment);
 
 export default router;

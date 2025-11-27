@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
+import { deleteComment, postComment } from "../api";
+import "../css/Feedback.css";
 import useAuth from "../hooks/useAuth";
-import "../css/Feedback.css"
-import { postComment } from "../api";
 
-export default function FeedbackModal({ event, onClose, inRegistered = false }) {
+export default function FeedbackModal({
+  event,
+  onClose,
+  inRegistered = false,
+}) {
   const { user } = useAuth();
 
   useEffect(() => {
@@ -24,20 +28,25 @@ export default function FeedbackModal({ event, onClose, inRegistered = false }) 
     if (!text) return;
 
     console.log("prerequest");
-    try{
-          const new_comment = {email: user.email, content: text, event_type: event.event_type, event_id: event._id};
-          const res = await postComment(new_comment);
-          console.log("response", res);
+    try {
+      const new_comment = {
+        email: user.email,
+        content: text,
+        event_type: event.event_type,
+        event_id: event._id,
+      };
+      const res = await postComment(new_comment);
+      console.log("response", res);
 
-          const createdComment = res.data;
-          console.log("created comment", createdComment);
-          setComments(prev => [...prev, createdComment]);
-          console.log("all comments",comments);
+      const createdComment = res.data;
+      console.log("created comment", createdComment);
+      setComments((prev) => [...prev, createdComment]);
+      console.log("all comments", comments);
 
-          // Clear input
-          e.target.reset();
-    }catch(err){
-      console.error(err)
+      // Clear input
+      e.target.reset();
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -87,13 +96,27 @@ export default function FeedbackModal({ event, onClose, inRegistered = false }) 
   };
 
   const contentStyle = {
-    flex: 1,               // <-- lets this section expand
+    flex: 1, // <-- lets this section expand
     overflowY: "auto",
     paddingRight: "6px",
     display: "flex",
     flexDirection: "column",
     gap: "12px",
     background: "none",
+  };
+
+  const handleDelete = async (commentId, event_type, event_id, email) => {
+    try {
+      await deleteComment({
+        comment_id: commentId,
+        type: event_type,
+        event_id: event_id,
+        email: email,
+      }); // backend call
+      setComments((prev) => prev.filter((c) => c._id !== commentId)); // remove locally
+    } catch (err) {
+      console.error("Delete failed", err);
+    }
   };
 
   const ratingBubble = {
@@ -166,6 +189,14 @@ export default function FeedbackModal({ event, onClose, inRegistered = false }) 
                   <button
                     className="trips-btn danger"
                     style={{ marginTop: "8px" }}
+                    onClick={() =>
+                      handleDelete(
+                        c._id,
+                        c.event_type,
+                        c.event_id,
+                        c.created_by
+                      )
+                    }
                   >
                     Delete
                   </button>
@@ -178,29 +209,28 @@ export default function FeedbackModal({ event, onClose, inRegistered = false }) 
           )}
         </div>
 
-          {mode === "comments" && inRegistered && (
-            <form
-              className="feedback-comment-bar"
-              onSubmit={e => {
-                e.preventDefault(); // prevent modal refresh
-                handleSubmit(e);
+        {mode === "comments" && inRegistered && (
+          <form
+            className="feedback-comment-bar"
+            onSubmit={(e) => {
+              e.preventDefault(); // prevent modal refresh
+              handleSubmit(e);
+            }}
+          >
+            <textarea
+              name="comment"
+              className="feedback-comment-input"
+              placeholder="Write a comment..."
+              onInput={(e) => {
+                e.target.style.height = "auto"; // Reset height
+                e.target.style.height = `${e.target.scrollHeight}px`; // Grow to fit text
               }}
-            >
-              <textarea
-                name="comment"
-                className="feedback-comment-input"
-                placeholder="Write a comment..."
-                onInput={(e) => {
-                  e.target.style.height = "auto";           // Reset height
-                  e.target.style.height = `${e.target.scrollHeight}px`; // Grow to fit text
-                }}
-              />
-              <button className="feedback-post-btn" type="submit">
-                Post
-              </button>
-            </form>
-          )}
-
+            />
+            <button className="feedback-post-btn" type="submit">
+              Post
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

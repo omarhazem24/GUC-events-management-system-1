@@ -8,13 +8,14 @@ import { PlatformApplication } from "../models/platformBooth.js";
 import { Trip } from "../models/trips.js";
 import { user } from "../models/user.js";
 import { verifying_token } from "../models/verifyingToken.js";
+import { Wallet } from "../models/wallet.js";
 import { workShop } from "../models/workShop.js";
 import {
   sendCancellationEmail,
+  sendDeleteCommentEmail,
   sendEditEmail,
   sendVerificationEmail,
 } from "../utility.js";
-import { Wallet } from "../models/wallet.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -237,9 +238,10 @@ export async function getAllEvents(req, res, next) {
       bazaars: await Bazaar.find({}),
       //"gym_sessions": await GymSession.find({}),
       platform_booths: await PlatformApplication.find({
-        status: "approved"
+        status: "approved",
       }),
-      trips: await Trip.find({},
+      trips: await Trip.find(
+        {},
         "-__v -participants.email -participants.password -participants.__v " +
           "-participants.verified -participants.state -participants.token -participants.company_name"
       ),
@@ -263,21 +265,23 @@ export async function joinOrLeaveTrip(req, res, next) {
   try {
     if (action === "add") {
       const user_to_add = await user.findById({ _id: user_id });
-      
+
       // Check if user's role is allowed for this trip
       const trip = await Trip.findById(trip_id);
       if (!trip) {
         return res.status(404).json({ error: "Trip not found" });
       }
-      
+
       if (trip.allowedRoles && trip.allowedRoles.length > 0) {
         if (!trip.allowedRoles.includes(user_to_add.role)) {
-          return res.status(403).json({ 
-            error: `This trip is restricted to: ${trip.allowedRoles.join(", ")}` 
+          return res.status(403).json({
+            error: `This trip is restricted to: ${trip.allowedRoles.join(
+              ", "
+            )}`,
           });
         }
       }
-      
+
       await Trip.findByIdAndUpdate(
         { _id: trip_id },
         { $addToSet: { participants: user_to_add } }
@@ -293,13 +297,17 @@ export async function joinOrLeaveTrip(req, res, next) {
             new Date(start.getTime() - 24 * 60 * 60 * 1000),
             new Date(start.getTime() - 60 * 60 * 1000),
           ];
-          const { ScheduledNotification } = await import("../models/scheduledNotification.js");
+          const { ScheduledNotification } = await import(
+            "../models/scheduledNotification.js"
+          );
           for (const deliverAt of reminderTimes) {
             if (deliverAt > now) {
               await ScheduledNotification.create({
                 email: user_to_add.email,
                 title: `Reminder: ${trip.name}`,
-                message: `Reminder: ${trip.name} starts at ${start.toLocaleString()}`,
+                message: `Reminder: ${
+                  trip.name
+                } starts at ${start.toLocaleString()}`,
                 eventId: String(trip._id),
                 deliverAt,
               });
@@ -311,7 +319,9 @@ export async function joinOrLeaveTrip(req, res, next) {
                   $push: {
                     notifications: {
                       title: `Reminder: ${trip.name}`,
-                      message: `Reminder: ${trip.name} starts at ${start.toLocaleString()}`,
+                      message: `Reminder: ${
+                        trip.name
+                      } starts at ${start.toLocaleString()}`,
                       read: false,
                       createdAt: new Date(),
                     },
@@ -343,21 +353,23 @@ export async function joinOrLeaveWorkshop(req, res, next) {
   try {
     if (action === "add") {
       const user_to_add = await user.findById({ _id: user_id });
-      
+
       // Check if user's role is allowed for this workshop
       const ws = await workShop.findById(workshop_id);
       if (!ws) {
         return res.status(404).json({ error: "Workshop not found" });
       }
-      
+
       if (ws.allowedRoles && ws.allowedRoles.length > 0) {
         if (!ws.allowedRoles.includes(user_to_add.role)) {
-          return res.status(403).json({ 
-            error: `This workshop is restricted to: ${ws.allowedRoles.join(", ")}` 
+          return res.status(403).json({
+            error: `This workshop is restricted to: ${ws.allowedRoles.join(
+              ", "
+            )}`,
           });
         }
       }
-      
+
       await workShop.findByIdAndUpdate(
         { _id: workshop_id },
         { $addToSet: { attendees: user_to_add } }
@@ -366,20 +378,27 @@ export async function joinOrLeaveWorkshop(req, res, next) {
 
       // schedule reminders for workshop.startDate (if present)
       try {
-        const start = ws && (ws.startDate || ws.start_time) ? new Date(ws.startDate || ws.start_time) : null;
+        const start =
+          ws && (ws.startDate || ws.start_time)
+            ? new Date(ws.startDate || ws.start_time)
+            : null;
         if (start) {
           const now = new Date();
           const reminderTimes = [
             new Date(start.getTime() - 24 * 60 * 60 * 1000),
             new Date(start.getTime() - 60 * 60 * 1000),
           ];
-          const { ScheduledNotification } = await import("../models/scheduledNotification.js");
+          const { ScheduledNotification } = await import(
+            "../models/scheduledNotification.js"
+          );
           for (const deliverAt of reminderTimes) {
             if (deliverAt > now) {
               await ScheduledNotification.create({
                 email: user_to_add.email,
                 title: `Reminder: ${ws.name}`,
-                message: `Reminder: ${ws.name} starts at ${start.toLocaleString()}`,
+                message: `Reminder: ${
+                  ws.name
+                } starts at ${start.toLocaleString()}`,
                 eventId: String(ws._id),
                 deliverAt,
               });
@@ -390,7 +409,9 @@ export async function joinOrLeaveWorkshop(req, res, next) {
                   $push: {
                     notifications: {
                       title: `Reminder: ${ws.name}`,
-                      message: `Reminder: ${ws.name} starts at ${start.toLocaleString()}`,
+                      message: `Reminder: ${
+                        ws.name
+                      } starts at ${start.toLocaleString()}`,
                       read: false,
                       createdAt: new Date(),
                     },
@@ -423,21 +444,23 @@ export async function joinOrLeaveGymSession(req, res, next) {
   try {
     if (action === "add") {
       const user_to_add = await user.findById({ _id: user_id });
-      
+
       // Check if user's role is allowed for this gym session
       const session = await GymSession.findById(gym_session_id);
       if (!session) {
         return res.status(404).json({ error: "Gym session not found" });
       }
-      
+
       if (session.allowedRoles && session.allowedRoles.length > 0) {
         if (!session.allowedRoles.includes(user_to_add.role)) {
-          return res.status(403).json({ 
-            error: `This gym session is restricted to: ${session.allowedRoles.join(", ")}` 
+          return res.status(403).json({
+            error: `This gym session is restricted to: ${session.allowedRoles.join(
+              ", "
+            )}`,
           });
         }
       }
-      
+
       await GymSession.findByIdAndUpdate(
         { _id: gym_session_id },
         { $addToSet: { participants: user_to_add } }
@@ -456,13 +479,17 @@ export async function joinOrLeaveGymSession(req, res, next) {
             new Date(start.getTime() - 24 * 60 * 60 * 1000),
             new Date(start.getTime() - 60 * 60 * 1000),
           ];
-          const { ScheduledNotification } = await import("../models/scheduledNotification.js");
+          const { ScheduledNotification } = await import(
+            "../models/scheduledNotification.js"
+          );
           for (const deliverAt of reminderTimes) {
             if (deliverAt > now) {
               await ScheduledNotification.create({
                 email: user_to_add.email,
-                title: `Reminder: ${g.location || 'Gym Session'}`,
-                message: `Reminder: ${g.location || 'Gym Session'} starts at ${start.toLocaleString()}`,
+                title: `Reminder: ${g.location || "Gym Session"}`,
+                message: `Reminder: ${
+                  g.location || "Gym Session"
+                } starts at ${start.toLocaleString()}`,
                 eventId: String(g._id),
                 deliverAt,
               });
@@ -472,8 +499,10 @@ export async function joinOrLeaveGymSession(req, res, next) {
                 {
                   $push: {
                     notifications: {
-                      title: `Reminder: ${g.location || 'Gym Session'}`,
-                      message: `Reminder: ${g.location || 'Gym Session'} starts at ${start.toLocaleString()}`,
+                      title: `Reminder: ${g.location || "Gym Session"}`,
+                      message: `Reminder: ${
+                        g.location || "Gym Session"
+                      } starts at ${start.toLocaleString()}`,
                       read: false,
                       createdAt: new Date(),
                     },
@@ -545,8 +574,14 @@ export async function getUserNotifications(req, res, next) {
 
 export async function createNotification(req, res, next) {
   try {
-    const { emails = [], roles = [], title, message, sendToAll = false, requesterEmail } =
-      req.body;
+    const {
+      emails = [],
+      roles = [],
+      title,
+      message,
+      sendToAll = false,
+      requesterEmail,
+    } = req.body;
 
     if (!title || !message) {
       return res.status(400).json({ error: "Missing title or message" });
@@ -554,15 +589,20 @@ export async function createNotification(req, res, next) {
 
     // Require requesterEmail for authorization
     if (!requesterEmail) {
-      return res.status(400).json({ error: "Missing requesterEmail for authorization" });
+      return res
+        .status(400)
+        .json({ error: "Missing requesterEmail for authorization" });
     }
 
     const requester = await user.findOne({ email: requesterEmail }).lean();
-    if (!requester) return res.status(403).json({ error: "Requester not found" });
+    if (!requester)
+      return res.status(403).json({ error: "Requester not found" });
 
     // Only allow Admins to create notifications
     if (requester.role !== "Admin") {
-      return res.status(403).json({ error: "Not authorized to create notifications" });
+      return res
+        .status(403)
+        .json({ error: "Not authorized to create notifications" });
     }
 
     // Determine recipient emails
@@ -578,7 +618,9 @@ export async function createNotification(req, res, next) {
     }
 
     if (Array.isArray(roles) && roles.length > 0) {
-      const usersByRole = await user.find({ role: { $in: roles } }, "email").lean();
+      const usersByRole = await user
+        .find({ role: { $in: roles } }, "email")
+        .lean();
       usersByRole.forEach((u) => u.email && recipientEmails.add(u.email));
     }
 
@@ -1155,18 +1197,30 @@ export async function postComment(req, res, next) {
       created_by: email,
       content,
       event_type,
-      event_id
+      event_id,
     };
 
     let Model;
 
     switch (event_type) {
-      case "Bazaar": Model = Bazaar; break;
-      case "Workshop": Model = workShop; break;
-      case "Trip": Model = Trip; break;
-      case "Conference": Model = conference; break;
-      case "Gym Session": Model = GymSession; break;
-      case "Platform Booth": Model = PlatformApplication; break;
+      case "Bazaar":
+        Model = Bazaar;
+        break;
+      case "Workshop":
+        Model = workShop;
+        break;
+      case "Trip":
+        Model = Trip;
+        break;
+      case "Conference":
+        Model = conference;
+        break;
+      case "Gym Session":
+        Model = GymSession;
+        break;
+      case "Platform Booth":
+        Model = PlatformApplication;
+        break;
       default:
         return res.status(400).json({ error: "Invalid event_type" });
     }
@@ -1187,12 +1241,70 @@ export async function postComment(req, res, next) {
   }
 }
 
-export async function viewWallet(req, res, status){
+export async function viewWallet(req, res, status) {
   const { email } = req.body;
   const wallet = await Wallet.findOne({ owner: email });
-  if(!wallet){
+  if (!wallet) {
     const new_wallet = await Wallet.create({ owner: email });
-    return res.status(200).json({ "wallet": new_wallet });
+    return res.status(200).json({ wallet: new_wallet });
   }
-  return res.status(200).json({ "wallet": wallet });
+  return res.status(200).json({ wallet: wallet });
+}
+export async function deleteComment(req, res, next) {
+  try {
+    const { event_id, type, comment_id, email } = req.body;
+
+    // Pick the correct model
+    let Model;
+    switch (type) {
+      case "Bazaar":
+        Model = Bazaar;
+        break;
+      case "Conference":
+        Model = conference;
+        break;
+      case "Trip":
+        Model = Trip;
+        break;
+      case "Workshop":
+        Model = workShop;
+        break;
+      case "Gym Session":
+        Model = GymSession;
+        break;
+      case "Platform Booth":
+        Model = PlatformApplication;
+        break;
+      default:
+        return res.status(400).json({ message: "Invalid event type" });
+    }
+
+    // Fetch the event
+    const event = await Model.findById(event_id);
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
+    }
+
+    // Check if the comment exists
+    const commentExists = event.comments?.some(
+      (c) => c._id.toString() === comment_id
+    );
+
+    if (!commentExists) {
+      return res.status(404).json({ message: "Comment not found in event" });
+    }
+
+    // Remove the comment
+    await Model.findByIdAndUpdate(
+      event_id,
+      { $pull: { comments: { _id: comment_id } } },
+      { new: true }
+    );
+
+    await sendDeleteCommentEmail(email);
+
+    return res.status(200).json({ message: "Comment removed successfully" });
+  } catch (err) {
+    next(err);
+  }
 }
