@@ -7,14 +7,14 @@ import {
   participateTrip,
   rateEvent,
   refundEventPayment,
-  viewWallet
+  viewWallet,
 } from "../api";
-import "../css/Trips.css";
-import useAuth from "../hooks/useAuth";
+import ConfirmationModal from "../components/ConfirmationModal";
 import FeedbackModal from "../components/Feedback";
 import PaymentModal from "../components/PaymentModal";
-import ConfirmationModal from "../components/ConfirmationModal";
 import Wallet from "../components/Wallet";
+import "../css/Trips.css";
+import useAuth from "../hooks/useAuth";
 
 export default function MyRegisteredEvents() {
   const { user, setUser, setToken } = useAuth();
@@ -65,14 +65,16 @@ export default function MyRegisteredEvents() {
     fetchRegisteredEvents();
 
     getWallet();
-
   }, [user]);
 
   const handleRefund = async (event) => {
-    
-    const payload = { 
-      email: user.email, event_type: event.event_type, event_name: event.name, event_id: event._id, 
-      registration_price: event.price, start_date: event.startDate || event.startTime
+    const payload = {
+      email: user.email,
+      event_type: event.event_type,
+      event_name: event.name,
+      event_id: event._id,
+      registration_price: event.price,
+      start_date: event.startDate || event.startTime,
     };
 
     try {
@@ -82,22 +84,21 @@ export default function MyRegisteredEvents() {
         setMessage("Successfully refunded the amount to your wallet");
         setFeedback("Success");
       }
-
     } catch (err) {
       if (err.response?.status === 409) {
         setMessage(err.response.data.message);
         setFeedback("Failure");
       } else {
-        setMessage("Something went wrong during the refund process, please contact an admin");
+        setMessage(
+          "Something went wrong during the refund process, please contact an admin"
+        );
         setFeedback("Error");
       }
-
     }
     setFeedbackModal(true);
 
     fetchRegisteredEvents();
-
-  }
+  };
 
   const handleUnregister = async (type, id) => {
     try {
@@ -215,9 +216,14 @@ export default function MyRegisteredEvents() {
                   const now = new Date();
                   const end = new Date(event.endTime || event.endDate);
                   const isPast = end < now;
+                  const hasRated = event.ratings?.some(
+                    (r) => r.created_by === user.email
+                  );
                   const start = new Date(event.startTime || event.startDate);
                   const started = start < now;
-                  const paid = event.confirmed_participants.some(confirmed => confirmed.email === user.email);
+                  const paid = event.confirmed_participants.some(
+                    (confirmed) => confirmed.email === user.email
+                  );
 
                   return (
                     <article key={event._id} className="trip-details">
@@ -289,46 +295,56 @@ export default function MyRegisteredEvents() {
                             ? "Hide Details"
                             : "View Details"}
                         </button>
-                        {!isPast && !paid && (<button
-                          className="trips-btn danger"
-                          onClick={() =>
-                            handleUnregister(event.event_type, event._id)
-                          }
-                        >
-                          Unregister
-                        </button>)}
-                        { !paid && !started && (<button
-                          className="trips-btn"
-                          onClick={() => 
-                            { 
+                        {!isPast && !paid && (
+                          <button
+                            className="trips-btn danger"
+                            onClick={() =>
+                              handleUnregister(event.event_type, event._id)
+                            }
+                          >
+                            Unregister
+                          </button>
+                        )}
+                        {!paid && !started && (
+                          <button
+                            className="trips-btn"
+                            onClick={() => {
                               setSelectedEvent(event);
                               setShowPaymentModal(true);
-                            }
-                          }
-                        >
-                          Pay
-                        </button>)}
-                        { paid && !started && (<button
-                          className="trips-btn danger"
-                          onClick={() => { setShowConfirmationModal(true); setSelectedEvent(event); }}
-                        >
-                          Refund
-                        </button>)}
+                            }}
+                          >
+                            Pay
+                          </button>
+                        )}
+                        {paid && !started && (
+                          <button
+                            className="trips-btn danger"
+                            onClick={() => {
+                              setShowConfirmationModal(true);
+                              setSelectedEvent(event);
+                            }}
+                          >
+                            Refund
+                          </button>
+                        )}
 
                         {/* ✅ Add Rating button for past events */}
                         {isPast && (
                           <div>
-                            <button
-                              className="trips-btn"
-                              onClick={() =>
-                                setShowRating((prev) => ({
-                                  ...prev,
-                                  [event._id]: !prev[event._id],
-                                }))
-                              }
-                            >
-                              Add Rating
-                            </button>
+                            {/* Show Add Rating ONLY IF user did NOT rate before */}
+                            {!hasRated && (
+                              <button
+                                className="trips-btn"
+                                onClick={() =>
+                                  setShowRating((prev) => ({
+                                    ...prev,
+                                    [event._id]: !prev[event._id],
+                                  }))
+                                }
+                              >
+                                Add Rating
+                              </button>
+                            )}
                             <button
                               className="trips-btn primary"
                               onClick={() => {
@@ -347,6 +363,7 @@ export default function MyRegisteredEvents() {
                         <div className="rating-section">
                           <p>Select Rating:</p>
                           <select
+                            className="rating-select"
                             value={ratingValues[event._id] || ""}
                             onChange={(e) =>
                               setRatingValues((prev) => ({
@@ -355,13 +372,14 @@ export default function MyRegisteredEvents() {
                               }))
                             }
                           >
-                            <option value="">-- Select --</option>
+                            <option value="">Select</option>
                             {[1, 2, 3, 4, 5].map((num) => (
                               <option key={num} value={num}>
                                 {num}
                               </option>
                             ))}
                           </select>
+
                           <button
                             className="trips-btn"
                             style={{ marginLeft: "10px" }}
@@ -375,8 +393,7 @@ export default function MyRegisteredEvents() {
                                 ...prev,
                                 [event._id]: !prev[event._id],
                               }));
-                            }
-                            }
+                            }}
                           >
                             Submit Rating
                           </button>
@@ -400,13 +417,48 @@ export default function MyRegisteredEvents() {
           inRegistered={true}
         />
       )}
-      { showPaymentModal && selectedEvent && (<PaymentModal onClose={ () => { setShowPaymentModal(false); setSelectedEvent(null); } } event={selectedEvent} user={ user } />)}
-      { showConfirmationModal && selectedEvent && (<ConfirmationModal onClose={ () => { setShowConfirmationModal(false); setSelectedEvent(null); } } 
-        onCancel={ () => { setShowConfirmationModal(false); setSelectedEvent(null); } } 
-        onConfirm={ () => { handleRefund(selectedEvent); setShowConfirmationModal(false); } }
-        text={"You will not be able to attend the event"} />)}
-      { feedbackModal && <ConfirmationModal title={feedback} text={message} onCancel={() => setFeedbackModal(false) } onConfirm={ () => setFeedbackModal(false) } /> }
-      { showWallet && transactions && balance !== null && <Wallet onClose={ () => setShowWallet(false) } transactions={transactions} balance={balance} />}
+      {showPaymentModal && selectedEvent && (
+        <PaymentModal
+          onClose={() => {
+            setShowPaymentModal(false);
+            setSelectedEvent(null);
+          }}
+          event={selectedEvent}
+          user={user}
+        />
+      )}
+      {showConfirmationModal && selectedEvent && (
+        <ConfirmationModal
+          onClose={() => {
+            setShowConfirmationModal(false);
+            setSelectedEvent(null);
+          }}
+          onCancel={() => {
+            setShowConfirmationModal(false);
+            setSelectedEvent(null);
+          }}
+          onConfirm={() => {
+            handleRefund(selectedEvent);
+            setShowConfirmationModal(false);
+          }}
+          text={"You will not be able to attend the event"}
+        />
+      )}
+      {feedbackModal && (
+        <ConfirmationModal
+          title={feedback}
+          text={message}
+          onCancel={() => setFeedbackModal(false)}
+          onConfirm={() => setFeedbackModal(false)}
+        />
+      )}
+      {showWallet && transactions && balance !== null && (
+        <Wallet
+          onClose={() => setShowWallet(false)}
+          transactions={transactions}
+          balance={balance}
+        />
+      )}
     </div>
   );
 }

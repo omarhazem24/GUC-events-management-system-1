@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getProfessorWorkShops, logoutUser, sendCertificates } from "../api";
+import ConfirmationModal from "../components/ConfirmationModal";
+import ViewLoyalty from "../components/ViewLoyalty";
 import "../css/Professor.css";
 import "../css/Trips.css";
 import useAuth from "../hooks/useAuth";
-import ViewLoyalty from "../components/ViewLoyalty";
-import ConfirmationModal from "../components/ConfirmationModal";
 
 const Professor = () => {
   const { user, setUser, setToken } = useAuth();
@@ -56,23 +56,28 @@ const Professor = () => {
   }, [user]);
 
   const handleSendCertificates = async (name, participants, created_by) => {
-
     try {
-      const res = await sendCertificates({ name: name, participants: participants, created_by: created_by });
+      const res = await sendCertificates({
+        name: name,
+        participants: participants,
+        created_by: created_by,
+      });
 
-      if(res.status == 200){
+      if (res.status == 200) {
         setFeedback("Success");
-        setMessage("Certificate mails sent to workshop participants successfully");
+        setMessage(
+          "Certificate mails sent to workshop participants successfully"
+        );
       }
-
-    }catch(err){
-      setMessage("An error occurred while sending the certificate emails, please contact an admin");
+    } catch (err) {
+      setMessage(
+        "An error occurred while sending the certificate emails, please contact an admin"
+      );
       setFeedback("Error");
     }
 
     setFeedbackModal(true);
-
-  }
+  };
 
   const formatDate = (dateString) => {
     if (!dateString) return "";
@@ -96,6 +101,15 @@ const Professor = () => {
           <button onClick={goHome} className="trips-btn ghost">
             Home
           </button>
+          {!["Events Office", "Admin", "Vendor"].includes(user.role) && (
+            <button
+              onClick={() => navigate("/FavList")}
+              className="trips-btn"
+              style={{ marginRight: "8px" }}
+            >
+              Favourites List
+            </button>
+          )}
           <button
             onClick={() => navigate("/getUserNotifications")}
             className="trips-btn ghost"
@@ -110,7 +124,14 @@ const Professor = () => {
 
       {/* Quick actions section */}
       <section className="trips-list">
-        { feedbackModal && <ConfirmationModal title={feedback} text={message} onCancel={() => setFeedbackModal(false)} onConfirm={() => setFeedbackModal(false)} /> }
+        {feedbackModal && (
+          <ConfirmationModal
+            title={feedback}
+            text={message}
+            onCancel={() => setFeedbackModal(false)}
+            onConfirm={() => setFeedbackModal(false)}
+          />
+        )}
         <article
           className="trip-details"
           onClick={() => navigate("/events")}
@@ -189,14 +210,21 @@ const Professor = () => {
                   )}
                 </p>
                 <div className="trip-actions">
-                  { ws.status === "Published" && new Date(ws.endDate) <= new Date() && (
-                    <button
-                      className="trips-btn primary"
-                      onClick={() => handleSendCertificates(ws.name, ws.confirmed_participants, ws.createdBy) }
-                    >
-                      Send Certificates
-                    </button>
-                  ) }
+                  {ws.status === "Published" &&
+                    new Date(ws.endDate) <= new Date() && (
+                      <button
+                        className="trips-btn primary"
+                        onClick={() =>
+                          handleSendCertificates(
+                            ws.name,
+                            ws.confirmed_participants,
+                            ws.createdBy
+                          )
+                        }
+                      >
+                        Send Certificates
+                      </button>
+                    )}
                   <button
                     className="trips-btn primary"
                     onClick={() => navigate(`/professor/${ws._id}/attendees`)}

@@ -100,12 +100,14 @@ export default function Users() {
                   )}
 
                   <td>
-                    <button
-                      onClick={() => blockUser({ id: u._id })}
-                      className="block-btn"
-                    >
-                      Block
-                    </button>
+                    {u.state === "Active" ? (
+                      <button
+                        onClick={() => blockUser({ id: u._id })}
+                        className="block-btn"
+                      >
+                        Block
+                      </button>
+                    ) : null}
                   </td>
                 </tr>
               ))}

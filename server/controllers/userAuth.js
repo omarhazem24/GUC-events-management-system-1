@@ -176,6 +176,10 @@ export async function login(req, res, next) {
       return res.status(400).json({ message: "Invalid email/password" });
     }
 
+    if (existingUser.state === "Blocked") {
+      return res.status(400).json({ message: "This account is blocked" });
+    }
+
     if (existingUser.verified === "false") {
       return res.status(400).json({ message: "unverified account" });
     }
