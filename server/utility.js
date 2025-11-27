@@ -2,12 +2,7 @@ import bcrypt from "bcryptjs";
 import { transporter, transporter2, transporter3 } from "./config/email.js";
 import { generateAttendeePDF } from "./controllers/bazaarController.js";
 import { verifying_token } from "./models/verifyingToken.js";
-<<<<<<< Updated upstream
 import buildReceiptPDF, { buildUserReceiptPDF } from "./recieptutil.js";
-import { generateAttendeePDF } from "./controllers/bazaarController.js";
-=======
-import buildReceiptPDF from "./recieptutil.js";
->>>>>>> Stashed changes
 
 async function sendVerificationEmail(email) {
   try {
@@ -138,7 +133,6 @@ async function sendQRCodeEmail(email, qrCodes) {
   }
 }
 
-<<<<<<< Updated upstream
 async function sendUserPaymentReciptEmail(email, transaction){
     try {
         const pdf = await buildUserReceiptPDF(transaction);
@@ -161,7 +155,6 @@ async function sendUserPaymentReciptEmail(email, transaction){
     }
 }
 
-<<<<<<< HEAD
 async function sendCertificateEmail(email, certificate){
     try{
         await transporter.sendMail({
@@ -180,15 +173,8 @@ async function sendCertificateEmail(email, certificate){
     }
 }
 
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendUserPaymentReciptEmail, sendCertificateEmail };
-export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendCertificateEmail };
-=======
-export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendUserPaymentReciptEmail };
-export default { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail };
-=======
 async function sendDeleteCommentEmail(email) {
   try {
-    console.log("Preparing to send QR code email to:", email);
     await transporter3.sendMail({
       from: process.env.OFFICIAL_EMAIL,
       to: email,
@@ -203,23 +189,14 @@ async function sendDeleteCommentEmail(email) {
   }
 }
 
-export {
-  sendCancellationEmail,
-  sendDeleteCommentEmail,
-  sendEditEmail,
-  sendNotificationEmail,
-  sendPaymentReciptEmail,
-  sendQRCodeEmail,
-  sendVerificationEmail,
-};
+export { sendVerificationEmail, sendCancellationEmail, sendEditEmail, sendNotificationEmail, sendPaymentReciptEmail, sendQRCodeEmail, sendUserPaymentReciptEmail, sendCertificateEmail, sendDeleteCommentEmail };
+
 export default {
-  sendVerificationEmail,
   sendCancellationEmail,
+  sendDeleteCommentEmail,
   sendEditEmail,
   sendNotificationEmail,
   sendPaymentReciptEmail,
   sendQRCodeEmail,
-  sendDeleteCommentEmail,
+  sendVerificationEmail,
 };
->>>>>>> Stashed changes
->>>>>>> 6106370 (comment deleting)

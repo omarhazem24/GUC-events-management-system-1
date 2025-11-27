@@ -456,7 +456,7 @@ export async function exportRegistrations(req, res, next) {
         eventName: r.eventName || "", 
         name: r.name || "", 
         email: r.email || "", 
-        extra: r.vendor || r.company || r.id || "" 
+        extra: r.vendor || r.company || "" 
       });
     }
 

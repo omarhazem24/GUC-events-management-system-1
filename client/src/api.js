@@ -185,10 +185,7 @@ export const rateEvent = (data) => API.post("/user/rateEvent", data);
 export const addToFav = (data) => API.post("/user/add-to-fav", data);
 export const getFavEvents = (data) => API.post("/user/get-fav-events", data);
 export const postComment = (data) => API.post("/user/post-comment", data);
-<<<<<<< Updated upstream
-=======
 export const deleteComment = (data) => API.post("/user/delete-comment", data);
->>>>>>> Stashed changes
 
 export const createPaymentInvoice = (data) => API.post("/payments", data);
 export const getPaymentInvoicesByVendor = (id) => API.get(`/payments/${id}`);
