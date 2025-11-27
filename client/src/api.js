@@ -129,7 +129,7 @@ export const createNotification = (data) =>
 export const getAttendeesReport = (params) =>
   API.get("/reports/attendees", { params });
 
-export const getSalesReport = (params) => API.get("/reports/sales", { params });
+export const getSalesReport = () => API.get("/reports/sales");
 
 export const getNameSuggestions = (params) =>
   API.get("/user/name-suggestions", { params });

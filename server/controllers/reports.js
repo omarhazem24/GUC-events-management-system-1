@@ -4,6 +4,7 @@ import { Trip } from "../models/trips.js";
 import { workShop } from "../models/workShop.js";
 import { GymSession } from "../models/gymSessions.js";
 import { PaymentInvoice } from "../models/paymentinvoice.js";
+import { conference } from "../models/conference.js";
 import pkg from "exceljs";
 const { Workbook } = pkg;
 import QRCode from "qrcode";
@@ -231,109 +232,184 @@ export async function generateEventQrPdf(req, res, next) {
   }
 }
 
+// export async function salesReport(req, res, next) {
+//   try {
+//     const { type, name, startDate, endDate } = req.query || {};
+//     const start = startDate ? new Date(startDate) : null;
+//     const end = endDate ? new Date(endDate) : null;
+
+//     // Payments (invoices) -> bazaars / booths
+//     const payments = await PaymentInvoice.find().lean();
+//     const perBazaar = [];
+//     const perPlatform = [];
+//     // Aggregate payments by bazaar/platform name so we have one row per event
+//     const bazaarAgg = new Map();
+//     const platformAgg = new Map();
+//     for (const p of payments) {
+//       if (start && p.created_at && new Date(p.created_at) < start) continue;
+//       if (end && p.created_at && new Date(p.created_at) > end) continue;
+//       if (p.invoice_type === "Bazaar") {
+//         const key = String(p.name || "Unknown");
+//         const cur = bazaarAgg.get(key) || { id: null, name: key, tickets: 0, revenue: 0 };
+//         cur.tickets += 1;
+//         cur.revenue += Number(p.fee || 0);
+//         bazaarAgg.set(key, cur);
+//       } else if (p.invoice_type === "Booth" && p.status === "Paid") {
+//         const key = String(p.company_name || p.name || "Unknown");
+//         const cur = platformAgg.get(key) || { id: null, name: key, tickets: 0, revenue: 0 };
+//         cur.tickets += 1;
+//         cur.revenue += Number(p.fee || 0);
+//         platformAgg.set(key, cur);
+//       }
+//     }
+
+//     // Convert aggregates to arrays
+//     for (const v of bazaarAgg.values()) perBazaar.push(v);
+//     for (const v of platformAgg.values()) perPlatform.push(v);
+
+//     // Trips revenue from Trip.price * participants
+//     const trips = await Trip.find().lean();
+//     const perTrip = [];
+//     for (const t of trips) {
+//       if (start && t.startTime && new Date(t.startTime) < start) continue;
+//       if (end && t.startTime && new Date(t.startTime) > end) continue;
+//       const qty = Array.isArray(t.confirmed_participants) ? t.confirmed_participants.length : 0;
+//       const rev = (Number(t.price || 0) * qty) || 0;
+//       perTrip.push({ id: t._id, name: t.name, tickets: qty, revenue: rev });
+//     }
+
+//     // Workshops and gyms: no payment model available; include zeros
+//     const workshops = await workShop.find().lean();
+//     const perWorkshop = [];
+//     for (const w of workshops) {
+//       if (start && w.startDate && new Date(w.startDate) < start) continue;
+//       if (end && w.startDate && new Date(w.startDate) > end) continue;
+//       const qty = Array.isArray(w.confirmed_participants) ? w.confirmed_participants.length : 0;
+//       perWorkshop.push({ id: w._id, name: w.name, tickets: qty, revenue: qty * w.price });
+//     }
+
+//     const gym_sessions = await GymSession.find().lean();
+//     const perGym = [];
+//     for (const g of gym_sessions) {
+//       if (start && g.dateTime && new Date(g.dateTime) <= start) continue;
+//       if (end && g.dateTime && new Date(g.dateTime) >= end) continue;
+//       const qty = Array.isArray(g.participants) ? g.participants.length : 0;
+//       perWorkshop.push({ id: g._id, name: g.type, tickets: qty, revenue: 0 });
+//     }
+
+//     // compute totals from lists
+//     const computeMoneyTotals = (list) => ({ items: list.reduce((s,x)=>s+(x.tickets||0),0), revenue: list.reduce((s,x)=>s+(x.revenue||0),0) });
+
+//     const filterByName = (list, name) => {
+//       if (!name) return list;
+//       const exact = new RegExp(`^${escapeRegex(name)}$`, "i");
+//       const partial = new RegExp(escapeRegex(name), "i");
+//       const exactMatches = list.filter((x) => exact.test(x.name));
+//       if (exactMatches.length > 0) return exactMatches;
+//       return list.filter((x) => partial.test(x.name));
+//     };
+
+//     const filterByGymType = (list, name) => {
+//       if (!name) return list;
+//       const exact = new RegExp(`^${escapeRegex(name)}$`, "i");
+//       const partial = new RegExp(escapeRegex(name), "i");
+//       const exactMatches = list.filter((x) => exact.test(x.type));
+//       if (exactMatches.length > 0) return exactMatches;
+//       return list.filter((x) => partial.test(x.type));
+//     };
+
+//     if (type && type !== "all") {
+//       if (type === "bazaar") {
+//         const rows = name ? filterByName(perBazaar, name) : perBazaar;
+//         return res.json({ totals: { bazaars: computeMoneyTotals(rows) }, perEvent: { bazaars: rows } });
+//       }
+//       if (type === "platform") {
+//         const rows = name ? filterByName(perPlatform, name) : perPlatform;
+//         return res.json({ totals: { platformBooths: computeMoneyTotals(rows) }, perEvent: { platformBooths: rows } });
+//       }
+//       if (type === "trip") {
+//         const rows = name ? filterByName(perTrip, name) : perTrip;
+//         return res.json({ totals: { trips: computeMoneyTotals(rows) }, perEvent: { trips: rows } });
+//       }
+//       if (type === "workshop") {
+//         const rows = name ? filterByName(perWorkshop, name) : perWorkshop;
+//         return res.json({ totals: { workshops: computeMoneyTotals(rows) }, perEvent: { workshops: rows } });
+//       }
+//       if (type === "gymSession") {
+//         const rows = name ? filterByGymType([perGym, name]) : perGym;
+//         return res.json({ totals: { gymSessions: computeMoneyTotals(rows) }, perEvent: { gymSessions: rows } });
+//       }
+//     }
+
+//     const totals = {
+//       bazaars: computeMoneyTotals(perBazaar),
+//       platformBooths: computeMoneyTotals(perPlatform),
+//       trips: computeMoneyTotals(perTrip),
+//       workshops: computeMoneyTotals(perWorkshop),
+//       gymSessions: computeMoneyTotals(perGym),
+//     };
+//     totals.overallRevenue = totals.bazaars.revenue + totals.platformBooths.revenue + totals.trips.revenue + totals.workshops.revenue;
+
+//     return res.json({ totals, perEvent: { bazaars: perBazaar, platformBooths: perPlatform, trips: perTrip, workshops: perWorkshop, gymSessions: perGym } });
+//   } catch (err) {
+//     next(err);
+//   }
+// }
+
 export async function salesReport(req, res, next) {
-  try {
-    const { type, name, startDate, endDate } = req.query || {};
-    const start = startDate ? new Date(startDate) : null;
-    const end = endDate ? new Date(endDate) : null;
+  const trips = await Trip.find({});
+  const workshops = await workShop.find({});
+  const bazaars = await Bazaar.find({});
+  const bazaar_invoices = await PaymentInvoice.find({invoice_type: "Bazaar", status: "Paid"});
+  const booths = await PlatformApplication.find({status: "approved"});
+  const booth_invoices = await PaymentInvoice.find({invoice_type: "Booth", status: "Paid"});
+  const gyms = await GymSession.find({});
+  const conferences = await conference.find({});
 
-    // Payments (invoices) -> bazaars / booths
-    const payments = await PaymentInvoice.find().lean();
-    const perBazaar = [];
-    const perPlatform = [];
-    // Aggregate payments by bazaar/platform name so we have one row per event
-    const bazaarAgg = new Map();
-    const platformAgg = new Map();
-    for (const p of payments) {
-      if (start && p.created_at && new Date(p.created_at) < start) continue;
-      if (end && p.created_at && new Date(p.created_at) > end) continue;
-      if (p.invoice_type === "Bazaar") {
-        const key = String(p.name || "Unknown");
-        const cur = bazaarAgg.get(key) || { id: null, name: key, tickets: 0, revenue: 0 };
-        cur.tickets += 1;
-        cur.revenue += Number(p.fee || 0);
-        bazaarAgg.set(key, cur);
-      } else if (p.invoice_type === "Booth") {
-        const key = String(p.company_name || p.name || "Unknown");
-        const cur = platformAgg.get(key) || { id: null, name: key, tickets: 0, revenue: 0 };
-        cur.tickets += 1;
-        cur.revenue += Number(p.fee || 0);
-        platformAgg.set(key, cur);
-      }
-    }
-
-    // Convert aggregates to arrays
-    for (const v of bazaarAgg.values()) perBazaar.push(v);
-    for (const v of platformAgg.values()) perPlatform.push(v);
-
-    // Trips revenue from Trip.price * participants
-    const trips = await Trip.find().lean();
-    const perTrip = [];
-    for (const t of trips) {
-      if (start && t.startTime && new Date(t.startTime) < start) continue;
-      if (end && t.startTime && new Date(t.startTime) > end) continue;
-      const qty = Array.isArray(t.participants) ? t.participants.length : 0;
-      const rev = (Number(t.price || 0) * qty) || 0;
-      perTrip.push({ id: t._id, name: t.name, tickets: qty, revenue: rev });
-    }
-
-    // Workshops and gyms: no payment model available; include zeros
-    const workshops = await workShop.find().lean();
-    const perWorkshop = [];
-    for (const w of workshops) {
-      if (start && w.startDate && new Date(w.startDate) < start) continue;
-      if (end && w.startDate && new Date(w.startDate) > end) continue;
-      const qty = Array.isArray(w.attendees) ? w.attendees.length : 0;
-      perWorkshop.push({ id: w._id, name: w.name, tickets: qty, revenue: 0 });
-    }
-
-    // compute totals from lists
-    const computeMoneyTotals = (list) => ({ items: list.reduce((s,x)=>s+(x.tickets||0),0), revenue: list.reduce((s,x)=>s+(x.revenue||0),0) });
-
-    const filterByName = (list, name) => {
-      if (!name) return list;
-      const exact = new RegExp(`^${escapeRegex(name)}$`, "i");
-      const partial = new RegExp(escapeRegex(name), "i");
-      const exactMatches = list.filter((x) => exact.test(x.name));
-      if (exactMatches.length > 0) return exactMatches;
-      return list.filter((x) => partial.test(x.name));
-    };
-
-    if (type && type !== "all") {
-      if (type === "bazaar") {
-        const rows = name ? filterByName(perBazaar, name) : perBazaar;
-        return res.json({ totals: { bazaars: computeMoneyTotals(rows) }, perEvent: { bazaars: rows } });
-      }
-      if (type === "platform") {
-        const rows = name ? filterByName(perPlatform, name) : perPlatform;
-        return res.json({ totals: { platformBooths: computeMoneyTotals(rows) }, perEvent: { platformBooths: rows } });
-      }
-      if (type === "trip") {
-        const rows = name ? filterByName(perTrip, name) : perTrip;
-        return res.json({ totals: { trips: computeMoneyTotals(rows) }, perEvent: { trips: rows } });
-      }
-      if (type === "workshop") {
-        const rows = name ? filterByName(perWorkshop, name) : perWorkshop;
-        return res.json({ totals: { workshops: computeMoneyTotals(rows) }, perEvent: { workshops: rows } });
-      }
-      if (type === "gymSession") {
-        return res.json({ totals: { gymSessions: { items: 0, revenue: 0 } }, perEvent: { gymSessions: [] } });
-      }
-    }
-
-    const totals = {
-      bazaars: computeMoneyTotals(perBazaar),
-      platformBooths: computeMoneyTotals(perPlatform),
-      trips: computeMoneyTotals(perTrip),
-      workshops: computeMoneyTotals(perWorkshop),
-      gymSessions: { items: 0, revenue: 0 },
-    };
-    totals.overallRevenue = totals.bazaars.revenue + totals.platformBooths.revenue + totals.trips.revenue + totals.workshops.revenue;
-
-    return res.json({ totals, perEvent: { bazaars: perBazaar, platformBooths: perPlatform, trips: perTrip, workshops: perWorkshop, gymSessions: [] } });
-  } catch (err) {
-    next(err);
+  const trip_sales = [];
+  for(const trip of trips){
+    trip_sales.push({ type: "Trip", name: trip.name, start: trip.startTime, end: trip.endTime, attendees: trip.confirmed_participants, revenue: trip.confirmed_participants * trip.price });
   }
+
+  const workshop_sales = [];
+  for(const workshop of workshops){
+    workshop_sales.push({ type: "Workshop", name: workshop.name, start: workshop.startTime, end: workshop.endTime, attendees: workshop.confirmed_participants, revenue: workshop.confirmed_participants * workshop.price });
+  }
+
+  const bazaar_sales = [];
+  for(const bazaar of bazaars){
+    bazaar_sales.push({ type: "Bazaar", name: bazaar.name, start: bazaar.start_date, end: bazaar.end_date, attendees: "-", revenue: 0 });
+  }
+  for (const invoice of bazaar_invoices) {
+    const row = bazaar_sales.find(b => b.name === invoice.name);
+    if (row) {
+      row.revenue += Number(invoice.fee) || 0;
+    }
+  }
+  
+  const booth_sales = [];
+  for(const booth of booths){
+    booth_sales.push({ type: "Platform Booth", name: booth.name, start: booth.start_date, end: booth.end_date, attendees: "-", revenue: 0 });
+  }
+  for (const invoice of booth_invoices) {
+    const row = booth_sales.find(b => b.name === invoice.name);
+    if (row) {
+      row.revenue += Number(invoice.fee) || 0;
+    }
+  }
+
+  const gym_sales = [];
+  for(const gym of gyms){
+    gym_sales.push({ type: "Gym Session", name: gym.type, start: gym.dateTime, end: gym.dateTime, attendees: gym.participants, revenue: 0 });
+  }
+
+  const conference_sales = [];
+  for(const conference of conferences){
+    conference_sales.push({ type: "Conference", name: conference.name, start: conference.startDate, end: conference.endDate, attendees: "-", revenue: 0 });
+  }
+
+  return res.status(200).json({ Trips: trip_sales, Workshops: workshop_sales, Bazaars: bazaar_sales, Booths: booth_sales, Gyms: gym_sales, Conferences: conference_sales });
+
 }
 
 export async function nameSuggestions(req, res, next) {
