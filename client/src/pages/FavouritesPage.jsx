@@ -65,7 +65,7 @@ export default function FavoritesPage() {
 
   return (
     <div style={styles.page}>
-      <h1 style={styles.title}>Your Favorite Events ❤️</h1>
+      <h1 style={styles.title}>Your Favorite Events</h1>
       <button onClick={() => navigate(-1)}>Back</button>
 
       {loading && <p style={styles.message}>Loading favorites...</p>}
