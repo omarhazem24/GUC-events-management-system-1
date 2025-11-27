@@ -184,10 +184,16 @@ export default function MyRegisteredEvents() {
 
       {/* ✅ Checkbox filters */}
       <div className="filters-row">
-        <button className={`trips-btn ${showUpcoming ? "primary" : ""}`} onClick={() => setShowUpcoming(prev => !prev)}>
+        <button
+          className={`trips-btn ${showUpcoming ? "primary" : ""}`}
+          onClick={() => setShowUpcoming((prev) => !prev)}
+        >
           <span className="filter-label">Upcoming</span>
         </button>
-        <button className={`trips-btn ${showPast ? "primary" : ""}`} onClick={() => setShowPast(prev => !prev)}>
+        <button
+          className={`trips-btn ${showPast ? "primary" : ""}`}
+          onClick={() => setShowPast((prev) => !prev)}
+        >
           <span className="filter-label">Past</span>
         </button>
       </div>
@@ -207,7 +213,8 @@ export default function MyRegisteredEvents() {
                   const end = new Date(event.endTime || event.endDate);
                   const isPast = end < now;
                   const hasRated = event.ratings?.some(
-                    (r) => r.created_by === user.email
+                    (r) =>
+                      r.created_by === user.first_name + " " + user.last_name
                   );
                   const start = new Date(event.startTime || event.startDate);
                   const started = start < now;
