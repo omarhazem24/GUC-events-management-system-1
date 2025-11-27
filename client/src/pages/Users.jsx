@@ -55,61 +55,63 @@ export default function Users() {
       <div className="create">
         {message && <p className="trips-alert">{message}</p>}
 
-        <table className="users-table">
-          <thead>
-            <tr>
-              <th>Email</th>
-              <th>First Name</th>
-              <th>Last Name</th>
-              <th>Role</th>
-              <th>Reg ID</th>
-              <th>Company Name</th>
-              <th>Status</th>
-              <th>Verified</th>
-              <th>Actions</th> {/* Added column header for button */}
-            </tr>
-          </thead>
-
-          <tbody>
-            {users.map((u) => (
-              <tr key={u._id}>
-                <td>{u.email}</td>
-
-                {/* Show only email and company_name for Vendors */}
-                {u.role !== "Vendor" ? (
-                  <>
-                    <td>{u.first_name || "-"}</td>
-                    <td>{u.last_name || "-"}</td>
-                    <td>{u.role || "-"}</td>
-                    <td>{u.reg_id || "-"}</td>
-                    <td>-</td>
-                    <td>{u.state || "-"}</td>
-                    <td>{u.verified || "-"}</td>
-                  </>
-                ) : (
-                  <>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>{u.role || "-"}</td>
-                    <td>-</td>
-                    <td>{u.company_name || "-"}</td>
-                    <td>{u.state || "-"}</td>
-                    <td>{u.verified || "-"}</td>
-                  </>
-                )}
-
-                <td>
-                  <button
-                    onClick={() => blockUser({ id: u._id })}
-                    className="block-btn"
-                  >
-                    Block
-                  </button>
-                </td>
+        <div style={{ overflowX: "auto" }}>
+          <table className="users-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Role</th>
+                <th>Reg ID</th>
+                <th>Company Name</th>
+                <th>Status</th>
+                <th>Verified</th>
+                <th>Actions</th> {/* Added column header for button */}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {users.map((u) => (
+                <tr key={u._id}>
+                  <td>{u.email}</td>
+
+                  {/* Show only email and company_name for Vendors */}
+                  {u.role !== "Vendor" ? (
+                    <>
+                      <td>{u.first_name || "-"}</td>
+                      <td>{u.last_name || "-"}</td>
+                      <td>{u.role || "-"}</td>
+                      <td>{u.reg_id || "-"}</td>
+                      <td>-</td>
+                      <td>{u.state || "-"}</td>
+                      <td>{u.verified || "-"}</td>
+                    </>
+                  ) : (
+                    <>
+                      <td>-</td>
+                      <td>-</td>
+                      <td>{u.role || "-"}</td>
+                      <td>-</td>
+                      <td>{u.company_name || "-"}</td>
+                      <td>{u.state || "-"}</td>
+                      <td>{u.verified || "-"}</td>
+                    </>
+                  )}
+
+                  <td>
+                    <button
+                      onClick={() => blockUser({ id: u._id })}
+                      className="block-btn"
+                    >
+                      Block
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

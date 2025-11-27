@@ -84,30 +84,6 @@ async function sendNotificationEmail(email, isAccepted) {
   }
 }
 
-<<<<<<< HEAD
-async function sendPaymentReciptEmail(email, invoice) {
-  try {
-    const pdf = await buildReceiptPDF(invoice);
-    await transporter3.sendMail({
-      from: process.env.OFFICIAL_EMAIL,
-      to: email,
-      subject: "Your Payment Receipt",
-      text: `Your payment of ${invoice.fee} L.E has been received. Please find a payment receipt attached. Thank you for your prompt payment.`,
-      attachments: [
-        {
-          filename: `receipt-${invoice._id || "invoice"}.pdf`,
-          content: pdf,
-          contentType: "application/pdf",
-        },
-      ],
-    });
-  } catch (err) {
-    return {
-      message:
-        "An error occurred while sending payment receipt email, please contact an admin",
-    };
-  }
-=======
 async function sendPaymentReciptEmail(email, invoice){
     try {
         const pdf = await buildReceiptPDF(invoice);
@@ -127,7 +103,6 @@ async function sendPaymentReciptEmail(email, invoice){
     } catch (err) {
         return { message : "An error occurred while sending payment receipt email, please contact an admin" }
     }
->>>>>>> 3cea71c ([fix] fixed attendee report and sales report in events page)
 }
 
 async function sendQRCodeEmail(email, qrCodes) {

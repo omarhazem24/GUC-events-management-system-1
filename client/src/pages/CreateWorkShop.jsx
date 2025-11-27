@@ -177,20 +177,59 @@ const CreateWorkShop = () => {
 
         <div className="form-row">
           <label>Professors</label>
-          <div className="professor-list">
+          <div style={{ 
+            display: "flex", 
+            flexDirection: "column", 
+            gap: 12, 
+            padding: "12px",
+            background: "var(--panel)",
+            border: "1px solid var(--border)",
+            borderRadius: "8px",
+            maxHeight: "300px",
+            overflowY: "auto"
+          }}>
             {professors.length > 0 ? (
               professors.map((prof) => (
-                <label key={prof._id} className="professor-item">
+                <label 
+                  key={prof._id} 
+                  style={{ 
+                    display: "flex", 
+                    alignItems: "center", 
+                    gap: 10, 
+                    color: "var(--text)",
+                    cursor: "pointer",
+                    padding: "8px",
+                    borderRadius: "6px",
+                    transition: "background 0.15s ease"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.background = "var(--card-hover)"}
+                  onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                >
                   <input
                     type="checkbox"
                     checked={selectedProfessors.includes(prof.email)}
                     onChange={() => handleProfessorSelect(prof.email)}
+                    style={{ 
+                      width: "18px", 
+                      height: "18px", 
+                      cursor: "pointer",
+                      accentColor: "var(--accent)",
+                      flexShrink: 0,
+                      margin: 0
+                    }}
                   />
-                  {prof.first_name} {prof.last_name} ({prof.email})
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 500 }}>
+                      {prof.first_name} {prof.last_name}
+                    </span>
+                    <span style={{ color: "var(--muted)", fontSize: "14px" }}>
+                      ({prof.email})
+                    </span>
+                  </div>
                 </label>
               ))
             ) : (
-              <p>No professors found</p>
+              <p style={{ color: "var(--muted)", margin: 0 }}>No professors found</p>
             )}
           </div>
         </div>

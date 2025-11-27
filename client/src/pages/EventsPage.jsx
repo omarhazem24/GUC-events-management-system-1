@@ -427,10 +427,55 @@ export default function EventsPage() {
                           setShowFeedback={setShowFeedback}
                           setSelectedEvent={setSelectedEvent}
                           loadAllEvents={() => loadAllEvents()}
+                          showFeedbackButton={false}
                         />
                       </div>
 
                       <div className="trip-actions">
+                        <button
+                          className="trips-btn primary"
+                          onClick={() => {
+                            setShowFeedback(true);
+                            setSelectedEvent(ev);
+                          }}
+                        >
+                          View Feedback
+                        </button>
+                        
+                        {user.role === "Events Office" && (() => {
+                          const eventType = (ev.event_type || ev.type || "").toLowerCase();
+                          let endDate = null;
+                          
+                          if (eventType.includes("trip")) endDate = ev.endTime;
+                          else if (eventType.includes("workshop") || eventType.includes("conference")) endDate = ev.endDate;
+                          else if (eventType.includes("bazaar") || eventType.includes("booth")) endDate = ev.end_date;
+                          else if (eventType.includes("gym")) endDate = ev.dateTime;
+                          
+                          if (endDate && new Date() > new Date(endDate) && !ev.archived) {
+                            const typeMap = {
+                              trip: "trip",
+                              workshop: "workshop",
+                              bazaar: "bazaar",
+                              conference: "conference",
+                              booth: "platform booth",
+                              platform: "platform booth",
+                              gym: "gym session"
+                            };
+                            
+                            const archiveType = Object.keys(typeMap).find(key => eventType.includes(key));
+                            
+                            return (
+                              <button
+                                className="trips-btn"
+                                onClick={() => { archiveEvent({ id: ev._id, type: typeMap[archiveType] || eventType }); loadAllEvents(); }}
+                              >
+                                Archive
+                              </button>
+                            );
+                          }
+                          return null;
+                        })()}
+
                         {showRegisterUI && !registered && (
                             <>
                               <button className={`trips-btn ${full ? "disabled" : "primary"}`} disabled={full} onClick={ () => { setRegisterModalEvent(ev); setShowRegisterModal(true); }}>
@@ -439,12 +484,12 @@ export default function EventsPage() {
                               { full && <span className="full-note">Event is full</span> } 
                             </>
                         )}
+                        
                         { !["Events Office", "Vendor", "Admin"].includes(user.role) && (
                           <button
                             className="trips-btn secondary"
                             onClick={() => handleAddToFav(ev)}
                             disabled={actionLoading}
-                            style={{ marginLeft: "8px" }}
                           >
                             Add to Favorites
                           </button>
@@ -515,7 +560,7 @@ export default function EventsPage() {
 // --------------------
 // EventDetails component (placeholder)
 // --------------------
-function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllEvents }) {
+function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllEvents, showFeedbackButton = true }) {
   const t = (event.event_type || event.type || "").toLowerCase();
   if (t.includes("trip")) {
     return (
@@ -550,23 +595,6 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
             ? new Date(event.regestirationDeadline).toLocaleDateString()
             : "-"}
         </p>
-        <button
-          className="trips-btn primary"
-          onClick={() => {
-            setShowFeedback(true);
-            setSelectedEvent(event);
-          }}
-        >
-          View Feedback
-        </button>
-        {user.role === "Events Office" && new Date() > new Date(event.endTime) && !event.archived && (
-            <button
-              className="trips-btn"
-              onClick={() => { archiveEvent({ id: event._id, type: "trip" }); loadAllEvents(); } }
-            >
-              Archive
-            </button>
-          )}
       </>
     );
   } else if (t.includes("workshop")) {
@@ -604,24 +632,6 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
           <strong>Capacity:</strong> {event.attendees?.length ?? 0} /{" "}
           {event.capacity ?? "-"}
         </p>
-        <button
-          className="trips-btn primary"
-          onClick={() => {
-            setShowFeedback(true);
-            setSelectedEvent(event);
-          }}
-        >
-          View Feedback
-        </button>
-        {user.role === "Events Office" &&
-          new Date() > new Date(event.endDate) && !event.archived && (
-            <button
-              className="trips-btn"
-              onClick={() => { archiveEvent({ id: event._id, type: "workshop" }); loadAllEvents(); }}
-            >
-              Archive
-            </button>
-          )}
       </>
     );
   } else if (t.includes("bazaar")) {
@@ -645,24 +655,6 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
           <strong>Vendors:</strong>{" "}
           {(event.attendees || []).map((p) => p.company_name + ", ")}
         </p>
-        <button
-          className="trips-btn primary"
-          onClick={() => {
-            setShowFeedback(true);
-            setSelectedEvent(event);
-          }}
-        >
-          View Feedback
-        </button>
-        {user.role === "Events Office" &&
-          new Date() > new Date(event.end_date) && !event.archived && (
-            <button
-              className="trips-btn"
-              onClick={() => { archiveEvent({ id: event._id, type: "bazaar" }); loadAllEvents(); }}
-            >
-              Archive
-            </button>
-          )}
       </>
     );
   } else if (t.includes("conference")) {
@@ -699,26 +691,6 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
             "-"
           )}
         </p>
-        <button
-          className="trips-btn primary"
-          onClick={() => {
-            setShowFeedback(true);
-            setSelectedEvent(event);
-          }}
-        >
-          View Feedback
-        </button>
-        {user.role === "Events Office" &&
-          new Date() > new Date(event.endDate) && !event.archived && (
-            <button
-              className="trips-btn"
-              onClick={() =>
-                { archiveEvent({ id: event._id, type: "conference" }); loadAllEvents(); }
-              }
-            >
-              Archive
-            </button>
-          )}
       </>
     );
   } else if (t.includes("gym")) {
@@ -741,26 +713,6 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
         <p>
           <strong>Max Participants:</strong> {event.maxParticipants ?? "-"}
         </p>
-        <button
-          className="trips-btn primary"
-          onClick={() => {
-            setShowFeedback(true);
-            setSelectedEvent(event);
-          }}
-        >
-          View Feedback
-        </button>
-        {user.role === "Events Office" &&
-          new Date() > new Date(event.dateTime) && !event.archived && (
-            <button
-              className="trips-btn"
-              onClick={() =>
-                { archiveEvent({ id: event._id, type: "gym session" }); loadAllEvents(); }
-              }
-            >
-              Archive
-            </button>
-          )}
       </>
     );
   } else if (t.includes("platform") || t.includes("booth")) {
@@ -785,26 +737,6 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
         <p>
           <strong>Status:</strong> {event.status}
         </p>
-        <button
-          className="trips-btn primary"
-          onClick={() => {
-            setShowFeedback(true);
-            setSelectedEvent(event);
-          }}
-        >
-          View Feedback
-        </button>
-        {user.role === "Events Office" &&
-          new Date() > new Date(event.end_date) && !event.archived && (
-            <button
-              className="trips-btn"
-              onClick={() =>
-                { archiveEvent({ id: event._id, type: "platform booth" }); loadAllEvents(); }
-              }
-            >
-              Archive
-            </button>
-          )}
       </>
     );
   }
