@@ -184,22 +184,12 @@ export default function MyRegisteredEvents() {
 
       {/* ✅ Checkbox filters */}
       <div className="filters-row">
-        <label className={`filter-pill ${showUpcoming ? "active" : ""}`}>
-          <input
-            type="checkbox"
-            checked={showUpcoming}
-            onChange={(e) => setShowUpcoming(e.target.checked)}
-          />
+        <button className={`trips-btn ${showUpcoming ? "primary" : ""}`} onClick={() => setShowUpcoming(prev => !prev)}>
           <span className="filter-label">Upcoming</span>
-        </label>
-        <label className={`filter-pill ${showPast ? "active" : ""}`}>
-          <input
-            type="checkbox"
-            checked={showPast}
-            onChange={(e) => setShowPast(e.target.checked)}
-          />
+        </button>
+        <button className={`trips-btn ${showPast ? "primary" : ""}`} onClick={() => setShowPast(prev => !prev)}>
           <span className="filter-label">Past</span>
-        </label>
+        </button>
       </div>
 
       {events.trips.length === 0 && events.workshops.length === 0 ? (
@@ -330,7 +320,7 @@ export default function MyRegisteredEvents() {
 
                         {/* ✅ Add Rating button for past events */}
                         {isPast && (
-                          <div>
+                          <>
                             {/* Show Add Rating ONLY IF user did NOT rate before */}
                             {!hasRated && (
                               <button
@@ -354,7 +344,7 @@ export default function MyRegisteredEvents() {
                             >
                               View Feedback
                             </button>
-                          </div>
+                          </>
                         )}
                       </div>
 

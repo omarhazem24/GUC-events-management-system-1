@@ -44,6 +44,12 @@ export default function StaffDashboard() {
             </button>
           )}
           <button
+            className="trips-btn ghost"
+            onClick={() => navigate("/my-registered-events")}
+          >
+            My Registered Events
+          </button>
+          <button
             onClick={() => navigate("/getUserNotifications")}
             className="trips-btn ghost"
           >
