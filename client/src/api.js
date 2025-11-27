@@ -129,44 +129,43 @@ export const createNotification = (data) =>
 export const getAttendeesReport = (params) =>
   API.get("/reports/attendees", { params });
 
-export const getSalesReport = (params) =>
-  API.get("/reports/sales", { params });
+export const getSalesReport = (params) => API.get("/reports/sales", { params });
 
 export const getNameSuggestions = (params) =>
   API.get("/user/name-suggestions", { params });
 
 // Exports / binary downloads
 export const exportRegistrations = (params) =>
-  API.get("/reports/export-registrations", { 
-    params, 
+  API.get("/reports/export-registrations", {
+    params,
     responseType: "blob",
-    timeout: 30000 // 30 second timeout for large files
+    timeout: 30000, // 30 second timeout for large files
   });
 
 export const getEventQr = (params) =>
-  API.get("/reports/qr", { 
-    params, 
-    responseType: "blob" 
+  API.get("/reports/qr", {
+    params,
+    responseType: "blob",
   });
 
 export const getEventQrPdf = (params) =>
-  API.get("/reports/qr-pdf", { 
-    params, 
-    responseType: "blob" 
+  API.get("/reports/qr-pdf", {
+    params,
+    responseType: "blob",
   });
 
 // Events Office Tools API endpoints
 export const exportToXLSX = (params) =>
-  API.get("/reports/export-xlsx", { 
-    params, 
+  API.get("/reports/export-xlsx", {
+    params,
     responseType: "blob",
-    timeout: 30000 // 30 second timeout for large files
+    timeout: 30000, // 30 second timeout for large files
   });
 
 export const generateQRCode = (params) =>
-  API.get("/reports/generate-qr", { 
-    params, 
-    responseType: "blob" 
+  API.get("/reports/generate-qr", {
+    params,
+    responseType: "blob",
   });
 
 export const blockUser = (data) => API.post("/user/blockUser", data);
@@ -206,7 +205,8 @@ export const payWithCard = (data) => API.post("/user-payments/stripe", data);
 
 export const payWithWallet = (data) => API.post("/user-payments/wallet", data);
 
-export const refundEventPayment = (data) => API.post("/user-payments/refund", data);
+export const refundEventPayment = (data) =>
+  API.post("/user-payments/refund", data);
 
 export const getAllEvents = () => API.get("/user/all-events");
 
