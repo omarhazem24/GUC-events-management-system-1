@@ -25,6 +25,7 @@ import {
   rateEvent,
   register,
   rejectLoyaltyProgram,
+  setRestriction,
   updateEmail,
   verifyEmail,
   viewMyRegisteredEvents,
@@ -62,5 +63,6 @@ router.post("/post-comment", postComment);
 router.post("/wallet", viewWallet);
 router.get("/all-events", getAllEvents);
 router.post("/delete-comment", deleteComment);
+router.post("/restrict", setRestriction);
 
 export default router;

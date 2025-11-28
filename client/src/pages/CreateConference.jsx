@@ -8,7 +8,12 @@ export default function ConferenceForm() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [allowedRoles, setAllowedRoles] = useState(['Student', 'Staff', 'Professor', 'TA']);
+  const [allowedRoles, setAllowedRoles] = useState([
+    "Student",
+    "Staff",
+    "Professor",
+    "TA",
+  ]);
   const [formData, setFormData] = useState({
     name: "",
     startDate: "",
@@ -24,7 +29,7 @@ export default function ConferenceForm() {
   });
 
   useEffect(() => {
-    if(!user) return;
+    if (!user) return;
     if (id) {
       getConference(id).then((res) => {
         setFormData(res.data.conference);
@@ -55,8 +60,12 @@ export default function ConferenceForm() {
       <header className="trips-header">
         <h1>{id ? "Edit Conference" : "Create Conference"}</h1>
         <nav>
-          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
-          <button className="trips-btn primary" type="submit" form="conf-form">{id ? "Update" : "Create"}</button>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>
+            Back
+          </button>
+          <button className="trips-btn primary" type="submit" form="conf-form">
+            {id ? "Update" : "Create"}
+          </button>
         </nav>
       </header>
       <form id="conf-form" onSubmit={handleSubmit} className="create">
@@ -138,8 +147,8 @@ export default function ConferenceForm() {
           onChange={handleChange}
           placeholder="Extra Resources"
         />
-        
-        <label>Allowed Roles (who can register):</label>
+
+        {/* <label>Allowed Roles (who can register):</label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           {['Student', 'Staff', 'Professor', 'TA'].map(role => (
             <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
@@ -158,8 +167,8 @@ export default function ConferenceForm() {
               <span>{role}</span>
             </label>
           ))}
-        </div>
-        
+        </div> */}
+
         <div className="trip-actions">
           <button
             type="button"

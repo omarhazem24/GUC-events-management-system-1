@@ -1312,3 +1312,126 @@ export async function deleteComment(req, res, next) {
     next(err);
   }
 }
+
+export async function setRestriction(req, res, next) {
+  try {
+    const { event_type, id, roles } = req.body;
+
+    if (!event_type || !id || !roles) {
+      return res.status(400).json({ message: "Missing parameters" });
+    }
+
+    switch (event_type) {
+      case "Bazaar": {
+        const bazaar = await Bazaar.findById(id);
+
+        if (bazaar) {
+          await Bazaar.updateOne(
+            { _id: id },
+            { $set: { allowedRoles: roles } }
+          );
+        } else {
+          await Bazaar.create({
+            _id: id,
+            allowedRoles: roles,
+          });
+        }
+        break;
+      }
+
+      case "Conference": {
+        const conf = await conference.findById(id);
+
+        if (conf) {
+          await conference.updateOne(
+            { _id: id },
+            { $set: { allowedRoles: roles } }
+          );
+        } else {
+          await conference.create({
+            _id: id,
+            allowedRoles: roles,
+          });
+        }
+        break;
+      }
+
+      case "Trip": {
+        const trip = await Trip.findById(id);
+
+        if (trip) {
+          await Trip.updateOne({ _id: id }, { $set: { allowedRoles: roles } });
+        } else {
+          await Trip.create({
+            _id: id,
+            allowedRoles: roles,
+          });
+        }
+        break;
+      }
+
+      case "Workshop": {
+        const workshop = await workShop.findById(id);
+
+        if (workshop) {
+          await workShop.updateOne(
+            { _id: id },
+            { $set: { allowedRoles: roles } }
+          );
+        } else {
+          await workShop.create({
+            _id: id,
+            allowedRoles: roles,
+          });
+        }
+        break;
+      }
+
+      case "Gym Session": {
+        const session = await GymSession.findById(id);
+
+        if (session) {
+          await GymSession.updateOne(
+            { _id: id },
+            { $set: { allowedRoles: roles } }
+          );
+        } else {
+          await GymSession.create({
+            _id: id,
+            allowedRoles: roles,
+          });
+        }
+        break;
+      }
+
+      case "Platform Booth": {
+        const booth = await PlatformApplication.findById(id);
+
+        if (booth) {
+          await PlatformApplication.updateOne(
+            { _id: id },
+            { $set: { allowedRoles: roles } }
+          );
+        } else {
+          await PlatformApplication.create({
+            _id: id,
+            allowedRoles: roles,
+          });
+        }
+        break;
+      }
+
+      default: {
+        return res.status(400).json({ message: "Invalid event_type" });
+      }
+    }
+
+    res.status(200).json({
+      message: "Restriction updated successfully",
+      roles,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error", err });
+  }
+}

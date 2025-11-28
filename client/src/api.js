@@ -182,6 +182,7 @@ export const approveLoyaltyProgram = (data) =>
 export const rejectLoyaltyProgram = (data) =>
   API.post("/user/reject-loyalty-program", data);
 export const rateEvent = (data) => API.post("/user/rateEvent", data);
+export const setRestriction = (data) => API.post("/user/restrict", data);
 export const addToFav = (data) => API.post("/user/add-to-fav", data);
 export const getFavEvents = (data) => API.post("/user/get-fav-events", data);
 export const postComment = (data) => API.post("/user/post-comment", data);
@@ -224,7 +225,9 @@ export const getPoll = (id) => API.get(`/polls/${id}`);
 export const createPoll = (data) => API.post("/polls", data);
 export const voteOnPoll = (data) => API.post("/polls/vote", data);
 export const closePoll = (id) => API.post(`/polls/${id}/close`);
-export const getPendingBoothApplications = () => API.get("/polls/pending-applications");
-export const sendCertificates = (data) => API.post("/send-workshop-certificates", data);
+export const getPendingBoothApplications = () =>
+  API.get("/polls/pending-applications");
+export const sendCertificates = (data) =>
+  API.post("/send-workshop-certificates", data);
 
 export default API;

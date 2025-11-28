@@ -1,19 +1,20 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   addToFav,
   archiveEvent,
   attendWorkshop,
   getAllEvents,
+  getGymSessions,
+  getSalesReport,
   logoutUser,
   participateTrip,
-  getAttendeesReport,
-  getSalesReport,
-  getNameSuggestions,
-  getGymSessions
+  setRestriction,
 } from "../api.js";
 import FeedbackModal from "../components/Feedback.jsx";
 import RegisterModal from "../components/RegisterModal";
+import RestrictAccessModal from "../components/RestrictAccessModal";
+
 import "../css/EventsPage.css";
 import "../css/Trips.css";
 import "../css/Users.css";
@@ -43,6 +44,9 @@ export default function EventsPage() {
   const [filters, setFilters] = useState([]); // values like "Workshop", "Trip", ...
   const [upcomingOnly, setUpcomingOnly] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+
+  const [showAccessModal, setShowAccessModal] = useState(false);
+  const [AccessModalEvent, setAccessModalEvent] = useState(null);
 
   // UI state
   const [expandedId, setExpandedId] = useState(null);
@@ -79,23 +83,30 @@ export default function EventsPage() {
   };
 
   const goToDashboard = () => {
-    switch(user.role){
-      case "Admin": navigate("/admin");
+    switch (user.role) {
+      case "Admin":
+        navigate("/admin");
         break;
-      case "Events Office": navigate("/event-office-dashboard");
+      case "Events Office":
+        navigate("/event-office-dashboard");
         break;
-      case "Student": navigate("/student-dashboard");
+      case "Student":
+        navigate("/student-dashboard");
         break;
-      case "Professor": navigate("/professor");
+      case "Professor":
+        navigate("/professor");
         break;
-      case "TA": navigate("/TADashboard");
+      case "TA":
+        navigate("/TADashboard");
         break;
-      case "Staff": navigate("/StaffDashboard");
+      case "Staff":
+        navigate("/StaffDashboard");
         break;
-      default: navigate("/");
+      default:
+        navigate("/");
         break;
     }
-  }
+  };
 
   function flattenGroupedEvents(grouped) {
     // grouped is an object: { Workshop: [...], Trip: [...], ... }
@@ -175,7 +186,15 @@ export default function EventsPage() {
       setGymSessions(sessions.data || []);
       const grouped = res.data || {};
       setRawGroupedEvents(grouped);
-      setEvents(flattenGroupedEvents(grouped));
+      const flattened_events = flattenGroupedEvents(grouped);
+      if (!["Admin", "Events Office"].includes(user.role)) {
+        const filteredEvents = flattened_events.filter((event) =>
+          event.allowedRoles?.includes(user.role)
+        );
+        setEvents(filteredEvents);
+      } else {
+        setEvents(flattened_events);
+      }
     } catch (err) {
       console.error("loadAllEvents error", err);
       setMessage("Failed to load events.");
@@ -183,11 +202,16 @@ export default function EventsPage() {
       setLoading(false);
     }
   }
-  
+
   // Small helpers used by the event list UI to avoid runtime errors
   function eventIsFull(ev) {
     if (!ev) return false;
-    const cap = ev.capacity || ev.max_participants || ev.maxParticipants || ev.max || null;
+    const cap =
+      ev.capacity ||
+      ev.max_participants ||
+      ev.maxParticipants ||
+      ev.max ||
+      null;
     const registered = (ev.participants || ev.attendees || []).length || 0;
     if (!cap) return false;
     return registered >= cap;
@@ -230,16 +254,23 @@ export default function EventsPage() {
       setShowRegisterModal(false);
       return;
     }
-    
+
     // Check if user's role is allowed
-    if (RegisterModalEvent.allowedRoles && RegisterModalEvent.allowedRoles.length > 0) {
+    if (
+      RegisterModalEvent.allowedRoles &&
+      RegisterModalEvent.allowedRoles.length > 0
+    ) {
       if (!RegisterModalEvent.allowedRoles.includes(user.role)) {
-        setMessage(`This event is restricted to: ${RegisterModalEvent.allowedRoles.join(", ")}`);
+        setMessage(
+          `This event is restricted to: ${RegisterModalEvent.allowedRoles.join(
+            ", "
+          )}`
+        );
         setShowRegisterModal(false);
         return;
       }
     }
-    
+
     setActionLoading(true);
     setMessage("");
     try {
@@ -270,12 +301,17 @@ export default function EventsPage() {
   };
 
   const filteredEvents = sortedEvents.filter((ev) => {
-
     const name = ev.name.toLowerCase();
 
-    const professorNames = (ev.professors || []).map((p) => `${p.first_name} ${p.last_name || ""}`).join(" ").toLowerCase();
+    const professorNames = (ev.professors || [])
+      .map((p) => `${p.first_name} ${p.last_name || ""}`)
+      .join(" ")
+      .toLowerCase();
 
-    const matchesSearch = !searchText || name.includes(searchText.toLowerCase()) || professorNames.includes(searchText.toLowerCase());
+    const matchesSearch =
+      !searchText ||
+      name.includes(searchText.toLowerCase()) ||
+      professorNames.includes(searchText.toLowerCase());
 
     const matchesType = filters.length === 0 || filters.includes(ev.event_type);
 
@@ -284,22 +320,20 @@ export default function EventsPage() {
 
       if (!start) return false;
       return new Date(start) > new Date();
-
     })();
 
     const matchesUpcoming = !upcomingOnly || isUpcoming;
 
     const isArchived = ev.archived === true;
-    const matchesArchived = user?.role === "Events Office" ? (showArchived ? isArchived : !isArchived) : !isArchived;
+    const matchesArchived =
+      user?.role === "Events Office"
+        ? showArchived
+          ? isArchived
+          : !isArchived
+        : !isArchived;
 
-    return (
-      matchesSearch &&
-      matchesType &&
-      matchesUpcoming &&
-      matchesArchived
-    );
+    return matchesSearch && matchesType && matchesUpcoming && matchesArchived;
   });
-
 
   // ---------------------------
   // Render
@@ -317,7 +351,7 @@ export default function EventsPage() {
               My Registered Events
             </button>
           )}
-          
+
           <button className="trips-btn ghost" onClick={() => goToDashboard()}>
             Dashboard
           </button>
@@ -342,34 +376,48 @@ export default function EventsPage() {
 
           <div className="filters-row">
             {EVENT_TYPE_KEYS.map((t) => (
-                <button className={`trips-btn ${filters.includes(t.slice(0, -1)) ? "primary" : ""}`} onClick={() => handleToggleFilter(t)}>
-                  <span className="filter-label">{t}</span>
-                </button>
+              <button
+                className={`trips-btn ${
+                  filters.includes(t.slice(0, -1)) ? "primary" : ""
+                }`}
+                onClick={() => handleToggleFilter(t)}
+              >
+                <span className="filter-label">{t}</span>
+              </button>
             ))}
-            <button className={`trips-btn ${upcomingOnly ? "primary" : ""}`} onClick={() => setUpcomingOnly((v) => !v) }>
+            <button
+              className={`trips-btn ${upcomingOnly ? "primary" : ""}`}
+              onClick={() => setUpcomingOnly((v) => !v)}
+            >
               <span className="filter-label">Upcoming only</span>
             </button>
             {user?.role === "Events Office" && (
-            <button className={`trips-btn ${showArchived ? "primary" : ""}`} onClick={() => setShowArchived((v) => !v)} >
-              <span className="filter-label">Show Archived</span>
-            </button>
+              <button
+                className={`trips-btn ${showArchived ? "primary" : ""}`}
+                onClick={() => setShowArchived((v) => !v)}
+              >
+                <span className="filter-label">Show Archived</span>
+              </button>
             )}
             <button
-              className={"trips-btn primary"} style={{ marginTop: "10px"}}
+              className={"trips-btn primary"}
+              style={{ marginTop: "10px" }}
               onClick={() => setSortAscending((v) => !v)}
             >
               Sorting by Date: {sortAscending ? "Ascending" : "Descending"}
             </button>
-            
           </div>
         </section>
 
         {/* Attendees summary (totals only) */}
-        { (user.role === "Events Office" || user.role === "Admin") && <EventsAttendees events={events.concat(gymSessions)}/>}
+        {(user.role === "Events Office" || user.role === "Admin") && (
+          <EventsAttendees events={events.concat(gymSessions)} />
+        )}
 
         {/* Sales summary */}
-        { (user.role === "Events Office" || user.role === "Admin") && <SalesReport />}
-
+        {(user.role === "Events Office" || user.role === "Admin") && (
+          <SalesReport />
+        )}
 
         {message && <div className="trips-alert">{message}</div>}
 
@@ -441,51 +489,124 @@ export default function EventsPage() {
                         >
                           View Feedback
                         </button>
-                        
-                        {user.role === "Events Office" && (() => {
-                          const eventType = (ev.event_type || ev.type || "").toLowerCase();
-                          let endDate = null;
-                          
-                          if (eventType.includes("trip")) endDate = ev.endTime;
-                          else if (eventType.includes("workshop") || eventType.includes("conference")) endDate = ev.endDate;
-                          else if (eventType.includes("bazaar") || eventType.includes("booth")) endDate = ev.end_date;
-                          else if (eventType.includes("gym")) endDate = ev.dateTime;
-                          
-                          if (endDate && new Date() > new Date(endDate) && !ev.archived) {
-                            const typeMap = {
-                              trip: "trip",
-                              workshop: "workshop",
-                              bazaar: "bazaar",
-                              conference: "conference",
-                              booth: "platform booth",
-                              platform: "platform booth",
-                              gym: "gym session"
-                            };
-                            
-                            const archiveType = Object.keys(typeMap).find(key => eventType.includes(key));
-                            
-                            return (
-                              <button
-                                className="trips-btn"
-                                onClick={() => { archiveEvent({ id: ev._id, type: typeMap[archiveType] || eventType }); loadAllEvents(); }}
-                              >
-                                Archive
-                              </button>
-                            );
-                          }
-                          return null;
-                        })()}
+
+                        {user.role === "Events Office" && (
+                          <>
+                            {/* Button that opens the modal */}
+                            <button
+                              className="trips-btn"
+                              onClick={() => {
+                                setAccessModalEvent(ev);
+                                setShowAccessModal(true);
+                              }}
+                            >
+                              Restrict Access
+                            </button>
+
+                            {/* The modal */}
+                            <RestrictAccessModal
+                              show={showAccessModal}
+                              event={AccessModalEvent}
+                              onClose={() => setShowAccessModal(false)}
+                              onConfirm={(roles) => {
+                                console.log(AccessModalEvent.event_type);
+                                console.log(AccessModalEvent._id);
+                                console.log(roles);
+                                setRestriction({
+                                  event_type: AccessModalEvent.event_type,
+                                  id: AccessModalEvent._id,
+                                  roles: roles,
+                                });
+                                setShowAccessModal(false);
+                              }}
+                            />
+                          </>
+                        )}
+
+                        {user.role === "Events Office" &&
+                          (() => {
+                            const eventType = (
+                              ev.event_type ||
+                              ev.type ||
+                              ""
+                            ).toLowerCase();
+                            let endDate = null;
+
+                            if (eventType.includes("trip"))
+                              endDate = ev.endTime;
+                            else if (
+                              eventType.includes("workshop") ||
+                              eventType.includes("conference")
+                            )
+                              endDate = ev.endDate;
+                            else if (
+                              eventType.includes("bazaar") ||
+                              eventType.includes("booth")
+                            )
+                              endDate = ev.end_date;
+                            else if (eventType.includes("gym"))
+                              endDate = ev.dateTime;
+
+                            if (
+                              endDate &&
+                              new Date() > new Date(endDate) &&
+                              !ev.archived
+                            ) {
+                              const typeMap = {
+                                trip: "trip",
+                                workshop: "workshop",
+                                bazaar: "bazaar",
+                                conference: "conference",
+                                booth: "platform booth",
+                                platform: "platform booth",
+                                gym: "gym session",
+                              };
+
+                              const archiveType = Object.keys(typeMap).find(
+                                (key) => eventType.includes(key)
+                              );
+
+                              return (
+                                <button
+                                  className="trips-btn"
+                                  onClick={() => {
+                                    archiveEvent({
+                                      id: ev._id,
+                                      type: typeMap[archiveType] || eventType,
+                                    });
+                                    loadAllEvents();
+                                  }}
+                                >
+                                  Archive
+                                </button>
+                              );
+                            }
+                            return null;
+                          })()}
 
                         {showRegisterUI && !registered && (
-                            <>
-                              <button className={`trips-btn ${full ? "disabled" : "primary"}`} disabled={full} onClick={ () => { setRegisterModalEvent(ev); setShowRegisterModal(true); }}>
-                                Register
-                              </button>
-                              { full && <span className="full-note">Event is full</span> } 
-                            </>
+                          <>
+                            <button
+                              className={`trips-btn ${
+                                full ? "disabled" : "primary"
+                              }`}
+                              disabled={full}
+                              onClick={() => {
+                                setRegisterModalEvent(ev);
+                                setShowRegisterModal(true);
+                              }}
+                            >
+                              Register
+                            </button>
+                            {full && (
+                              <span className="full-note">Event is full</span>
+                            )}
+                          </>
                         )}
-                        
-                        { !["Events Office", "Vendor", "Admin"].includes(user.role) && (
+
+                        {!["Events Office", "Vendor", "Admin"].includes(
+                          user.role
+                        ) && (
                           <button
                             className="trips-btn secondary"
                             onClick={() => handleAddToFav(ev)}
@@ -560,7 +681,14 @@ export default function EventsPage() {
 // --------------------
 // EventDetails component (placeholder)
 // --------------------
-function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllEvents, showFeedbackButton = true }) {
+function EventDetails({
+  event,
+  user,
+  setShowFeedback,
+  setSelectedEvent,
+  loadAllEvents,
+  showFeedbackButton = true,
+}) {
   const t = (event.event_type || event.type || "").toLowerCase();
   if (t.includes("trip")) {
     return (
@@ -745,54 +873,54 @@ function EventDetails({ event, user, setShowFeedback, setSelectedEvent, loadAllE
 }
 
 function EventsAttendees({ events }) {
-	const [filters, setFilters] = useState({
-		from: "",
-		to: "",
-		type: "All",
-		query: ""
-	});
-	const [applied, setApplied] = useState(false);
+  const [filters, setFilters] = useState({
+    from: "",
+    to: "",
+    type: "All",
+    query: "",
+  });
+  const [applied, setApplied] = useState(false);
   const [showTable, setShowTable] = useState(false);
 
-	function getEventType(event) {
-		return event.event_type || "";
-	}
+  function getEventType(event) {
+    return event.event_type || "";
+  }
 
-	function getStartDate(event) {
-		switch (event.event_type) {
-			case "Bazaar":
-			case "Platform Booth":
-				return event.start_date;
-			case "Conference":
-			case "Workshop":
-				return event.startDate;
-			case "Trip":
-				return event.startTime;
-			case "Gym Session":
-				return event.dateTime;
-			default:
-				return null;
-		}
-	}
+  function getStartDate(event) {
+    switch (event.event_type) {
+      case "Bazaar":
+      case "Platform Booth":
+        return event.start_date;
+      case "Conference":
+      case "Workshop":
+        return event.startDate;
+      case "Trip":
+        return event.startTime;
+      case "Gym Session":
+        return event.dateTime;
+      default:
+        return null;
+    }
+  }
 
-	function getEndDate(event) {
-		if (event.event_type === "Gym Session") {
-			return event.dateTime;
-		}
+  function getEndDate(event) {
+    if (event.event_type === "Gym Session") {
+      return event.dateTime;
+    }
 
-		switch (event.event_type) {
-			case "Bazaar":
-			case "Platform Booth":
-				return event.end_date;
-			case "Conference":
-			case "Workshop":
-				return event.endDate;
-			case "Trip":
-				return event.endTime;
-			default:
-				return null;
-		}
-	}
+    switch (event.event_type) {
+      case "Bazaar":
+      case "Platform Booth":
+        return event.end_date;
+      case "Conference":
+      case "Workshop":
+        return event.endDate;
+      case "Trip":
+        return event.endTime;
+      default:
+        return null;
+    }
+  }
 
   function displayValue(value) {
     if (value === null || value === undefined || value === "") {
@@ -820,69 +948,87 @@ function EventsAttendees({ events }) {
     return event.name ?? "-";
   }
 
-	function getAttendeeCount(event) {
-		switch (event.event_type) {
-			case "Bazaar":
-				return event.attendee_count ?? 0;
-			case "Conference":
-				return event.attendees ?? 0;
-			case "Gym Session":
-				return event.participants?.length ?? 0;
-			case "Platform Booth":
-				return event.names?.length ?? 0;
-			case "Trip":
-			case "Workshop":
-				return event.confirmed_participants?.length ?? 0;
-			default:
-				return 0;
-		}
-	}
+  function getAttendeeCount(event) {
+    switch (event.event_type) {
+      case "Bazaar":
+        return event.attendee_count ?? 0;
+      case "Conference":
+        return event.attendees ?? 0;
+      case "Gym Session":
+        return event.participants?.length ?? 0;
+      case "Platform Booth":
+        return event.names?.length ?? 0;
+      case "Trip":
+      case "Workshop":
+        return event.confirmed_participants?.length ?? 0;
+      default:
+        return 0;
+    }
+  }
 
-	function applyFilters() {
-		setApplied(true);
-	}
+  function applyFilters() {
+    setApplied(true);
+  }
 
-	const filtered = applied
-		? events.filter((event) => {
-			const type = getEventType(event);
-			if (filters.type !== "All" && type !== filters.type) {
-				return false;
-			}
+  const filtered = applied
+    ? events.filter((event) => {
+        const type = getEventType(event);
+        if (filters.type !== "All" && type !== filters.type) {
+          return false;
+        }
 
-			if (filters.query && !event.name?.toLowerCase().includes(filters.query.toLowerCase())) {
-				return false;
-			}
+        if (
+          filters.query &&
+          !event.name?.toLowerCase().includes(filters.query.toLowerCase())
+        ) {
+          return false;
+        }
 
-			const start = new Date(getStartDate(event));
-			const end = new Date(getEndDate(event));
+        const start = new Date(getStartDate(event));
+        const end = new Date(getEndDate(event));
 
-			if (filters.from) {
-				const fromDate = new Date(filters.from);
-				if (start < fromDate) {
-					return false;
-				}
-			}
+        if (filters.from) {
+          const fromDate = new Date(filters.from);
+          if (start < fromDate) {
+            return false;
+          }
+        }
 
-			if (filters.to) {
-				const toDate = new Date(filters.to);
-				if (end > toDate) {
-					return false;
-				}
-			}
+        if (filters.to) {
+          const toDate = new Date(filters.to);
+          if (end > toDate) {
+            return false;
+          }
+        }
 
-			return true;
-		})
-		: [];
+        return true;
+      })
+    : [];
 
   const totalAttendees = filtered.reduce((sum, event) => {
     return sum + getAttendeeCount(event);
   }, 0);
 
-	return (
-		<div className="events">
-			<div className="filters-row" style={{ alignItems: "center", display: "flex", gap: "12px", flexWrap: "wrap" }}>
-
-        <label style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "0", width: "200px" }}>
+  return (
+    <div className="events">
+      <div
+        className="filters-row"
+        style={{
+          alignItems: "center",
+          display: "flex",
+          gap: "12px",
+          flexWrap: "wrap",
+        }}
+      >
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            margin: "0",
+            width: "200px",
+          }}
+        >
           <span className="filter-label">Type</span>
           <select
             value={filters.type}
@@ -898,7 +1044,15 @@ function EventsAttendees({ events }) {
           </select>
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "0", width: "200px" }}>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            margin: "0",
+            width: "200px",
+          }}
+        >
           <span className="filter-label">Event Name</span>
           <input
             type="text"
@@ -908,7 +1062,15 @@ function EventsAttendees({ events }) {
           />
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "0", width: "200px" }}>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            margin: "0",
+            width: "200px",
+          }}
+        >
           <span className="filter-label">From</span>
           <input
             type="date"
@@ -917,7 +1079,15 @@ function EventsAttendees({ events }) {
           />
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "0", width: "200px" }}>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            margin: "0",
+            width: "200px",
+          }}
+        >
           <span className="filter-label">To</span>
           <input
             type="date"
@@ -926,272 +1096,323 @@ function EventsAttendees({ events }) {
           />
         </label>
 
-        <button className="trips-btn primary" onClick={() => { applyFilters(); setShowTable(true); }} >Apply</button>
+        <button
+          className="trips-btn primary"
+          onClick={() => {
+            applyFilters();
+            setShowTable(true);
+          }}
+        >
+          Apply
+        </button>
         <button
           className="trips-btn ghost"
           onClick={() => {
-              setFilters({"from": "", "to": "", "type": "All", "query": ""})
-              setShowTable(false);
+            setFilters({ from: "", to: "", type: "All", query: "" });
+            setShowTable(false);
           }}
         >
-            Reset
+          Reset
         </button>
-			</div>
+      </div>
 
-      { showTable && (
-			<table className="users-table">
-				<thead>
-					<tr>
-						<th>Name</th>
-						{filters.type === "All" && <th>Type</th>}
-						<th>Start</th>
-						<th>End</th>
-						<th>Attendees</th>
-					</tr>
-				</thead>
-				<tbody>
-					{filtered.length === 0 ? (
-						<tr>
-							<td colSpan={5}>No results found</td>
-						</tr>
-					) : (
-						filtered.map((event, idx) => (
-							<tr key={idx}>
-                <td>{getEventDisplayName(event)}</td>
-								{filters.type === "All" && <td>{getEventType(event)}</td>}
-                <td>{displayDate(getStartDate(event))}</td>
-                <td>{displayDate(getEndDate(event))}</td>
-                <td>{displayValue(getAttendeeCount(event))}</td>
-							</tr>
-						))
-					)}
-          {filtered.length > 0 && (
+      {showTable && (
+        <table className="users-table">
+          <thead>
             <tr>
-              <td>Total</td>
-              {filters.type === "All" && <td></td>}
-              <td></td>
-              <td></td>
-              <td>{totalAttendees}</td>
+              <th>Name</th>
+              {filters.type === "All" && <th>Type</th>}
+              <th>Start</th>
+              <th>End</th>
+              <th>Attendees</th>
             </tr>
-          )}
-				</tbody>
-			</table>
+          </thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={5}>No results found</td>
+              </tr>
+            ) : (
+              filtered.map((event, idx) => (
+                <tr key={idx}>
+                  <td>{getEventDisplayName(event)}</td>
+                  {filters.type === "All" && <td>{getEventType(event)}</td>}
+                  <td>{displayDate(getStartDate(event))}</td>
+                  <td>{displayDate(getEndDate(event))}</td>
+                  <td>{displayValue(getAttendeeCount(event))}</td>
+                </tr>
+              ))
+            )}
+            {filtered.length > 0 && (
+              <tr>
+                <td>Total</td>
+                {filters.type === "All" && <td></td>}
+                <td></td>
+                <td></td>
+                <td>{totalAttendees}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       )}
-
-		</div>
-	);
+    </div>
+  );
 }
 
 function SalesReport() {
-	const [rawData, setRawData] = useState([]);
-	const [filteredData, setFilteredData] = useState([]);
-	const [showTable, setShowTable] = useState(false);
+  const [rawData, setRawData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
+  const [showTable, setShowTable] = useState(false);
 
-	// filters
-	const [type, setType] = useState("all");
-	const [fromDate, setFromDate] = useState("");
-	const [toDate, setToDate] = useState("");
+  // filters
+  const [type, setType] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
-	// sorting
-	const [sortDesc, setSortDesc] = useState(true);
+  // sorting
+  const [sortDesc, setSortDesc] = useState(true);
 
-	useEffect(() => {
-		fetchData();
-	}, []);
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-	// 🔹 Re-run filtering automatically when anything changes
-	useEffect(() => {
-		if (showTable) {
-			applyFilters();
-		}
-	}, [type, fromDate, toDate, sortDesc]);
+  // 🔹 Re-run filtering automatically when anything changes
+  useEffect(() => {
+    if (showTable) {
+      applyFilters();
+    }
+  }, [type, fromDate, toDate, sortDesc]);
 
-	const fetchData = async () => {
-		try {
-			const res = await getSalesReport();
-			const data = res.data;
+  const fetchData = async () => {
+    try {
+      const res = await getSalesReport();
+      const data = res.data;
 
-			const unified = [
-				...(data.Trips || []),
-				...(data.Workshops || []),
-				...(data.Bazaars || []),
-				...(data.Booths || []),
-				...(data.Gyms || []),
-				...(data.Conferences || []),
-			];
+      const unified = [
+        ...(data.Trips || []),
+        ...(data.Workshops || []),
+        ...(data.Bazaars || []),
+        ...(data.Booths || []),
+        ...(data.Gyms || []),
+        ...(data.Conferences || []),
+      ];
 
-			setRawData(unified);
-		} catch (err) {
-			console.error("Failed to fetch sales data", err);
-		}
-	};
+      setRawData(unified);
+    } catch (err) {
+      console.error("Failed to fetch sales data", err);
+    }
+  };
 
-	const formatType = (val) => {
-		const map = {
-			trip: "Trip",
-			workshop: "Workshop",
-			bazaar: "Bazaar",
-			booth: "Platform Booth",
-			gym: "Gym Session",
-			conference: "Conference",
-		};
-		return map[val] || val;
-	};
+  const formatType = (val) => {
+    const map = {
+      trip: "Trip",
+      workshop: "Workshop",
+      bazaar: "Bazaar",
+      booth: "Platform Booth",
+      gym: "Gym Session",
+      conference: "Conference",
+    };
+    return map[val] || val;
+  };
 
-	const formatDate = (d) => {
-		if (!d) return "-";
-		return new Date(d).toLocaleDateString();
-	};
+  const formatDate = (d) => {
+    if (!d) return "-";
+    return new Date(d).toLocaleDateString();
+  };
 
-	const applyFilters = () => {
-		let result = [...rawData];
+  const applyFilters = () => {
+    let result = [...rawData];
 
-		// date filters
-		if (fromDate) {
-			const from = new Date(fromDate);
-			result = result.filter(e => new Date(e.start) >= from);
-		}
+    // date filters
+    if (fromDate) {
+      const from = new Date(fromDate);
+      result = result.filter((e) => new Date(e.start) >= from);
+    }
 
-		if (toDate) {
-			const to = new Date(toDate);
-			result = result.filter(e => new Date(e.end) <= to);
-		}
+    if (toDate) {
+      const to = new Date(toDate);
+      result = result.filter((e) => new Date(e.end) <= to);
+    }
 
-		// ---- SPECIAL CASE: type = all → aggregate by type
-		if (type === "all") {
-			const grouped = {};
+    // ---- SPECIAL CASE: type = all → aggregate by type
+    if (type === "all") {
+      const grouped = {};
 
-			for (const e of result) {
-				const key = e.type || "Unknown";
+      for (const e of result) {
+        const key = e.type || "Unknown";
 
-				if (!grouped[key]) {
-					grouped[key] = {
-						type: key,
-						name: "-",
-						start: null,
-						end: null,
-						attendees: "-",
-						revenue: 0,
-					};
-				}
+        if (!grouped[key]) {
+          grouped[key] = {
+            type: key,
+            name: "-",
+            start: null,
+            end: null,
+            attendees: "-",
+            revenue: 0,
+          };
+        }
 
-				grouped[key].revenue += Number(e.revenue) || 0;
-			}
+        grouped[key].revenue += Number(e.revenue) || 0;
+      }
 
-			result = Object.values(grouped);
-		} else {
-			// type filter for specific type
-			result = result.filter(e => e.type === formatType(type));
-		}
+      result = Object.values(grouped);
+    } else {
+      // type filter for specific type
+      result = result.filter((e) => e.type === formatType(type));
+    }
 
-		// sort
-		result.sort((a, b) => {
-			const revA = Number(a.revenue) || 0;
-			const revB = Number(b.revenue) || 0;
-			return sortDesc ? revB - revA : revA - revB;
-		});
+    // sort
+    result.sort((a, b) => {
+      const revA = Number(a.revenue) || 0;
+      const revB = Number(b.revenue) || 0;
+      return sortDesc ? revB - revA : revA - revB;
+    });
 
-		setFilteredData(result);
-		setShowTable(true);
-	};
+    setFilteredData(result);
+    setShowTable(true);
+  };
 
-	const resetFilters = () => {
-		setType("all");
-		setFromDate("");
-		setToDate("");
-		setFilteredData([]);
-		setShowTable(false);
-	};
+  const resetFilters = () => {
+    setType("all");
+    setFromDate("");
+    setToDate("");
+    setFilteredData([]);
+    setShowTable(false);
+  };
 
-	const totalRevenue = filteredData.reduce(
-		(sum, item) => sum + (Number(item.revenue) || 0),
-		0
-	);
+  const totalRevenue = filteredData.reduce(
+    (sum, item) => sum + (Number(item.revenue) || 0),
+    0
+  );
 
-	return (
-		<div className="events">
-			<div className="filters-row" style={{ alignItems: "center", display: "flex", gap: "12px", flexWrap: "wrap" }}>
+  return (
+    <div className="events">
+      <div
+        className="filters-row"
+        style={{
+          alignItems: "center",
+          display: "flex",
+          gap: "12px",
+          flexWrap: "wrap",
+        }}
+      >
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            width: "200px",
+          }}
+        >
+          <span className="filter-label">Type</span>
+          <select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="all">All</option>
+            <option value="trip">Trips</option>
+            <option value="workshop">Workshops</option>
+            <option value="bazaar">Bazaars</option>
+            <option value="booth">Platform Booths</option>
+            <option value="gym">Gym Sessions</option>
+            <option value="conference">Conferences</option>
+          </select>
+        </label>
 
-				<label style={{ display: "flex", flexDirection: "column", gap: "6px", width: "200px" }}>
-					<span className="filter-label">Type</span>
-					<select value={type} onChange={(e) => setType(e.target.value)}>
-						<option value="all">All</option>
-						<option value="trip">Trips</option>
-						<option value="workshop">Workshops</option>
-						<option value="bazaar">Bazaars</option>
-						<option value="booth">Platform Booths</option>
-						<option value="gym">Gym Sessions</option>
-						<option value="conference">Conferences</option>
-					</select>
-				</label>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            width: "200px",
+          }}
+        >
+          <span className="filter-label">From</span>
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+          />
+        </label>
 
-				<label style={{ display: "flex", flexDirection: "column", gap: "6px", width: "200px" }}>
-					<span className="filter-label">From</span>
-					<input
-						type="date"
-						value={fromDate}
-						onChange={(e) => setFromDate(e.target.value)}
-					/>
-				</label>
+        <label
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            width: "200px",
+          }}
+        >
+          <span className="filter-label">To</span>
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+          />
+        </label>
 
-				<label style={{ display: "flex", flexDirection: "column", gap: "6px", width: "200px" }}>
-					<span className="filter-label">To</span>
-					<input
-						type="date"
-						value={toDate}
-						onChange={(e) => setToDate(e.target.value)}
-					/>
-				</label>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            width: "200px",
+          }}
+        >
+          <button onClick={() => setSortDesc(!sortDesc)}>
+            Sort by revenue: {sortDesc ? "High → Low" : "Low → High"}
+          </button>
+        </div>
 
-				<div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "200px" }}>
-					<button onClick={() => setSortDesc(!sortDesc)}>
-						Sort by revenue: {sortDesc ? "High → Low" : "Low → High"}
-					</button>
-				</div>
+        <button className="trips-btn primary" onClick={applyFilters}>
+          Apply
+        </button>
+        <button className="trips-btn ghost" onClick={resetFilters}>
+          Reset
+        </button>
+      </div>
 
-				<button className="trips-btn primary" onClick={applyFilters}>Apply</button>
-				<button className="trips-btn ghost" onClick={resetFilters}>Reset</button>
+      {showTable && (
+        <>
+          {filteredData.length === 0 ? (
+            <p>No results found</p>
+          ) : (
+            <table className="users-table">
+              <thead>
+                <tr>
+                  {type === "all" && <th>Type</th>}
+                  {type !== "all" && <th>Name</th>}
+                  {type !== "all" && <th>Start Date</th>}
+                  {type !== "all" && <th>End Date</th>}
+                  {type !== "all" && <th>Attendees</th>}
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredData.map((e, i) => (
+                  <tr key={i}>
+                    {type === "all" && <td>{e.type}</td>}
+                    {type !== "all" && <td>{e.name}</td>}
+                    {type !== "all" && <td>{formatDate(e.start)}</td>}
+                    {type !== "all" && <td>{formatDate(e.end)}</td>}
+                    {type !== "all" && (
+                      <td>
+                        {Array.isArray(e.attendees)
+                          ? e.attendees.length
+                          : e.attendees ?? "-"}
+                      </td>
+                    )}
+                    <td>{Number(e.revenue) || 0}</td>
+                  </tr>
+                ))}
 
-			</div>
-
-			{showTable && (
-				<>
-					{filteredData.length === 0 ? (
-						<p>No results found</p>
-					) : (
-						<table className="users-table">
-							<thead>
-								<tr>
-									{type === "all" && <th>Type</th>}
-									{type !== "all" && <th>Name</th>}
-									{type !== "all" && <th>Start Date</th>}
-									{type !== "all" && <th>End Date</th>}
-									{type !== "all" && <th>Attendees</th>}
-									<th>Revenue</th>
-								</tr>
-							</thead>
-							<tbody>
-								{filteredData.map((e, i) => (
-									<tr key={i}>
-										{type === "all" && <td>{e.type}</td>}
-										{type !== "all" && <td>{e.name}</td>}
-										{type !== "all" && <td>{formatDate(e.start)}</td>}
-										{type !== "all" && <td>{formatDate(e.end)}</td>}
-										{type !== "all" && <td>{Array.isArray(e.attendees) ? e.attendees.length : (e.attendees ?? "-")}</td>}
-										<td>{Number(e.revenue) || 0}</td>
-									</tr>
-								))}
-
-								{/* ✅ Total row */}
-								<tr style={{ fontWeight: "bold", borderTop: "2px solid #ccc" }}>
-									<td colSpan={type === "all" ? 1 : 4}>Total</td>
-									<td>{totalRevenue}</td>
-								</tr>
-							</tbody>
-						</table>
-					)}
-				</>
-			)}
-		</div>
-	);
+                {/* ✅ Total row */}
+                <tr style={{ fontWeight: "bold", borderTop: "2px solid #ccc" }}>
+                  <td colSpan={type === "all" ? 1 : 4}>Total</td>
+                  <td>{totalRevenue}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+    </div>
+  );
 }

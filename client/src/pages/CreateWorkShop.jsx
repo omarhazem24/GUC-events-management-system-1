@@ -9,7 +9,12 @@ const CreateWorkShop = () => {
   const { user } = useAuth();
   const [professors, setProfessors] = useState([]);
   const [selectedProfessors, setSelectedProfessors] = useState([]);
-  const [allowedRoles, setAllowedRoles] = useState(['Student', 'Staff', 'Professor', 'TA']);
+  const [allowedRoles, setAllowedRoles] = useState([
+    "Student",
+    "Staff",
+    "Professor",
+    "TA",
+  ]);
   const [formData, setFormData] = useState({
     name: "",
     location: "GUC Cairo",
@@ -177,48 +182,61 @@ const CreateWorkShop = () => {
 
         <div className="form-row">
           <label>Professors</label>
-          <div style={{ 
-            display: "flex", 
-            flexDirection: "column", 
-            gap: 12, 
-            padding: "12px",
-            background: "var(--panel)",
-            border: "1px solid var(--border)",
-            borderRadius: "8px",
-            maxHeight: "300px",
-            overflowY: "auto"
-          }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              padding: "12px",
+              background: "var(--panel)",
+              border: "1px solid var(--border)",
+              borderRadius: "8px",
+              maxHeight: "300px",
+              overflowY: "auto",
+            }}
+          >
             {professors.length > 0 ? (
               professors.map((prof) => (
-                <label 
-                  key={prof._id} 
-                  style={{ 
-                    display: "flex", 
-                    alignItems: "center", 
-                    gap: 10, 
+                <label
+                  key={prof._id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
                     color: "var(--text)",
                     cursor: "pointer",
                     padding: "8px",
                     borderRadius: "6px",
-                    transition: "background 0.15s ease"
+                    transition: "background 0.15s ease",
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = "var(--card-hover)"}
-                  onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = "var(--card-hover)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
                 >
                   <input
                     type="checkbox"
                     checked={selectedProfessors.includes(prof.email)}
                     onChange={() => handleProfessorSelect(prof.email)}
-                    style={{ 
-                      width: "18px", 
-                      height: "18px", 
+                    style={{
+                      width: "18px",
+                      height: "18px",
                       cursor: "pointer",
                       accentColor: "var(--accent)",
                       flexShrink: 0,
-                      margin: 0
+                      margin: 0,
                     }}
                   />
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      flexWrap: "wrap",
+                    }}
+                  >
                     <span style={{ fontWeight: 500 }}>
                       {prof.first_name} {prof.last_name}
                     </span>
@@ -229,7 +247,9 @@ const CreateWorkShop = () => {
                 </label>
               ))
             ) : (
-              <p style={{ color: "var(--muted)", margin: 0 }}>No professors found</p>
+              <p style={{ color: "var(--muted)", margin: 0 }}>
+                No professors found
+              </p>
             )}
           </div>
         </div>
@@ -288,7 +308,7 @@ const CreateWorkShop = () => {
             onChange={handleInputChange}
             required
           />
-          <label>Allowed Roles (who can register):</label>
+          {/* <label>Allowed Roles (who can register):</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
             {['Student', 'Staff', 'Professor', 'TA'].map(role => (
               <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
@@ -307,7 +327,7 @@ const CreateWorkShop = () => {
                 <span>{role}</span>
               </label>
             ))}
-          </div>
+          </div> */}
         </div>
 
         <div className="form-row">
