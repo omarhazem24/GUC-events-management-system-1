@@ -34,10 +34,6 @@ const EventsManagement = () => {
   // Fetch all events data
   useEffect(() => {
     if(!user) return;
-    if(!["Admin"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     const fetchAllEvents = async () => {
       try {
         // Fetch workshops
@@ -200,95 +196,90 @@ const EventsManagement = () => {
     const details = getEventDetails();
 
     return (
-      <div className="event-card">
-        <div className="event-header">
-          <h3>{details.title}</h3>
+      <article className="trip-details">
+        <div>
+          <h4>{details.title}</h4>
+          <p style={{ color: "var(--muted)", marginTop: 8 }}>{details.description}</p>
         </div>
-        <p className="event-description">{details.description}</p>
-        <div className="event-meta">
-          <div className="meta-item">
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
+          <p style={{ margin: 0 }}>
             <strong>Date:</strong> {new Date(details.date).toLocaleDateString()}
-          </div>
-          <div className="meta-item">
+          </p>
+          <p style={{ margin: 0 }}>
             <strong>Location:</strong> {details.location}
-          </div>
+          </p>
           {details.capacity !== 'N/A' && (
-            <div className="meta-item">
+            <p style={{ margin: 0 }}>
               <strong>Capacity:</strong> {details.attendees}/{details.capacity}
-            </div>
+            </p>
           )}
         </div>
-        <div className="event-actions">
+        <div style={{ marginTop: 12 }}>
           <button 
-            className="delete-btn"
+            className="trips-btn danger"
             onClick={() => handleDelete(event._id, type)}
           >
             Delete
           </button>
         </div>
-      </div>
+      </article>
     );
   };
 
   const EventSection = ({ title, events, loading, type, icon }) => (
-    <section className="event-section">
-      <div className="section-header">
-        <h2>
-          <span className="section-icon">{icon}</span>
+    <section style={{ marginBottom: 32 }}>
+      <div style={{ 
+        display: "flex", 
+        justifyContent: "space-between", 
+        alignItems: "center", 
+        marginBottom: 16,
+        paddingBottom: 12,
+        borderBottom: "1px solid var(--border)"
+      }}>
+        <h2 style={{ color: "var(--text)", margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+          {icon && <span>{icon}</span>}
           {title}
         </h2>
-        <span className="event-count">
+        <span style={{ 
+          color: "var(--muted)", 
+          fontSize: "0.95rem",
+          background: "var(--panel)",
+          padding: "4px 12px",
+          borderRadius: "12px"
+        }}>
           {loading ? "..." : events.length} events
         </span>
       </div>
       
       {loading ? (
-        <div className="loading-skeleton">
+        <div className="trips-list">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="skeleton-card">
-              <div className="skeleton-line title"></div>
-              <div className="skeleton-line"></div>
-              <div className="skeleton-line short"></div>
-            </div>
+            <article key={i} className="trip-details" style={{ 
+              background: "var(--panel)",
+              animation: "pulse 1.5s ease-in-out infinite"
+            }}>
+              <div style={{ height: 20, background: "var(--card-hover)", borderRadius: 4, marginBottom: 8 }}></div>
+              <div style={{ height: 16, background: "var(--card-hover)", borderRadius: 4, marginBottom: 6 }}></div>
+              <div style={{ height: 16, background: "var(--card-hover)", borderRadius: 4, width: "60%" }}></div>
+            </article>
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="empty-state">
+        <div style={{ 
+          textAlign: "center", 
+          padding: 40, 
+          color: "var(--muted)",
+          background: "var(--panel)",
+          borderRadius: 12,
+          border: "1px solid var(--border)"
+        }}>
           <p>No {title.toLowerCase()} found.</p>
         </div>
       ) : (
-        <div className="events-grid">
-          {events.slice(0, 6).map((event) => (
+        <div className="trips-list">
+          {events.map((event) => (
             <EventCard key={event._id} event={event} type={type} />
           ))}
-          {events.length > 6 && (
-            <div className="view-more-card">
-              <p>+{events.length - 6} more {title.toLowerCase()}</p>
-              <button 
-                className="view-all-btn"
-                onClick={() => {
-                  switch (type) {
-                    case 'workshop':
-                      navigate("/getAllWorkshops");
-                      break;
-                    case 'conference':
-                      navigate("/conferences");
-                      break;
-                    case 'bazaar':
-                      navigate("/bazaar");
-                      break;
-                    case 'trip':
-                      navigate("/trips");
-                      break;
-                    default:
-                      break;
-                  }
-                }}
-              >
-                View All
-              </button>
-            </div>
-          )}
         </div>
       )}
     </section>

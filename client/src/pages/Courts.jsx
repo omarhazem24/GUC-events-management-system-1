@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../css/Courts.css";
 import useAuth from "../hooks/useAuth.js";
+import { getAllCourts, getCourtsByType, bookCourt } from "../api";
 
 
 export default function Courts() {
@@ -21,15 +22,10 @@ export default function Courts() {
   // Fetch all courts on mount to get available types
   useEffect(() => {
     if(!user) return;
-    if(!["Student"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     setLoading(true);
-    fetch("http://localhost:5000/courts")
-      .then((res) => res.json())
-      .then((data) => {
-        // Get unique types from courts
+    getAllCourts()
+      .then((res) => {
+        const data = res.data || [];
         const types = [...new Set(data.map((c) => c.type))];
         setCourtTypes(types);
       })
@@ -48,10 +44,9 @@ export default function Courts() {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:5000/courts/type/${selectedType}`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Get unique court numbers for this type
+    getCourtsByType(selectedType)
+      .then((res) => {
+        const data = res.data || [];
         const numbers = [...new Set(data.map((c) => c.courtNumber))];
         setCourtNumbers(numbers);
       })
@@ -68,12 +63,10 @@ export default function Courts() {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:5000/courts/type/${selectedType}`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Filter by court number
+    getCourtsByType(selectedType)
+      .then((res) => {
+        const data = res.data || [];
         const filtered = data.filter((c) => c.courtNumber === selectedNumber);
-        // Get unique dates (YYYY-MM-DD)
         const dateList = [...new Set(filtered.map((c) => new Date(c.availability).toISOString().slice(0, 10)))];
         setDates(dateList);
       })
@@ -88,21 +81,59 @@ export default function Courts() {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:5000/courts/type/${selectedType}`)
-      .then((res) => res.json())
-      .then((data) => {
-        // Filter by court number and date
+    getCourtsByType(selectedType)
+      .then((res) => {
+        const data = res.data || [];
         const filtered = data.filter((c) =>
           c.courtNumber === selectedNumber &&
           new Date(c.availability).toISOString().slice(0, 10) === selectedDate
         );
-        // Get available times (HH:mm)
-        const timeList = filtered.map((c) => new Date(c.availability).toISOString().slice(11, 16));
-        setTimes(timeList);
+        // keep full court objects so we can book by id
+        setTimes(filtered);
       })
       .catch(() => setError("Failed to fetch times."))
       .finally(() => setLoading(false));
   }, [selectedType, selectedNumber, selectedDate]);
+
+  async function handleBook(court) {
+    if (!user) {
+      setError('You must be logged in to book a court');
+      return;
+    }
+    setLoading(true);
+    try {
+      const payload = {
+        reg_id: user?.reg_id,
+        first_name: user?.first_name,
+        last_name: user?.last_name,
+      };
+      const res = await bookCourt(court._id, payload);
+      // refresh available times (remove booked slot)
+      const refreshed = await getCourtsByType(selectedType);
+      const data = refreshed.data || [];
+      const filtered = data.filter((c) =>
+        c.courtNumber === selectedNumber &&
+        new Date(c.availability).toISOString().slice(0, 10) === selectedDate
+      );
+      setTimes(filtered);
+      setError(res.data?.message || 'Court booked');
+    } catch (err) {
+      console.error(err);
+      // Prefer server-provided error message (and booked details) when available
+      const serverMsg = err?.response?.data?.error || err?.response?.data?.message;
+      const booked = err?.response?.data?.booked;
+      if (serverMsg && booked) {
+        const bookedInfo = typeof booked === 'object' ? `${booked.name || ''} (${booked.reg_id || booked})` : String(booked);
+        setError(`${serverMsg}: ${bookedInfo}`);
+      } else if (serverMsg) {
+        setError(serverMsg);
+      } else {
+        setError('Failed to book court');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="courts">
@@ -112,6 +143,11 @@ export default function Courts() {
           Back to Student Dashboard
         </button>
       </header>
+      {error && (
+        <div style={{ background: '#fdecea', color: '#611a15', padding: '10px 14px', borderRadius: 6, margin: '12px 0' }}>
+          {error}
+        </div>
+      )}
       <main>
         {!selectedType ? (
           <div className="courts-cards">
@@ -173,9 +209,27 @@ export default function Courts() {
               {loading ? <p>Loading...</p> :
                 times.length > 0 ? (
                   <ul>
-                    {times.map((time, idx) => (
-                      <li key={time + idx}>{time}</li>
-                    ))}
+                    {times.map((courtObj, idx) => {
+                      const time = new Date(courtObj.availability).toISOString().slice(11, 16);
+                        // support legacy booked string or new booked object {name, reg_id, bookedAt}
+                        const isBooked = (() => {
+                          const b = courtObj.booked;
+                          if (!b) return false;
+                          if (typeof b === 'object') return Boolean(b.reg_id);
+                          if (typeof b === 'string') return b.trim() !== '';
+                          return Boolean(b);
+                        })();
+                      return (
+                        <li key={courtObj._id || (time + idx)} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <span>{time}</span>
+                          {isBooked ? (
+                            <span style={{ color: '#888' }}>Booked</span>
+                          ) : (
+                            <button onClick={() => handleBook(courtObj)} disabled={!user || loading}>Book</button>
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
                 ) : <p>No available times for this day.</p>
               }

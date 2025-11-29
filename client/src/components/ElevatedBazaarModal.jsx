@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useBazaars } from "../context/BazaarContext";
+import useAuth from "../hooks/useAuth";
 import "../css/Bazaars.css";
 import VendorDetails from "./VendorDetails.jsx";
 
 const ElevatedBazaarModal = () => {
     const { selectedBazaar, clearSelectedBazaar, loading, error } = useBazaars();
+    const { user } = useAuth();
     const [selectedVendor, setSelectedVendor] = useState(null);
 
     const viewVendorDetails = (vendor) => {
@@ -69,8 +71,17 @@ const ElevatedBazaarModal = () => {
                                             className="bzr-btn ghost small"
                                             onClick={() => viewVendorDetails(vendor)}
                                         >
-                                            View
+                                            View Details
                                         </button>
+                                        {(user?.role === "Events Office" || user?.role === "Admin") && (
+                                            <button
+                                                className="bzr-btn ghost small"
+                                                onClick={() => viewVendorDetails(vendor)}
+                                                style={{ marginLeft: 4 }}
+                                            >
+                                                View/Download Docs
+                                            </button>
+                                        )}
                                     </div>
                                 </li>
                             );

@@ -29,10 +29,8 @@ export default function Login() {
         return;
       }
 
-      // ✅ Store token
       localStorage.setItem("token", res.data.token);
 
-      // ✅ Store user in global state
       setToken(res.data.token);
       setUser(jwtDecode(res.data.token));
 

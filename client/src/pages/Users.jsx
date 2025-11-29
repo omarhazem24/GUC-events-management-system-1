@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAllUsers, logoutUser } from "../api"
+import { blockUser, getAllUsers, logoutUser } from "../api";
 import "../css/Trips.css";
 import "../css/Users.css";
 import useAuth from "../hooks/useAuth";
@@ -21,15 +21,11 @@ export default function Users() {
   };
 
   useEffect(() => {
-    if(!user) return;
-    if(!["Admin"].includes(user.role)){
-      navigate("/");
-      return;
-    }
-
+    if (!user) return;
     const fetchUsers = async () => {
       try {
         const res = await getAllUsers();
+        console.log(res.data.users);
         setUsers(res.data.users);
       } catch (err) {
         setMessage(err.response?.data?.message || "Error fetching users");
@@ -44,60 +40,80 @@ export default function Users() {
       <header className="trips-header">
         <h1>All Users</h1>
         <nav>
-          <button onClick={() => navigate("/admin")} className="trips-btn">Back</button> 
-          <button onClick={() => navigate("/")} className="trips-btn">Home</button>
-          <button onClick={handleLogout} className="trips-btn danger">Logout</button>
+          <button onClick={() => navigate("/admin")} className="trips-btn">
+            Back
+          </button>
+          <button onClick={() => navigate("/")} className="trips-btn">
+            Home
+          </button>
+          <button onClick={handleLogout} className="trips-btn danger">
+            Logout
+          </button>
         </nav>
       </header>
 
-      <div className="create">
+      <div className="create" style={{ width: "110%", marginLeft: "-50px" }}>
         {message && <p className="trips-alert">{message}</p>}
 
-        <table className="users-table">
-          <thead>
-            <tr>
-              <th>Email</th>
-              <th>First Name</th>
-              <th>Last Name</th>
-              <th>Role</th>
-              <th>Reg ID</th>
-              <th>Company Name</th>
-              <th>Status</th>
-              <th>Verified</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {users.map((u) => (
-              <tr key={u._id}>
-                <td>{u.email}</td>
-
-                {/* Show only email and company_name for Vendors */}
-                {u.role !== "Vendor" ? (
-                  <>
-                    <td>{u.first_name || "-"}</td>
-                    <td>{u.last_name || "-"}</td>
-                    <td>{u.role || "-"}</td>
-                    <td>{u.reg_id || "-"}</td>
-                    <td>-</td> {/* company_name hidden */}
-                    <td>{u.state || "-"}</td>
-                    <td>{u.verified || "-"}</td>
-                  </>
-                ) : (
-                  <>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>{u.role|| "-"}</td>
-                    <td>-</td>
-                    <td>{u.company_name || "-"}</td>
-                    <td>{u.state|| "-"}</td>
-                    <td>{u.verified|| "-"}</td>
-                  </>
-                )}
+        <div style={{ overflowX: "auto" }}>
+          <table className="users-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Role</th>
+                <th>Reg ID</th>
+                <th>Company Name</th>
+                <th>Status</th>
+                <th>Verified</th>
+                <th>Actions</th> {/* Added column header for button */}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {users.map((u) => (
+                <tr key={u._id}>
+                  <td>{u.email}</td>
+
+                  {/* Show only email and company_name for Vendors */}
+                  {u.role !== "Vendor" ? (
+                    <>
+                      <td>{u.first_name || "-"}</td>
+                      <td>{u.last_name || "-"}</td>
+                      <td>{u.role || "-"}</td>
+                      <td>{u.reg_id || "-"}</td>
+                      <td>-</td>
+                      <td>{u.state || "-"}</td>
+                      <td>{u.verified || "-"}</td>
+                    </>
+                  ) : (
+                    <>
+                      <td>-</td>
+                      <td>-</td>
+                      <td>{u.role || "-"}</td>
+                      <td>-</td>
+                      <td>{u.company_name || "-"}</td>
+                      <td>{u.state || "-"}</td>
+                      <td>{u.verified || "-"}</td>
+                    </>
+                  )}
+
+                  <td>
+                    {u.state === "Active" ? (
+                      <button
+                        onClick={() => blockUser({ id: u._id })}
+                        className="block-btn"
+                      >
+                        Block
+                      </button>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

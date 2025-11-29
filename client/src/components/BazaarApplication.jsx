@@ -13,7 +13,7 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
   const [vendor_id, setVendorId] = useState(vendorId ?? getDefaultVendorId());
   const [booth_size, setBoothSize] = useState("2x2");
 
-  const [participants, setParticipants] = useState([{ name: "", email: "" }]);
+  const [participants, setParticipants] = useState([{ name: "", email: "", idFile: null }]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -37,7 +37,7 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
     });
   };
 
-  const addRow = () => canAdd && setParticipants(p => [...p, { name: "", email: "" }]);
+  const addRow = () => canAdd && setParticipants(p => [...p, { name: "", email: "", idFile: null }]);
   const removeRow = (i) => canRemove && setParticipants(p => p.filter((_, idx) => idx !== i));
 
   const validate = () => {
@@ -61,14 +61,17 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
     if (msg) { setError(msg); return; }
     setSubmitting(true);
     try {
-      const payload = {
-        vendor_id,
-        bazaar_name: bazaar.name,
-        booth_size,
-        names,
-        emails,
-      };
-      const { data } = await applyBazaar(bazaar._id, payload);
+      const form = new FormData();
+      form.append("vendor_id", vendor_id);
+      form.append("bazaar_name", bazaar.name);
+      form.append("booth_size", booth_size);
+
+      names.forEach(n => form.append("names[]", n));
+      emails.forEach(em => form.append("emails[]", em));
+
+      participants.forEach(p => { if (p.idFile) form.append("ids", p.idFile); });
+
+      const { data } = await applyBazaar(bazaar._id, form);
       onSuccess?.(data);
       onClose();
     } catch (err) {
@@ -125,6 +128,11 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
                     value={p.email}
                     onChange={(e) => updateParticipant(i, "email", e.target.value)}
                   />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => updateParticipant(i, "idFile", e.target.files?.[0] ?? null)}
+                  />
                   <div className="bzr-row-actions">
                     <button type="button" className="btn secondary" onClick={() => removeRow(i)} disabled={!canRemove}>−</button>
                     <button type="button" className="btn secondary" onClick={addRow} disabled={!canAdd}>＋</button>
@@ -140,7 +148,6 @@ const BazaarApplication = ({ bazaar, vendorId, onClose, onSuccess }) => {
             </button>
             <button type="submit" className="bzr-btn primary" disabled={submitting}>
               {submitting ? "Submitting…" : "Submit application"}
-              
             </button>
           </div>
         </form>

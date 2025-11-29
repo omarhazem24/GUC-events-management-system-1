@@ -8,6 +8,7 @@ import BazaarList from "../components/BazaarList";
 import BazaarModal from "../components/BazaarModal";
 import VendorBooths from "../components/VendorBooths";
 import AcceptedBazaars from "../components/AcceptedBazaars";
+import ApplyLoyalty from "../components/ApplyLoyalty";
 
 const VendorPage = () => {
     const { user, setUser, setToken } = useAuth();
@@ -24,12 +25,12 @@ const VendorPage = () => {
         navigate("/");
     };
 
+    const handleRedirect = async () => {
+        navigate("/user-financials");
+    };
+
     useEffect(() => {
         if(!user) return;
-        if(!["Vendor"].includes(user.role)){
-        navigate("/");
-        return;
-        }
     }, [user]);
 
     return (
@@ -43,10 +44,15 @@ const VendorPage = () => {
                     <div className="bzr-title" style={{ textAlign: 'right' }}>
                         <strong>{user?.company_name || "No company"} Representative</strong>
                     </div>
+                    <button onClick={handleRedirect} className="bzr-btn">
+                        Financials
+                    </button>
+
                     <button onClick={handleLogout} className="bzr-btn danger">
                         Logout
                     </button>
                 </div>
+
             </header>   
 
             <div className="bzr-list">
@@ -64,6 +70,7 @@ const VendorPage = () => {
                 {error && <p className="err">{error}</p>}
                 <VendorBooths vendorId={user?.id} />
             </div>
+            <ApplyLoyalty />
         </div>
     );
 };

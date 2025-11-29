@@ -6,23 +6,46 @@ import {
   getAllApplications,
   rejectApplication,
   rejectBoothApplication,
+  createPaymentInvoice,
+  getFileDownloadUrl,
 } from "../api";
 import "../css/Trips.css";
 import "../css/Workshops.css"; // Reuse your existing card styles
 import useAuth from "../hooks/useAuth";
+import VendorDetails from "../components/VendorDetails";
 
 const Applications = () => {
   const { user } = useAuth();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedVendor, setSelectedVendor] = useState(null);
   const navigate = useNavigate();
+
+  const toInvoicePayload = (app) => {
+    const invoice_type = app?.event_type === "Platform Booth" ? "Booth" : "Bazaar";
+    const name =
+      invoice_type === "Booth"
+        ? (app?.name ?? "Unnamed Booth")
+        : (app?.bazaar_name ?? "Unnamed Bazaar");
+
+    const vendor_id = app?.vendor_id ?? app?.vendor ?? app?.vendorId ?? null;
+    const createdAt = new Date();
+
+    return {
+      name,
+      vendor_id,
+      company_name: app?.company_name ?? "",
+      invoice_type,
+      start_date: app?.start_date ?? null,
+      end_date: app?.end_date ?? null,
+      booth_size: app?.booth_size ?? "",
+      setup_location: app?.setup_location ?? app?.bazaar_location ?? "",
+      createdAt,
+    };
+  };
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office", "Admin"].includes(user.role)) {
-      navigate("/");
-      return;
-    }
     const fetchApplications = async () => {
       try {
         const data = await getAllApplications();
@@ -59,12 +82,6 @@ const Applications = () => {
         <section className="trips-list">
           {applications.map((app) => (
             <article key={app._id} className="trip-details">
-              {/* { app.bazaar_name &&
-              <p>
-                <strong>Bazaar ID:</strong>{" "}
-                {app.bazaar?._id || app.bazaar || "N/A"}
-              </p>
-              } */}
               { app.event_type === "Platform Booth" &&
                 <p>
                   <strong>Platform Booth Name:</strong> {app.name|| "N/A"}
@@ -108,6 +125,18 @@ const Applications = () => {
                 </p>
               )}
 
+              {/* View Documents Button */}
+              {(user?.role === "Events Office" || user?.role === "Admin") && (
+                <div style={{ marginTop: 12, marginBottom: 12 }}>
+                  <button
+                    className="trips-btn ghost"
+                    onClick={() => setSelectedVendor(app)}
+                  >
+                    View/Download Documents
+                  </button>
+                </div>
+              )}
+
               {app.status === "pending" && (
                 <div className="trip-actions">
                   <button
@@ -119,6 +148,15 @@ const Applications = () => {
                         } else {
                           await acceptApplication(app._id);
                         }
+
+                        //payment
+                        const invoicePayload = toInvoicePayload(app);
+                        if (invoicePayload.vendor_id) {
+                          await createPaymentInvoice(invoicePayload);
+                        } else {
+                          console.warn("Missing vendor_id, invoice was not created for", app?._id);
+                        }
+
                         setApplications((prev) =>
                           prev.map((a) =>
                             a._id === app._id ? { ...a, status: "approved" } : a
@@ -157,6 +195,13 @@ const Applications = () => {
             </article>
           ))}
         </section>
+      )}
+      
+      {selectedVendor && (
+        <VendorDetails
+          vendor={selectedVendor}
+          onClose={() => setSelectedVendor(null)}
+        />
       )}
     </div>
   );

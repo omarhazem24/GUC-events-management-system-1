@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createWorkShop, fetchByToken, getAllProfessors } from "../api";
-import "../css/Trips.css";
+import { createWorkShop, getAllProfessors } from "../api";
 import "../css/CreateWorkShop.css";
+import "../css/Trips.css";
 import useAuth from "../hooks/useAuth.js";
 
 const CreateWorkShop = () => {
   const { user } = useAuth();
   const [professors, setProfessors] = useState([]);
   const [selectedProfessors, setSelectedProfessors] = useState([]);
+  const [allowedRoles, setAllowedRoles] = useState([
+    "Student",
+    "Staff",
+    "Professor",
+    "TA",
+  ]);
   const [formData, setFormData] = useState({
     name: "",
     location: "GUC Cairo",
@@ -21,6 +27,7 @@ const CreateWorkShop = () => {
     funding_source: "GUC",
     extraResources: "",
     capacity: "",
+    price: "",
     regestirationDeadline: "",
   });
 
@@ -28,11 +35,7 @@ const CreateWorkShop = () => {
 
   // Fetch professors
   useEffect(() => {
-    if(!user) return;
-    if(!["Professor"].includes(user.role)){
-      navigate("/");
-      return;
-    }
+    if (!user) return;
     const fetchProfessors = async () => {
       try {
         const res = await getAllProfessors();
@@ -63,13 +66,14 @@ const CreateWorkShop = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const record = await fetchByToken(token);
-      const email = record.data.user.email;
+      // const record = await fetchByToken(token);
+      const email = user.email;
       const data = {
         ...formData,
         professors: professors.filter((p) =>
           selectedProfessors.includes(p.email)
         ),
+        allowedRoles,
         createdBy: email,
       };
       await createWorkShop(data);
@@ -85,8 +89,12 @@ const CreateWorkShop = () => {
       <header className="trips-header">
         <h1>Create New Workshop</h1>
         <nav>
-          <button className="trips-btn ghost" onClick={() => navigate(-1)}>Back</button>
-          <button className="trips-btn primary" type="submit" form="ws-form">Create</button>
+          <button className="trips-btn ghost" onClick={() => navigate(-1)}>
+            Back
+          </button>
+          <button className="trips-btn primary" type="submit" form="ws-form">
+            Create
+          </button>
         </nav>
       </header>
 
@@ -174,20 +182,74 @@ const CreateWorkShop = () => {
 
         <div className="form-row">
           <label>Professors</label>
-          <div className="professor-list">
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              padding: "12px",
+              background: "var(--panel)",
+              border: "1px solid var(--border)",
+              borderRadius: "8px",
+              maxHeight: "300px",
+              overflowY: "auto",
+            }}
+          >
             {professors.length > 0 ? (
               professors.map((prof) => (
-                <label key={prof._id} className="professor-item">
+                <label
+                  key={prof._id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    color: "var(--text)",
+                    cursor: "pointer",
+                    padding: "8px",
+                    borderRadius: "6px",
+                    transition: "background 0.15s ease",
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = "var(--card-hover)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
+                >
                   <input
                     type="checkbox"
                     checked={selectedProfessors.includes(prof.email)}
                     onChange={() => handleProfessorSelect(prof.email)}
+                    style={{
+                      width: "18px",
+                      height: "18px",
+                      cursor: "pointer",
+                      accentColor: "var(--accent)",
+                      flexShrink: 0,
+                      margin: 0,
+                    }}
                   />
-                  {prof.first_name} {prof.last_name} ({prof.email})
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span style={{ fontWeight: 500 }}>
+                      {prof.first_name} {prof.last_name}
+                    </span>
+                    <span style={{ color: "var(--muted)", fontSize: "14px" }}>
+                      ({prof.email})
+                    </span>
+                  </div>
                 </label>
               ))
             ) : (
-              <p>No professors found</p>
+              <p style={{ color: "var(--muted)", margin: 0 }}>
+                No professors found
+              </p>
             )}
           </div>
         </div>
@@ -238,6 +300,37 @@ const CreateWorkShop = () => {
         </div>
 
         <div className="form-row">
+          <label>Registration Price ($)</label>
+          <input
+            type="number"
+            name="price"
+            value={formData.price}
+            onChange={handleInputChange}
+            required
+          />
+          {/* <label>Allowed Roles (who can register):</label>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '8px' }}>
+            {['Student', 'Staff', 'Professor', 'TA'].map(role => (
+              <label key={role} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={allowedRoles.includes(role)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setAllowedRoles([...allowedRoles, role])
+                    } else {
+                      setAllowedRoles(allowedRoles.filter(r => r !== role))
+                    }
+                  }}
+                  style={{ width: '18px', height: '18px', accentColor: 'var(--accent)' }}
+                />
+                <span>{role}</span>
+              </label>
+            ))}
+          </div> */}
+        </div>
+
+        <div className="form-row">
           <label>Registration Deadline</label>
           <input
             type="date"
@@ -248,8 +341,16 @@ const CreateWorkShop = () => {
           />
         </div>
         <div className="trip-actions">
-          <button onClick={handleCancel} type="button" className="trips-btn ghost">Cancel</button>
-          <button type="submit" className="trips-btn primary">Create Workshop</button>
+          <button
+            onClick={handleCancel}
+            type="button"
+            className="trips-btn ghost"
+          >
+            Cancel
+          </button>
+          <button type="submit" className="trips-btn primary">
+            Create Workshop
+          </button>
         </div>
       </form>
     </div>

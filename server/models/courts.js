@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 
 const courtSchema = new mongoose.Schema({
@@ -17,12 +17,13 @@ const courtSchema = new mongoose.Schema({
 		required: true
 	},
 	booked: {
-		type: String,
-		default: ''
+		name: { type: String, default: '' },
+		reg_id: { type: String, default: '' },
+		bookedAt: { type: Date }
 	}
 });
 
 // Ensure (type, courtNumber, availability) is unique
 courtSchema.index({ type: 1, courtNumber: 1, availability: 1 }, { unique: true });
 
-module.exports = mongoose.model('Court', courtSchema);
+export const court = mongoose.model('Court', courtSchema);

@@ -16,10 +16,10 @@ export const BazaarContextProvider = ({ children }) => {
         setLoading(true);
         setError(null);
         try {
-            const response = await viewBazaars();
-            setBazaars(response.data.bazaars || []);
+            const res = await viewBazaars();
+            setBazaars(res?.data?.bazaars || []);
         } catch (err) {
-            setError(err.message || "Failed to fetch bazaars");
+            setError(err?.response?.data?.message || err.message || "Failed to fetch bazaars");
         } finally {
             setLoading(false);
         }
@@ -35,19 +35,6 @@ export const BazaarContextProvider = ({ children }) => {
 
     const clearSelectedBazaar = () => setSelectedBazaar(null);
 
-    const fetchBazaarById = async (id) => {
-        setLoading(true);
-        setError(null);
-        try {
-        const { data } = await viewBazaar(id);
-        setSelectedBazaar(data?.bazaar ?? null);
-        } catch (err) {
-        setError(err.message || "Failed to fetch bazaar");
-        } finally {
-        setLoading(false);
-        }
-    };
-
     const addBazaar = async (bazaar) => {
         try {
         const { data } = await createBazaar(bazaar);
@@ -57,6 +44,19 @@ export const BazaarContextProvider = ({ children }) => {
         }
     };
     
+    const fetchBazaarById = async (id) => {
+        setLoading(true);
+        setError(null);
+        try {
+            const { data } = await viewBazaar(id);
+            setSelectedBazaar(data?.bazaar ?? null);
+        } catch (err) {
+            setError(err.message || "Failed to fetch bazaar");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const editBazaar = async (id, updatedData) => {
         try {
             const { data } = await updateBazaar(id, updatedData);
@@ -77,14 +77,13 @@ export const BazaarContextProvider = ({ children }) => {
     }
     };
 
-    useEffect(() => {
-    fetchBazaars();
-    }, []);
-
     return (
     <BazaarContext.Provider
       value={{
         bazaars,
+        setBazaars,
+        setError,
+        setLoading,
         selectedBazaar,
         loading,
         error,

@@ -27,10 +27,6 @@ const GymSessions = () => {
 
   useEffect(() => {
     if(!user) return;
-    if(!["Events Office"].includes(user.role)){
-      navigate("/");
-      return;
-    }
     const fetchGymSessions = async () => {
       const response = await fetch('http://localhost:5000/gymSessions')
       const json = await response.json()

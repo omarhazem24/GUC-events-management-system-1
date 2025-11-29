@@ -1,6 +1,9 @@
 import cors from "cors";
 import express from "express";
 import morgan from "morgan";
+import bodyParser from "body-parser";
+
+import upload from "../config/upload.js";
 
 import { getAllUsers, sendEmail } from "../controllers/admin.js";
 import { boom, meow, verifyEmail } from "../controllers/userAuth.js";
@@ -14,7 +17,8 @@ import {
   rejectWorkshop,
   requestWorkshopEdits,
   updateWorkShop,
-  deleteWorkshop
+  deleteWorkshop,
+  sendCompletionCertificates
 } from "../controllers/workShop.js";
 
 import adminRouter from "../routes/adminRouter.js";
@@ -24,8 +28,18 @@ import courtsRouter from "../routes/courtsRouter.js";
 import gymSessionRouter from "../routes/gymSessionRouter.js";
 import tripRouter from "../routes/tripRouter.js";
 import userRouter from "../routes/userRouter.js";
+import paymentRouter from "../routes/paymentRouter.js";
+import companyRouter from "../routes/companyRouter.js";
+import userPaymentRouter from "../routes/userPaymentRouter.js";
+import pollRouter from "../routes/pollRouter.js";
+import { attendeesReport, salesReport, nameSuggestions, exportRegistrations, generateEventQr, generateEventQrPdf } from "../controllers/reports.js";
+import fileRouter from "../routes/fileRouter.js";
+import invoicesRouter from "../routes/invoicesRouter.js";
 
 const app = express();
+// ✅ Stripe webhook MUST come before any JSON parsing
+app.use('/user-payments/webhook', bodyParser.raw({ type: 'application/json' }));
+
 app.use(express.json());
 app.use(morgan("dev"));
 app.use(cors({ origin: "http://localhost:5173", credentials: false }));
@@ -37,6 +51,8 @@ app.use("/gymSessions", gymSessionRouter);
 app.use("/conferences", conferenceRoutes);
 app.use("/admin", adminRouter);
 app.use("/user", userRouter);
+app.use("/user-payments", userPaymentRouter);
+app.use("/polls", pollRouter);
 
 // Base test routes
 app.get("/", meow);
@@ -60,6 +76,37 @@ app.post("/acceptWorkshop/:id", acceptWorkshop);
 app.post("/rejectWorkshop/:id", rejectWorkshop);
 app.post("/requestWorkshopEdits/:id", requestWorkshopEdits);
 app.delete("/workShops/:id", deleteWorkshop);
+app.post("/send-workshop-certificates", sendCompletionCertificates);
+
+// --- PAYMENTS --- //
+app.use("/payments", paymentRouter);
+
+// --- COMPANY --- //
+app.use("/company", companyRouter);
+// Reporting endpoints used by the client UI
+app.get("/reports/attendees", attendeesReport);
+app.get("/reports/sales", salesReport);
+// name suggestions for client-side autocomplete
+app.get("/user/name-suggestions", nameSuggestions);
+// Export registrations Excel
+app.get("/reports/export-registrations", exportRegistrations);
+// QR code for visitor registration (png)
+app.get("/reports/qr", generateEventQr);
+// QR code wrapped in PDF
+app.get("/reports/qr-pdf", generateEventQrPdf);
+
+app.use("/api/invoices", invoicesRouter);
+
+//multer setup for file uploads
+//moved to upload.js
+
+app.post("/upload", upload.single("file"), (req, res) => {
+  console.log(req.body);
+  console.log(req.file);
+  res.json({ filePath: req.file.path });
+});
+
+app.use("/files", fileRouter);
 
 // Error-handling middleware (must be last)
 app.use((err, req, res, next) => {

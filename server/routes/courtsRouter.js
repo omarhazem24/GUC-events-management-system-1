@@ -1,13 +1,12 @@
-const express = require('express');
-const router = express.Router();
-const courtsController = require('../controllers/courtsController');
+import { Router } from "express";
+import { getAllCourts, getCourtsByType, getByCourtId, createCourt, bookCourt, deleteCourt } from "../controllers/courtsController.js";
+const router = Router();
 
+router.get('/', getAllCourts);
+router.get('/type/:type', getCourtsByType);
+router.get('/:id', getByCourtId);
+router.post('/', createCourt);
+router.patch('/:id/book', bookCourt);
+router.delete('/:id',deleteCourt);
 
-router.get('/', courtsController.getAllCourts);
-router.get('/type/:type', courtsController.getCourtsByType);
-router.get('/:id', courtsController.getCourtById);
-router.post('/', courtsController.createCourt);
-router.patch('/:id/book', courtsController.bookCourt);
-router.delete('/:id', courtsController.deleteCourt);
-
-module.exports = router;
+export default router;

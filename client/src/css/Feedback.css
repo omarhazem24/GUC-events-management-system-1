@@ -1,0 +1,65 @@
+.feedback-comment-bar {
+  display: flex;
+  gap: 10px;
+  padding: 16px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  /* removed sticky positioning because now it's outside scroll */
+}
+
+/*
+.feedback-comment-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,0.12);
+  color: white;
+  outline: none;
+}
+*/
+
+.feedback-comment-input {
+  flex: 1;
+  resize: none;                 /* Prevent manual resize handle */
+  overflow-y: hidden;           /* Hide vertical scrollbar until threshold */
+  max-height: 7.5em;            /* ~6 lines depending on your line-height */
+  line-height: 1.25rem;         /* Adjust to taste */
+  min-height: 5rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,0.12);
+  color: white;
+  outline: none;
+}
+
+.feedback-comment-input::-webkit-scrollbar {
+  display: none;
+}
+
+.feedback-comment-input:focus {
+  outline: 2px solid rgba(255,255,255,0.35);
+}
+
+.feedback-post-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Hide native scrollbar visually but keep scroll functionality */
+::-webkit-scrollbar {
+  width: 8px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 8px;
+}
