@@ -15,23 +15,31 @@ On the more technical side, now that we are finalizing sprint 2, all features ma
 On a lighter note, at the start of sprint 1 we coordinated our code style to be consistent so it would be easier for us to debug and maintain each other’s implementations. Unfortunately however old habits die hard and we often default to our own styles after a while. That being said, in general any camel cased identifier is a function name while variables generally follow a lowercase style with underscores separating individual words.
 
 ### Screenshots
+
 Below are some sample screenshots from our project UI:
 
+![Screenshot](assets/app_image_1.png)
+![Screenshot](assets/app_image_2.png)
+![Screenshot](assets/app_image_3.png)
+![Screenshot](assets/app_image_4.png)
+![Screenshot](assets/app_image_5.png)
+
 ### Tech/Framework
+
 As mentioned before, the MERN stack,
 a JavaScript technology suite powers this project.
 
 1. MongoDB
-A NoSQL, document-oriented database used to store application data in a JSON-like format.
+   A NoSQL, document-oriented database used to store application data in a JSON-like format.
 
 2. Express.js
-The backend framework running on Node.js, responsible for handling server-side logic, routing, and APIs.
+   The backend framework running on Node.js, responsible for handling server-side logic, routing, and APIs.
 
 3. React
-A frontend JavaScript library used to build fast, interactive user interfaces with a great focus in reusability due to being component definition based.
+   A frontend JavaScript library used to build fast, interactive user interfaces with a great focus in reusability due to being component definition based.
 
 4. Node.js
-The JavaScript runtime environment that powers the backend and allows JavaScript to run on the server.
+   The JavaScript runtime environment that powers the backend and allows JavaScript to run on the server.
 
 These work hand in hand to provide a seamless full-stack development experience using javascript as the only programming language across the entire application.
 
@@ -218,35 +226,57 @@ Below is a comprehensive list of currently implemented system features:
 This codebase is large so we thought we would provide some varried code examples of functions that we are particularly proud of:
 
 ```javascript
-export async function refundEventPayment(req, res, next){
+export async function refundEventPayment(req, res, next) {
+  const {
+    email,
+    event_type,
+    event_name,
+    event_id,
+    registration_price,
+    start_date,
+  } = req.body;
+  const refund_deadline = new Date(start_date);
+  const now = new Date();
+  const millis_to_days = 86400000;
+  if ((refund_deadline - now) / millis_to_days >= 14) {
+    const transaction = await Transaction.create({
+      owner: email,
+      amount: registration_price,
+      method: "Wallet",
+      transaction_type: "Event Registration Refund",
+      event_type: event_type,
+      event_name: event_name,
+      event_id: event_id,
+      pending: false,
+    });
 
-    const { email, event_type, event_name, event_id, registration_price, start_date } = req.body;
-    const refund_deadline = new Date(start_date);
-    const now = new Date();
-    const millis_to_days = 86400000;
-    if((refund_deadline - now)/millis_to_days >= 14){
-
-        const transaction = await Transaction.create({
-            owner: email, amount: registration_price, method: "Wallet", transaction_type: "Event Registration Refund", 
-            event_type: event_type, event_name: event_name, event_id: event_id, pending: false 
-        });
-
-        await Wallet.findOneAndUpdate({owner: email}, { $inc: { balance: registration_price }, $push: { transaction_history: transaction } });
-        if(event_type === "Trip"){
-            await Trip.findByIdAndUpdate(event_id, { $pull: { confirmed_participants: { email: email } } });
-        }else{
-            await workShop.findByIdAndUpdate(event_id, { $pull: { confirmed_participants: { email: email } } });
-        }
-
-        return res.status(200).json({ "message": "refund and unregistration successful"});
+    await Wallet.findOneAndUpdate(
+      { owner: email },
+      {
+        $inc: { balance: registration_price },
+        $push: { transaction_history: transaction },
+      }
+    );
+    if (event_type === "Trip") {
+      await Trip.findByIdAndUpdate(event_id, {
+        $pull: { confirmed_participants: { email: email } },
+      });
+    } else {
+      await workShop.findByIdAndUpdate(event_id, {
+        $pull: { confirmed_participants: { email: email } },
+      });
     }
 
-    return res.status(409).json({ "message": "refund deadline has passed" });
+    return res
+      .status(200)
+      .json({ message: "refund and unregistration successful" });
+  }
 
+  return res.status(409).json({ message: "refund deadline has passed" });
 }
 ```
-personal favorite of @DeveloSaurus
 
+personal favorite of @DeveloSaurus
 
 ```javascript
 export async function UploadCompanyVerificationDocs(req, res, next) {
@@ -281,7 +311,10 @@ export async function UploadCompanyVerificationDocs(req, res, next) {
     };
 
     const [taxDoc, logoDoc] = await Promise.all([
-      persistCompanyDoc(taxCardFile, { ...metaBase, category: "Company Tax Card" }),
+      persistCompanyDoc(taxCardFile, {
+        ...metaBase,
+        category: "Company Tax Card",
+      }),
       persistCompanyDoc(logoFile, { ...metaBase, category: "Company Logo" }),
     ]);
 
@@ -311,8 +344,8 @@ export async function UploadCompanyVerificationDocs(req, res, next) {
   }
 }
 ```
-personal favorite of @EchoKnights
 
+personal favorite of @EchoKnights
 
 ```javascript
 export async function deleteComment(req, res, next) {
@@ -374,8 +407,8 @@ export async function deleteComment(req, res, next) {
   }
 }
 ```
-personal favorite of @AhmedShady911
 
+personal favorite of @AhmedShady911
 
 ```javascript
 export async function bookCourt(req, res, next) {
@@ -383,52 +416,70 @@ export async function bookCourt(req, res, next) {
     const courtId = req.params.id;
     // prefer authenticated user info, fallback to body
     const regId = req.user?.reg_id || req.body?.reg_id;
-    const firstName = req.user?.first_name || req.body?.first_name || '';
-    const lastName = req.user?.last_name || req.body?.last_name || '';
+    const firstName = req.user?.first_name || req.body?.first_name || "";
+    const lastName = req.user?.last_name || req.body?.last_name || "";
     const name = `${firstName} ${lastName}`.trim();
 
-    if (!courtId) return res.status(400).json({ error: 'Court id is required' });
-    if (!regId) return res.status(400).json({ error: 'User GUC id (reg_id) is required to book a court' });
+    if (!courtId)
+      return res.status(400).json({ error: "Court id is required" });
+    if (!regId)
+      return res
+        .status(400)
+        .json({ error: "User GUC id (reg_id) is required to book a court" });
 
     // check existing court
     const court = await Court.findById(courtId);
-    if (!court) return res.status(404).json({ error: 'Court not found' });
+    if (!court) return res.status(404).json({ error: "Court not found" });
 
     // if already booked by someone else, prevent double-booking
     // support legacy string value or new object format
     // determine if court is currently booked
     const bookedExists = (() => {
       if (!court.booked) return false; // null/undefined/empty string are falsy
-      if (typeof court.booked === 'object') return Boolean(court.booked.reg_id);
-      if (typeof court.booked === 'string') return court.booked.trim() !== '';
+      if (typeof court.booked === "object") return Boolean(court.booked.reg_id);
+      if (typeof court.booked === "string") return court.booked.trim() !== "";
       return true;
     })();
 
     if (bookedExists) {
       // if booked using new object format and has reg_id, compare
-      if (typeof court.booked === 'object' && court.booked.reg_id) {
+      if (typeof court.booked === "object" && court.booked.reg_id) {
         if (String(court.booked.reg_id) !== String(regId)) {
-          console.warn(`Book attempt by reg_id=${regId} failed; already booked by reg_id=${court.booked.reg_id}`);
-          return res.status(409).json({ error: 'Court already booked', booked: court.booked });
+          console.warn(
+            `Book attempt by reg_id=${regId} failed; already booked by reg_id=${court.booked.reg_id}`
+          );
+          return res
+            .status(409)
+            .json({ error: "Court already booked", booked: court.booked });
         }
       } else {
         // legacy non-empty string value -> treat as booked
-        console.warn(`Book attempt by reg_id=${regId} failed; already booked (legacy) by=${court.booked}`);
-        return res.status(409).json({ error: 'Court already booked', booked: court.booked });
+        console.warn(
+          `Book attempt by reg_id=${regId} failed; already booked (legacy) by=${court.booked}`
+        );
+        return res
+          .status(409)
+          .json({ error: "Court already booked", booked: court.booked });
       }
     }
 
     // set booked to the user's name and reg_id
     const bookObj = { name, reg_id: regId, bookedAt: new Date() };
-    const updated = await Court.findByIdAndUpdate(courtId, { booked: bookObj }, { new: true });
-    return res.status(200).json({ message: 'Court booked successfully', court: updated });
+    const updated = await Court.findByIdAndUpdate(
+      courtId,
+      { booked: bookObj },
+      { new: true }
+    );
+    return res
+      .status(200)
+      .json({ message: "Court booked successfully", court: updated });
   } catch (err) {
     next(err);
   }
-};
+}
 ```
-personal favorite of @MostafaYakoutt
 
+personal favorite of @MostafaYakoutt
 
 ```javascript
 // Generate a QR code PNG for an event registration URL (for external visitors)
@@ -438,20 +489,30 @@ export async function generateEventQr(req, res, next) {
     if (!type) return res.status(400).json({ error: "type is required" });
     //placeholder URL that the QR will encode
     const url = "https://www.guc.edu.eg/";
-    
-    const dataUrl = await QRCode.toDataURL(url, { errorCorrectionLevel: "H", type: "image/png", margin: 2 });
+
+    const dataUrl = await QRCode.toDataURL(url, {
+      errorCorrectionLevel: "H",
+      type: "image/png",
+      margin: 2,
+    });
     // dataUrl is like 'data:image/png;base64,...'
     const base64 = dataUrl.split(",")[1];
     const imgBuf = Buffer.from(base64, "base64");
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", `inline; filename="qr_${type}_${id || 'event'}.png"`);
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="qr_${type}_${id || "event"}.png"`
+    );
     return res.send(imgBuf);
   } catch (err) {
     console.error("Generate QR error:", err);
-    return res.status(500).json({ error: err.message || "Failed to generate QR code" });
+    return res
+      .status(500)
+      .json({ error: err.message || "Failed to generate QR code" });
   }
 }
 ```
+
 personal favorite of @omarhazem24
 
 ### Installation
@@ -459,8 +520,8 @@ personal favorite of @omarhazem24
 One of the best things about using node for this project is that installing all necessary dependencies and software is made trivial. Let's walk through it. Once you install node on your system, just clone this repository into the IDE of your choice and open up two terminals and navigate to the server directory in one terminal, and the client directory in the other. Now simply type and enter `npm install` into each terminal and this will install all necessary dependencies needed to run the project. Now you will also need to create 2 .env files to house all the important information that you do not want outsiders to access, this will be things such as your database connection URI and communication email app password. The first .env which should be placed in the server directory should be as follows:
 
 ```
-MONGO_URI = 
-JWT_SECRET = 
+MONGO_URI =
+JWT_SECRET =
 EMAIL =
 EMAIL_PASSWORD =
 VERIFYING_EMAIL =
@@ -480,7 +541,6 @@ VITE_STRIPE_PUBLISHED_KEY =
 _Please note that the application can run without stripe functionality if the related variables are not set. To obtain the stripe api keys you need to sign up for a stripe account and copy them from the dashboard. The stripe webhook secret however is obtained in the terminal upon your first run._
 
 Finally to run the project, in the server terminal type and enter `npm run dev:hook` to include a background command necessary for the stripe webhooks to function, or simply `npm run dev` if not using stripe. In the client terminal run `npm run dev`. Your application is now up and running! To shut it down simply type ctrl+c in both terminals.
-
 
 ### API References
 
@@ -507,7 +567,6 @@ We also opted for dedicated routers to handle endpoints for specific controllers
 ### Tests
 
 Below are some screenshots from postman taken during our testing:
-
 
 ### Contribute
 

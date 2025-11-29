@@ -52,7 +52,7 @@ export default function Users() {
         </nav>
       </header>
 
-      <div className="create">
+      <div className="create" style={{ width: "110%", marginLeft: "-50px" }}>
         {message && <p className="trips-alert">{message}</p>}
 
         <div style={{ overflowX: "auto" }}>
