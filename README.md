@@ -229,6 +229,8 @@ Below is a comprehensive list of currently implemented system features:
 
 This codebase is large so we thought we would provide some varried code examples of functions that we are particularly proud of:
 
+Personal favorite of [@DeveloSaurus](https://github.com/DeveloSaurus)
+
 ```javascript
 export async function refundEventPayment(req, res, next) {
   const {
@@ -280,7 +282,7 @@ export async function refundEventPayment(req, res, next) {
 }
 ```
 
-personal favorite of @DeveloSaurus
+Personal favorite of [@EchoKnights](https://github.com/EchoKnights)
 
 ```javascript
 export async function UploadCompanyVerificationDocs(req, res, next) {
@@ -349,7 +351,7 @@ export async function UploadCompanyVerificationDocs(req, res, next) {
 }
 ```
 
-personal favorite of @EchoKnights
+Personal favorite of [@AhmedShady911](https://github.com/AhmedShady911)
 
 ```javascript
 export async function deleteComment(req, res, next) {
@@ -412,7 +414,7 @@ export async function deleteComment(req, res, next) {
 }
 ```
 
-personal favorite of @AhmedShady911
+Personal favorite of [@MostafaYakoutt](https://github.com/MostafaYakoutt)
 
 ```javascript
 export async function bookCourt(req, res, next) {
@@ -483,7 +485,7 @@ export async function bookCourt(req, res, next) {
 }
 ```
 
-personal favorite of @MostafaYakoutt
+Personal favorite of [@omarhazem24](https://github.com/omarhazem24)
 
 ```javascript
 // Generate a QR code PNG for an event registration URL (for external visitors)
@@ -516,8 +518,6 @@ export async function generateEventQr(req, res, next) {
   }
 }
 ```
-
-personal favorite of @omarhazem24
 
 ### Installation
 
@@ -571,6 +571,19 @@ We also opted for dedicated routers to handle endpoints for specific controllers
 ### Tests
 
 Below are some screenshots from postman taken during our testing:
+
+![Screenshot](assets/postman_test_1.png)
+
+![Screenshot](assets/postman_test_2.png)
+
+![Screenshot](assets/postman_test_3.png)
+
+![Screenshot](assets/postman_test_4.png)
+
+![Screenshot](assets/postman_test_5.png)
+
+![Screenshot](assets/postman_test_6.png)
+
 
 ### Contribute
 
