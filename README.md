@@ -4,7 +4,7 @@ As the title would suggest, this is an all in one event management system for a 
 
 ### Motivation
 
-While this project was ultimately created as the main requirement of the ACL course at the GUC and served as very powerful practical learning experience of the MongoDB, Express, React and Node stack (hereafter referred to as MERN); it actually is a viable project that we can see being very useful in the real world. ~~Who knows maybe someone at the GUC will want us to expand this into a larger prototype.~~
+While this project was ultimately created as the main requirement of the ACL course at the GUC and served as very powerful practical learning experience of the MongoDB, Express, React and Node stack (hereafter referred to as MERN); it actually is a viable project that we can see being very useful in the real world.
 
 ### Build Status
 
@@ -19,9 +19,13 @@ On a lighter note, at the start of sprint 1 we coordinated our code style to be 
 Below are some sample screenshots from our project UI:
 
 ![Screenshot](assets/app_image_1.png)
+
 ![Screenshot](assets/app_image_2.png)
+
 ![Screenshot](assets/app_image_3.png)
+
 ![Screenshot](assets/app_image_4.png)
+
 ![Screenshot](assets/app_image_5.png)
 
 ### Tech/Framework
